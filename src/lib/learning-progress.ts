@@ -1,5 +1,10 @@
 import type { MistakeEntry } from "@/components/aio/MistakesAndAiTab";
 import { getActiveSession } from "./auth-accounts";
+import {
+  fetchCloudProgress,
+  isSupabaseConfigured,
+  saveCloudProgress,
+} from "./supabase-cloud";
 
 export const LEARNING_STATE_PREFIX = "bloomistry_learning_state_v2";
 export const PROGRESS_EVENT_NAME = "bloomistry:progress-updated";
@@ -195,6 +200,58 @@ export function loadLearningState(): LearningState {
   );
 }
 
+let cloudSaveTimer: number | null = null;
+
+export async function syncLearningStateFromCloud(
+  email?: string | null
+): Promise<LearningState | null> {
+  if (typeof window === "undefined" || !isSupabaseConfigured()) return null;
+  const session = getActiveSession();
+  const targetEmail = (email || session?.email || "").trim().toLowerCase();
+  if (!targetEmail) return null;
+
+  const cloud = await fetchCloudProgress<Partial<LearningState>>(targetEmail);
+  if (!cloud) return null;
+
+  const local = loadLearningStateForEmail(
+    targetEmail,
+    session?.assignedGrade || 10
+  );
+  const mergedDates = Array.from(
+    new Set([...(local.checkInDates || []), ...(cloud.checkInDates || [])])
+  );
+  const mergedDone = Array.from(
+    new Set([...(local.doneLessonIds || []), ...(cloud.doneLessonIds || [])])
+  );
+  const mergedOwned = Array.from(
+    new Set([...(local.ownedItems || []), ...(cloud.ownedItems || [])])
+  );
+
+  const merged: LearningState = {
+    ...local,
+    ...cloud,
+    doneLessonIds: mergedDone,
+    checkInDates: mergedDates,
+    streak: computeRealStreak(mergedDates),
+    xp: Math.max(local.xp, typeof cloud.xp === "number" ? cloud.xp : 0),
+    diamonds: Math.max(
+      local.diamonds,
+      typeof cloud.diamonds === "number" ? cloud.diamonds : local.diamonds
+    ),
+    ownedItems: mergedOwned,
+    quizResults: { ...local.quizResults, ...(cloud.quizResults || {}) },
+  };
+
+  try {
+    const key = getStorageKeyForEmail(targetEmail);
+    window.localStorage.setItem(key, JSON.stringify(merged));
+    window.dispatchEvent(new CustomEvent(PROGRESS_EVENT_NAME, { detail: merged }));
+  } catch {
+    // ignore
+  }
+  return merged;
+}
+
 export function updateLearningState(
   updater: (prev: LearningState) => LearningState
 ): LearningState {
@@ -208,6 +265,13 @@ export function updateLearningState(
       window.dispatchEvent(new CustomEvent(PROGRESS_EVENT_NAME, { detail: next }));
     } catch {
       // ignore quota errors
+    }
+    if (session?.email && isSupabaseConfigured()) {
+      const targetEmail = session.email;
+      if (cloudSaveTimer) window.clearTimeout(cloudSaveTimer);
+      cloudSaveTimer = window.setTimeout(() => {
+        void saveCloudProgress(targetEmail, next);
+      }, 600);
     }
   }
   return next;

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -12,8 +12,14 @@ import {
   Mail,
 } from "lucide-react";
 import { useBloomistry } from "@/lib/store";
-import { authenticateAccount } from "@/lib/auth-accounts";
-import { updateLearningState } from "@/lib/learning-progress";
+import {
+  authenticateAccountAsync,
+  syncAccountsFromCloud,
+} from "@/lib/auth-accounts";
+import {
+  syncLearningStateFromCloud,
+  updateLearningState,
+} from "@/lib/learning-progress";
 
 export default function AuthPage() {
   const router = useRouter();
@@ -22,42 +28,56 @@ export default function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPass, setShowPass] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  useEffect(() => {
+    void syncAccountsFromCloud();
+  }, []);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setSubmitting(true);
 
-    const res = authenticateAccount(email, password);
-    if (!res.ok) {
-      setError(res.error);
-      return;
+    try {
+      const res = await authenticateAccountAsync(email, password);
+      if (!res.ok) {
+        setError(res.error);
+        setSubmitting(false);
+        return;
+      }
+
+      const acc = res.account;
+      // Sync role into existing Bloomistry store as well
+      signInAsDemo(acc.role === "teacher" ? "teacher" : "student", acc.name);
+
+      if (acc.role === "teacher") {
+        router.push("/dashboard/teacher");
+        return;
+      }
+
+      // Pull student's cloud learning progress before entering roadmap
+      await syncLearningStateFromCloud(acc.email);
+
+      // Ensure student enters right into their assigned grade roadmap
+      const assignedStage =
+        acc.assignedGrade === 10
+          ? "l10"
+          : acc.assignedGrade === 11
+          ? "l11"
+          : "l12";
+
+      updateLearningState((prev) => ({
+        ...prev,
+        gradeGoal: acc.assignedGrade,
+        activeStageId: assignedStage,
+      }));
+
+      router.push("/app?tab=roadmap");
+    } finally {
+      setSubmitting(false);
     }
-
-    const acc = res.account;
-    // Sync role into existing Bloomistry store as well
-    signInAsDemo(acc.role === "teacher" ? "teacher" : "student", acc.name);
-
-    if (acc.role === "teacher") {
-      router.push("/dashboard/teacher");
-      return;
-    }
-
-    // Ensure student enters right into their assigned grade roadmap
-    const assignedStage =
-      acc.assignedGrade === 10
-        ? "l10"
-        : acc.assignedGrade === 11
-        ? "l11"
-        : "l12";
-
-    updateLearningState((prev) => ({
-      ...prev,
-      gradeGoal: acc.assignedGrade,
-      activeStageId: assignedStage,
-    }));
-
-    router.push("/app?tab=roadmap");
   };
 
   return (
@@ -147,9 +167,12 @@ export default function AuthPage() {
 
           <button
             type="submit"
-            className="w-full py-3.5 rounded-full bg-[#3D458D] text-white font-extrabold text-sm shadow-lg hover:bg-[#313878] transition-all cursor-pointer"
+            disabled={submitting}
+            className="w-full py-3.5 rounded-full bg-[#3D458D] text-white font-extrabold text-sm shadow-lg hover:bg-[#313878] disabled:opacity-70 transition-all cursor-pointer"
           >
-            Đăng nhập & Vào đúng lộ trình →
+            {submitting
+              ? "Đang kiểm tra tài khoản..."
+              : "Đăng nhập & Vào đúng lộ trình →"}
           </button>
         </form>
 

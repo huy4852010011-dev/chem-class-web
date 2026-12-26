@@ -17,9 +17,11 @@ import {
   deleteStudentAccount,
   loadAccounts,
   resetStudentPassword,
+  syncAccountsFromCloud,
   updateStudentGrade,
 } from "@/lib/auth-accounts";
 import { loadLearningStateForEmail } from "@/lib/learning-progress";
+import { isSupabaseConfigured } from "@/lib/supabase-cloud";
 
 export function TeacherStudentManager() {
   const [students, setStudents] = useState<AccountRecord[]>([]);
@@ -38,6 +40,7 @@ export function TeacherStudentManager() {
 
   useEffect(() => {
     refreshList();
+    void syncAccountsFromCloud();
     window.addEventListener(AUTH_EVENT_NAME, refreshList);
     return () => window.removeEventListener(AUTH_EVENT_NAME, refreshList);
   }, []);
@@ -62,7 +65,11 @@ export function TeacherStudentManager() {
     setEmail("");
     setPassword("");
     setNotice(
-      `Đã tạo tài khoản cho ${res.account.name} (${res.account.email}) — Lộ trình Lớp ${res.account.assignedGrade}!`
+      `Đã tạo tài khoản cho ${res.account.name} (${res.account.email}) — Lộ trình Lớp ${res.account.assignedGrade}${
+        isSupabaseConfigured()
+          ? " (đã đồng bộ lên Supabase Cloud — học sinh đăng nhập được ngay trên mọi thiết bị)!"
+          : "!"
+      }`
     );
     refreshList();
   };

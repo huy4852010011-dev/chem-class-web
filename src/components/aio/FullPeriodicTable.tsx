@@ -334,6 +334,11 @@ export function FullPeriodicTable({
         </div>
       )}
 
+      {/* Mobile Swipe Hint for 18-column Periodic Table */}
+      <div className="md:hidden flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-[#EFF6FF] dark:bg-sky-950/40 border border-[#BFDBFE] dark:border-sky-800/60 text-[11px] font-bold text-[#1D4ED8] dark:text-sky-300">
+        <span>👆 Vuốt ngang để xem đủ 18 nhóm • Chạm nguyên tố để phóng to 3D &amp; nghe phát âm</span>
+      </div>
+
       {/* FULL 18-COLUMN PERIODIC TABLE GRID (118 ELEMENTS) */}
       <div
         className={`rounded-[24px] border-2 p-3 sm:p-5 overflow-x-auto shadow-xs ${cardBg}`}

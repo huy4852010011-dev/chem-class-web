@@ -1,4 +1,11 @@
 import { CHEMISTRY_ROADMAP_STAGES } from "./chemistry-roadmap";
+import { LESSONS_GRADE_10 } from "./lessons-grade10";
+import { LESSONS_GRADE_10_EXTRA } from "./lessons-grade10-extra";
+import { LESSONS_GRADE_11 } from "./lessons-grade11";
+import { LESSONS_GRADE_11_EXTRA } from "./lessons-grade11-extra";
+import { LESSONS_GRADE_12 } from "./lessons-grade12";
+import { LESSONS_GRADE_12_EXTRA } from "./lessons-grade12-extra";
+import { LESSONS_EXAM_PREP } from "./lessons-exam-prep";
 
 export interface LessonTheorySection {
   heading: string;
@@ -169,6 +176,13 @@ export const LESSON_DETAILS_MAP: Record<string, LessonDetailData> = {
       },
     ],
   },
+  ...LESSONS_GRADE_10,
+  ...LESSONS_GRADE_10_EXTRA,
+  ...LESSONS_GRADE_11,
+  ...LESSONS_GRADE_11_EXTRA,
+  ...LESSONS_GRADE_12,
+  ...LESSONS_GRADE_12_EXTRA,
+  ...LESSONS_EXAM_PREP,
 };
 
 /**

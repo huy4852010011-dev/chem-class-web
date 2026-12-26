@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { usePathname } from "next/navigation";
 import { Send, X, Sparkles } from "lucide-react";
 
 interface ChatMessage {
@@ -10,6 +11,8 @@ interface ChatMessage {
 }
 
 export function LumiAssistant() {
+  const pathname = usePathname();
+  const isInApp = pathname.startsWith("/app");
   const [open, setOpen] = useState(false);
   const [grade, setGrade] = useState(10);
   const [input, setInput] = useState("");
@@ -65,23 +68,29 @@ export function LumiAssistant() {
   };
 
   return (
-    <div className="fixed bottom-5 right-5 z-40">
+    <div
+      className={`fixed right-3.5 sm:right-5 ${
+        open ? "z-50" : "z-[25]"
+      } ${
+        isInApp ? "bottom-[76px] lg:bottom-5" : "bottom-5"
+      }`}
+    >
       {!open ? (
         <button
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Mở trợ lý hóa học Lumi"
-          className="group flex items-center gap-2.5 pl-3.5 pr-4 py-2.5 rounded-full bg-[#1C1526]/95 border border-[#B49AE8]/45 shadow-[0_0_28px_rgba(180,154,232,0.28)] hover:border-[#FFC48C] transition-all cursor-pointer"
+          className="group flex items-center gap-2 pl-2.5 pr-3 sm:pl-3.5 sm:pr-4 py-2 sm:py-2.5 rounded-full bg-[#1C1526]/95 border border-[#B49AE8]/45 shadow-[0_0_24px_rgba(180,154,232,0.28)] hover:border-[#FFC48C] transition-all cursor-pointer"
         >
           <span className="relative flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-tr from-[#7656C8] via-[#B49AE8] to-[#FFC48C]">
             <Sparkles className="w-3.5 h-3.5 text-[#09070D]" />
           </span>
-          <span className="text-xs font-medium text-[#F5EFE2] tracking-wide">
-            Hỏi Lumi AI
+          <span className="text-[11px] sm:text-xs font-medium text-[#F5EFE2] tracking-wide">
+            Lumi AI
           </span>
         </button>
       ) : (
-        <div className="w-[340px] sm:w-[390px] h-[500px] rounded-3xl bg-[#15101D]/96 backdrop-blur-xl border border-[#DCC8FF]/25 shadow-2xl flex flex-col overflow-hidden">
+        <div className="w-[calc(100vw-28px)] max-w-[390px] h-[min(500px,72vh)] rounded-3xl bg-[#15101D]/96 backdrop-blur-xl border border-[#DCC8FF]/25 shadow-2xl flex flex-col overflow-hidden">
           {/* Header */}
           <div className="px-5 py-4 bg-[#1C1526] border-b border-[#DCC8FF]/12 flex items-center justify-between">
             <div className="flex items-center gap-2.5">

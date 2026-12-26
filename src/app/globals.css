@@ -666,3 +666,17 @@ html[data-theme="dark"] .u062-go {
   opacity: 1;
   pointer-events: auto;
 }
+
+/* ==================== MOBILE APP EXPERIENCE POLISH ==================== */
+html, body {
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

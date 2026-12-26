@@ -1,3 +1,10 @@
+import {
+  deleteCloudAccount,
+  fetchCloudAccounts,
+  isSupabaseConfigured,
+  upsertCloudAccount,
+} from "./supabase-cloud";
+
 export type AccountRole = "teacher" | "student";
 
 export interface AccountRecord {
@@ -141,6 +148,31 @@ export function authenticateAccount(
   return { ok: true, account: found };
 }
 
+export async function syncAccountsFromCloud(): Promise<AccountRecord[]> {
+  const local = loadAccounts();
+  if (!isSupabaseConfigured()) return local;
+  const cloud = await fetchCloudAccounts();
+  if (!cloud || cloud.length === 0) return local;
+
+  // Merge cloud accounts with seed accounts (cloud wins on matching email)
+  const map = new Map<string, AccountRecord>();
+  for (const s of SEED_ACCOUNTS) map.set(s.email.toLowerCase(), s);
+  for (const c of cloud) map.set(c.email.toLowerCase(), c);
+  const merged = Array.from(map.values());
+  saveAccounts(merged);
+  return merged;
+}
+
+export async function authenticateAccountAsync(
+  email: string,
+  password: string
+): Promise<{ ok: true; account: AccountRecord } | { ok: false; error: string }> {
+  if (isSupabaseConfigured()) {
+    await syncAccountsFromCloud();
+  }
+  return authenticateAccount(email, password);
+}
+
 export function logoutAccount() {
   if (typeof window === "undefined") return;
   window.localStorage.removeItem(ACTIVE_SESSION_KEY);
@@ -182,6 +214,7 @@ export function createStudentAccount(input: {
   };
 
   saveAccounts([...accounts, created]);
+  void upsertCloudAccount(created);
   return { ok: true, account: created };
 }
 
@@ -191,6 +224,8 @@ export function updateStudentGrade(id: string, assignedGrade: 10 | 11 | 12) {
     a.id === id ? { ...a, assignedGrade } : a
   );
   saveAccounts(next);
+  const updated = next.find((a) => a.id === id);
+  if (updated) void upsertCloudAccount(updated);
 }
 
 export function resetStudentPassword(id: string, newPassword: string) {
@@ -203,12 +238,15 @@ export function resetStudentPassword(id: string, newPassword: string) {
       : a
   );
   saveAccounts(next);
+  const updated = next.find((a) => a.id === id);
+  if (updated) void upsertCloudAccount(updated);
 }
 
 export function deleteStudentAccount(id: string) {
   const accounts = loadAccounts();
   const next = accounts.filter((a) => a.id !== id);
   saveAccounts(next);
+  void deleteCloudAccount(id);
 }
 
 export function changeOwnPassword(
@@ -238,5 +276,6 @@ export function changeOwnPassword(
     passwordChangedByStudent: true,
   };
   saveAccounts(next);
+  void upsertCloudAccount(next[idx]);
   return { ok: true };
 }

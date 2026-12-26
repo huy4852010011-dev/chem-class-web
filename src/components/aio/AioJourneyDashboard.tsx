@@ -407,7 +407,7 @@ export function AioJourneyDashboard({
 
             {/* 3D Animated Flame + Real Streak Status */}
             <div
-              className={`flex items-center gap-2.5 pr-5 border-r ${
+              className={`flex items-center gap-2.5 sm:pr-5 sm:border-r ${
                 dark ? "border-[#3E3A33]" : "border-[#EAE4D7]"
               }`}
             >
@@ -449,8 +449,8 @@ export function AioJourneyDashboard({
               </div>
             </div>
 
-            {/* Real 7-Day Monday -> Sunday Check-in Dots */}
-            <div className="hidden sm:flex items-center gap-2">
+            {/* Real 7-Day Monday -> Sunday Check-in Dots (visible on both mobile & desktop!) */}
+            <div className="flex items-center justify-between sm:justify-start gap-1 sm:gap-2 w-full sm:w-auto pt-1 sm:pt-0">
               {getCurrentWeekDates().map((d) => {
                 const todayIso = getTodayIsoDate();
                 const isToday = d.iso === todayIso;
@@ -525,7 +525,7 @@ export function AioJourneyDashboard({
             type="button"
             disabled={checkedInToday}
             onClick={onCheckIn}
-            className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl border-2 font-extrabold text-sm transition-all ${
+            className={`w-full sm:w-auto justify-center inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl border-2 font-extrabold text-sm transition-all ${
               checkedInToday
                 ? "bg-gradient-to-r from-[#FFF7ED] to-[#FEF3C7] border-[#FB923C] text-[#C2410C] shadow-xs cursor-default"
                 : "bg-white border-[#CBD5E1] text-[#334155] hover:border-[#F97316] hover:text-[#EA580C] hover:bg-[#FFF7ED] shadow-xs cursor-pointer hover:-translate-y-0.5"
@@ -713,7 +713,7 @@ export function AioJourneyDashboard({
 
       {/* 3. "Hành trình hôm nay." Horizontal Timeline Card */}
       <div
-        className={`relative rounded-3xl border-2 p-6 sm:p-8 shadow-sm ${
+        className={`relative rounded-3xl border-2 p-4 sm:p-8 shadow-sm ${
           dark
             ? "bg-slate-900 border-slate-800"
             : "bg-[#FBF9F4] border-[#C9E0F7]"
@@ -744,8 +744,8 @@ export function AioJourneyDashboard({
           </div>
         </div>
 
-        {/* Interactive Illustrated Adventure Map */}
-        <div className="relative w-full aspect-[16/9] rounded-2xl overflow-hidden border border-[#C9E0F7] dark:border-slate-700 shadow-inner select-none">
+        {/* Interactive Illustrated Adventure Map (Desktop & Tablet) */}
+        <div className="hidden sm:block relative w-full aspect-[16/9] rounded-2xl overflow-hidden border border-[#C9E0F7] dark:border-slate-700 shadow-inner select-none">
           {/* Winding Adventure Road & Landscape Background */}
           <img
             src="/images/journey/map-bg.jpg"
