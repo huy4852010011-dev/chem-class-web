@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { motion } from "framer-motion";
 import { Flame, Gem, Home, Menu, Moon, Search, Sun, X, Zap } from "lucide-react";
 import { KnowledgeTab } from "@/components/aio/KnowledgeTab";
 import { EquationTypingTab } from "@/components/aio/EquationTypingTab";
@@ -41,10 +42,10 @@ import {
 } from "@/lib/auth-accounts";
 
 const MOBILE_TABS: { id: WorkspaceTab; label: string; icon: string }[] = [
-  { id: "journey", label: "Trang chủ", icon: "/images/sidebar/nav-1.png" },
-  { id: "roadmap", label: "Lộ trình", icon: "/images/sidebar/nav-10.png" },
-  { id: "typing", label: "Gõ PT", icon: "/images/sidebar/nav-2.png" },
-  { id: "lab", label: "Thí nghiệm", icon: "/images/sidebar/nav-6.png" },
+  { id: "journey", label: "Trang chủ", icon: "/images/mobile-nav/home.png" },
+  { id: "roadmap", label: "Lộ trình", icon: "/images/mobile-nav/roadmap.png" },
+  { id: "typing", label: "Gõ PT", icon: "/images/mobile-nav/typing.png" },
+  { id: "lab", label: "Thí nghiệm", icon: "/images/mobile-nav/lab.png" },
 ];
 
 const MOBILE_ALL_MODULES: {
@@ -546,72 +547,88 @@ export default function AioWorkspacePage() {
         </main>
       </div>
 
-      {/* Mobile Sticky Bottom Tab Bar matching Reference Screenshots 1–4 */}
+      {/* Mobile Sticky Bottom Tab Bar with Enlarged Borderless Icons & 3D Spring Press */}
       <nav
         aria-label="Điều hướng nhanh trên điện thoại"
-        className={`lg:hidden fixed bottom-0 inset-x-0 z-30 border-t px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] flex items-center justify-around backdrop-blur-xl shadow-[0_-6px_22px_-10px_rgba(32,31,27,0.12)] ${
+        className={`lg:hidden fixed bottom-0 inset-x-0 z-30 border-t px-1.5 pt-2 pb-[max(0.55rem,env(safe-area-inset-bottom))] flex items-end justify-around backdrop-blur-xl shadow-[0_-8px_26px_-10px_rgba(32,31,27,0.16)] ${
           dark
             ? "bg-[#23211D]/96 border-[#3A3730]"
             : "bg-[#F4F1E8]/96 border-[#E5DEC9]"
         }`}
+        style={{ perspective: "600px" }}
       >
         {MOBILE_TABS.map((item) => {
           const active = tab === item.id && !mobileMenuOpen;
           return (
-            <button
+            <motion.button
               key={item.id}
               type="button"
               onClick={() => {
                 setMobileMenuOpen(false);
                 handleNavigateTab(item.id);
               }}
-              className={`relative flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-2xl text-[11px] font-extrabold transition-all cursor-pointer ${
+              whileTap={{ scale: 0.86, rotateX: 20, rotateY: -12, y: 2 }}
+              transition={{ type: "spring", stiffness: 420, damping: 18 }}
+              style={{ transformStyle: "preserve-3d" }}
+              className={`relative flex flex-col items-center gap-1 px-2.5 py-1.5 rounded-2xl text-[11.5px] font-extrabold transition-colors cursor-pointer ${
                 active
                   ? dark
-                    ? "bg-[#353129] border border-[#4A4439] text-[#FAF7F0] shadow-xs"
-                    : "bg-[#EAE4D4] border border-[#DDD5C2] text-[#1E1D19] shadow-xs"
+                    ? "bg-[#353129] border border-[#4A4439] text-[#FAF7F0] shadow-sm"
+                    : "bg-[#EAE4D4] border border-[#DDD5C2] text-[#1E1D19] shadow-sm"
                   : dark
                   ? "text-[#A9A396]"
-                  : "text-[#6B675E]"
+                  : "text-[#5C574D]"
               }`}
             >
-              <img
+              <motion.img
                 src={item.icon}
                 alt={item.label}
-                className="w-6 h-6 object-contain"
+                animate={
+                  active
+                    ? { scale: 1.15, y: -3, rotateY: [0, 14, -14, 0] }
+                    : { scale: 1, y: 0, rotateY: 0 }
+                }
+                transition={{
+                  scale: { type: "spring", stiffness: 360, damping: 16 },
+                  y: { type: "spring", stiffness: 360, damping: 16 },
+                  rotateY: { duration: 0.65, ease: "easeInOut" },
+                }}
+                className="w-9 h-9 object-contain drop-shadow-[0_4px_6px_rgba(32,31,27,0.16)]"
               />
-              <span>{item.label}</span>
-            </button>
+              <span className="leading-none">{item.label}</span>
+            </motion.button>
           );
         })}
 
-        {/* Full Modules Drawer Trigger ("Menu") */}
-        <button
+        {/* Full Modules Drawer Trigger ("Menu") with 3D Spring Press */}
+        <motion.button
           type="button"
           onClick={() => setMobileMenuOpen((v) => !v)}
-          className={`relative flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-2xl text-[11px] font-extrabold transition-all cursor-pointer ${
+          whileTap={{ scale: 0.86, rotateX: 20, rotateY: 12, y: 2 }}
+          transition={{ type: "spring", stiffness: 420, damping: 18 }}
+          className={`relative flex flex-col items-center gap-1 px-3 py-1.5 rounded-2xl text-[11.5px] font-extrabold transition-colors cursor-pointer ${
             mobileMenuOpen ||
             !MOBILE_TABS.some((t) => t.id === tab)
               ? dark
-                ? "bg-[#353129] border border-[#4A4439] text-amber-300 shadow-xs"
-                : "bg-[#EAE4D4] border border-[#DDD5C2] text-[#1E1D19] shadow-xs"
+                ? "bg-[#353129] border border-[#4A4439] text-amber-300 shadow-sm"
+                : "bg-[#EAE4D4] border border-[#DDD5C2] text-[#1E1D19] shadow-sm"
               : dark
               ? "text-[#A9A396]"
-              : "text-[#6B675E]"
+              : "text-[#5C574D]"
           }`}
         >
-          <span className="w-6 h-6 flex items-center justify-center">
+          <span className="w-9 h-9 flex items-center justify-center">
             {mobileMenuOpen ? (
-              <X className="w-5 h-5" />
+              <X className="w-6 h-6 stroke-[2.5]" />
             ) : (
-              <Menu className="w-5 h-5" />
+              <Menu className="w-6 h-6 stroke-[2.5]" />
             )}
           </span>
-          <span>Menu</span>
+          <span className="leading-none">Menu</span>
           {mistakes.length > 0 && !mobileMenuOpen && (
-            <span className="absolute top-1 right-2 w-2 h-2 rounded-full bg-rose-500" />
+            <span className="absolute top-1.5 right-2.5 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-[#F4F1E8]" />
           )}
-        </button>
+        </motion.button>
       </nav>
 
       {/* Mobile Full-Modules Bottom Sheet Drawer */}
