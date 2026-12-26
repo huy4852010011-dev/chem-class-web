@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Camera,
+  Check,
   CheckCircle2,
   Eye,
   EyeOff,
@@ -13,19 +14,28 @@ import {
   GraduationCap,
   ImagePlus,
   KeyRound,
+  Link2,
   LogOut,
   Mail,
+  Pencil,
+  Share2,
   ShieldCheck,
   Sparkles,
+  UserCheck,
+  UserPlus,
   Users,
   Zap,
 } from "lucide-react";
 import {
   AccountRecord,
   changeOwnPassword,
+  loadAccounts,
   logoutAccount,
 } from "@/lib/auth-accounts";
-import { setStudentAvatar } from "@/lib/learning-progress";
+import {
+  loadLearningStateForEmail,
+  setStudentAvatar,
+} from "@/lib/learning-progress";
 import { AVATAR_PRESETS, getShopItemById } from "@/data/rewards-shop";
 import { StudentAvatarWithRing } from "./StudentAvatarWithRing";
 
@@ -64,6 +74,99 @@ export function StudentProfileTab({
   const [success, setSuccess] = useState<string | null>(null);
   const [avatarPickerOpen, setAvatarPickerOpen] = useState(false);
   const [avatarNotice, setAvatarNotice] = useState<string | null>(null);
+
+  // Friends & Personal @ID (matching AIO mobile profile reference)
+  const defaultHandle = useMemo(() => {
+    const base = (session?.email?.split("@")[0] || "hocsinh")
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, "");
+    return base || "hocsinh";
+  }, [session?.email]);
+
+  const [handle, setHandle] = useState(defaultHandle);
+  const [editingHandle, setEditingHandle] = useState(false);
+  const [handleDraft, setHandleDraft] = useState(defaultHandle);
+  const [copiedInvite, setCopiedInvite] = useState(false);
+  const [friendEmails, setFriendEmails] = useState<string[]>([]);
+  const [classmates, setClassmates] = useState<AccountRecord[]>([]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const emailKey = (session?.email || "guest").toLowerCase();
+    const savedHandle = window.localStorage.getItem(`bloomistry_handle:${emailKey}`);
+    const resolved = savedHandle || defaultHandle;
+    setHandle(resolved);
+    setHandleDraft(resolved);
+
+    try {
+      const rawFriends = window.localStorage.getItem(`bloomistry_friends:${emailKey}`);
+      setFriendEmails(rawFriends ? JSON.parse(rawFriends) : []);
+    } catch {
+      setFriendEmails([]);
+    }
+
+    const all = loadAccounts().filter(
+      (a) =>
+        a.role === "student" &&
+        a.email.toLowerCase() !== (session?.email || "").toLowerCase()
+    );
+    setClassmates(all);
+  }, [session?.email, defaultHandle]);
+
+  const saveCustomHandle = () => {
+    const clean = handleDraft.toLowerCase().replace(/[^a-z0-9._]/g, "").slice(0, 20);
+    if (!clean) return;
+    setHandle(clean);
+    setHandleDraft(clean);
+    setEditingHandle(false);
+    if (typeof window !== "undefined") {
+      const emailKey = (session?.email || "guest").toLowerCase();
+      window.localStorage.setItem(`bloomistry_handle:${emailKey}`, clean);
+    }
+  };
+
+  const toggleFriend = (friendEmail: string) => {
+    const clean = friendEmail.toLowerCase();
+    const next = friendEmails.includes(clean)
+      ? friendEmails.filter((e) => e !== clean)
+      : [...friendEmails, clean];
+    setFriendEmails(next);
+    if (typeof window !== "undefined") {
+      const emailKey = (session?.email || "guest").toLowerCase();
+      window.localStorage.setItem(`bloomistry_friends:${emailKey}`, JSON.stringify(next));
+    }
+  };
+
+  const inviteUrl =
+    typeof window !== "undefined"
+      ? `${window.location.origin}/auth?ref=${encodeURIComponent(handle)}`
+      : `https://lop-hoa-thay-huy.vercel.app/auth?ref=${encodeURIComponent(handle)}`;
+
+  const handleCopyInviteLink = async () => {
+    try {
+      await navigator.clipboard.writeText(inviteUrl);
+      setCopiedInvite(true);
+      window.setTimeout(() => setCopiedInvite(false), 2000);
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleNativeShare = async () => {
+    if (typeof navigator !== "undefined" && navigator.share) {
+      try {
+        await navigator.share({
+          title: "Học Hóa cùng mình tại Lớp Hóa Thầy Huy!",
+          text: `Kết bạn với mình (@${handle}) tại Lớp Hóa Thầy Huy nhé!`,
+          url: inviteUrl,
+        });
+        return;
+      } catch {
+        // fallback to copy
+      }
+    }
+    void handleCopyInviteLink();
+  };
 
   const frameItem = getShopItemById(equippedFrame);
   const titleItem = getShopItemById(equippedTitle);
@@ -371,6 +474,204 @@ export function StudentProfileTab({
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Soft Pink "Bạn bè." Card (Matching AIO Mobile Reference) */}
+      <div
+        className={`rounded-[28px] border-2 p-5 sm:p-7 space-y-4 ${
+          dark
+            ? "bg-[#31232B] border-[#573A4A] text-[#F9ECF2]"
+            : "bg-gradient-to-b from-[#FCE4EE] to-[#F8D3E4] border-[#F2BBD4] text-[#201F1B] shadow-[0_7px_0_#E6A5C4]"
+        }`}
+      >
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="w-10 h-10 rounded-2xl bg-white/80 dark:bg-white/10 flex items-center justify-center text-xl shadow-2xs">
+            🧑‍🤝‍🧑
+          </span>
+          <h2 className="font-notebook-display text-2xl font-extrabold">
+            Bạn bè.
+          </h2>
+          <span className="text-sm font-extrabold text-[#B83B73] dark:text-pink-300">
+            {friendEmails.length === 0
+              ? "Chưa có bạn nào"
+              : `${friendEmails.length} bạn học cùng`}
+          </span>
+        </div>
+
+        <p
+          className={`text-sm font-semibold leading-relaxed ${
+            dark ? "text-pink-100/80" : "text-[#4A2A3B]"
+          }`}
+        >
+          Mời bạn học cùng: bạn ấy mở link và đăng nhập là thành bạn bè.
+        </p>
+
+        {/* Inner Darker Pink Personal @ID Box */}
+        <div
+          className={`rounded-2xl border p-4 flex items-center justify-between gap-3 ${
+            dark
+              ? "bg-[#432B38] border-[#6B4559]"
+              : "bg-[#F6BDD7]/75 border-[#EC9EC2]"
+          }`}
+        >
+          <div className="min-w-0 flex-1">
+            <div className="text-xs font-extrabold text-[#9D2E61] dark:text-pink-300">
+              ID của bạn
+            </div>
+            {editingHandle ? (
+              <div className="flex items-center gap-2 mt-1">
+                <span className="font-extrabold text-base">@</span>
+                <input
+                  type="text"
+                  value={handleDraft}
+                  onChange={(e) => setHandleDraft(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") saveCustomHandle();
+                  }}
+                  autoFocus
+                  className="w-full max-w-[200px] px-2.5 py-1 rounded-lg bg-white text-[#201F1B] text-sm font-extrabold border border-pink-300 focus:outline-none"
+                />
+              </div>
+            ) : (
+              <div className="font-notebook-display text-xl sm:text-2xl font-extrabold truncate mt-0.5">
+                @{handle}
+              </div>
+            )}
+          </div>
+
+          {editingHandle ? (
+            <button
+              type="button"
+              onClick={saveCustomHandle}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#201F1B] text-white text-xs font-extrabold shadow-xs cursor-pointer shrink-0"
+            >
+              <Check className="w-3.5 h-3.5" />
+              <span>Lưu</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setEditingHandle(true)}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white text-[#201F1B] text-xs font-extrabold shadow-xs hover:bg-pink-50 cursor-pointer shrink-0"
+            >
+              <Pencil className="w-3.5 h-3.5" />
+              <span>Đổi</span>
+            </button>
+          )}
+        </div>
+
+        {/* Copy Invite Link + Share Row */}
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={handleCopyInviteLink}
+            className="flex-1 py-3 px-4 rounded-full bg-white/95 hover:bg-white text-[#201F1B] text-sm font-extrabold shadow-xs inline-flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-[0.98]"
+          >
+            {copiedInvite ? (
+              <>
+                <Check className="w-4 h-4 text-emerald-600 stroke-[3]" />
+                <span className="text-emerald-700">Đã sao chép link mời!</span>
+              </>
+            ) : (
+              <>
+                <Link2 className="w-4 h-4" />
+                <span>Sao chép link mời</span>
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleNativeShare}
+            aria-label="Chia sẻ link mời bạn bè"
+            title="Chia sẻ link mời bạn bè"
+            className="w-11 h-11 rounded-full bg-white/95 hover:bg-white text-[#201F1B] shadow-xs flex items-center justify-center cursor-pointer shrink-0 active:scale-95 transition-transform"
+          >
+            <Share2 className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+
+      {/* Cream Notebook "Gợi ý kết bạn" Card (Real Classmates from Lớp Hóa Thầy Huy) */}
+      <div className={`rounded-[28px] border-2 p-5 sm:p-7 space-y-4 shadow-sm ${cardBg}`}>
+        <h2 className="font-notebook-display text-2xl font-extrabold">
+          Gợi ý kết bạn
+        </h2>
+
+        {classmates.length === 0 ? (
+          <p className={`text-sm font-semibold ${muted}`}>
+            Chia sẻ link mời ở trên để rủ bạn cùng lớp vào học Hóa nhé!
+          </p>
+        ) : (
+          <div className="space-y-3">
+            {classmates.map((mate, idx) => {
+              const mateEmail = mate.email.toLowerCase();
+              const isFriend = friendEmails.includes(mateEmail);
+              const mateHandle = mateEmail.split("@")[0].replace(/[^a-z0-9]/g, "");
+              const mateState = loadLearningStateForEmail(
+                mate.email,
+                mate.assignedGrade
+              );
+              const fallbackPreset =
+                AVATAR_PRESETS[(idx + 1) % AVATAR_PRESETS.length].url;
+
+              return (
+                <div
+                  key={mate.id}
+                  className={`rounded-2xl border p-3.5 flex items-center justify-between gap-3 ${
+                    dark
+                      ? "bg-[#23211D] border-[#3E3A33]"
+                      : "bg-[#FAF8F2] border-[#ECE6D9]"
+                  }`}
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <StudentAvatarWithRing
+                      avatarUrl={mateState.avatarUrl || fallbackPreset}
+                      frameId={mateState.equippedFrame || "frame-classic"}
+                      alt={mate.name}
+                      size="md"
+                    />
+                    <div className="min-w-0">
+                      <div className="text-[15px] font-extrabold truncate">
+                        {mate.name}
+                      </div>
+                      <div className={`text-xs font-bold truncate ${muted}`}>
+                        @{mateHandle}
+                      </div>
+                      <div className={`text-xs font-semibold mt-0.5 ${muted}`}>
+                        Lớp {mate.assignedGrade} • {mateState.xp} XP
+                      </div>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => toggleFriend(mate.email)}
+                    className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl border text-xs font-extrabold shrink-0 cursor-pointer transition-all active:scale-95 ${
+                      isFriend
+                        ? "bg-emerald-50 border-emerald-200 text-emerald-700"
+                        : dark
+                        ? "bg-[#2F2B25] border-[#4A453D] text-white"
+                        : "bg-white border-[#E5DFD2] text-[#201F1B] shadow-2xs hover:bg-[#F5F2EA]"
+                    }`}
+                  >
+                    {isFriend ? (
+                      <>
+                        <UserCheck className="w-3.5 h-3.5" />
+                        <span>Đã kết bạn</span>
+                      </>
+                    ) : (
+                      <>
+                        <UserPlus className="w-3.5 h-3.5" />
+                        <span>Kết bạn</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Change Password Card */}
