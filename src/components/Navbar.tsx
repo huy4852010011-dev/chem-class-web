@@ -13,14 +13,6 @@ import {
   logoutAccount,
 } from "@/lib/auth-accounts";
 
-const NAV_LINKS = [
-  { href: "/", label: "Trang chủ" },
-  { href: "/courses", label: "Lộ trình 10-11-12" },
-  { href: "/discover", label: "Mô phỏng 3D" },
-  { href: "/lab", label: "Thí nghiệm ảo" },
-  { href: "/practice", label: "Luyện đề" },
-];
-
 export function Navbar() {
   const pathname = usePathname();
   const { user, signOut } = useBloomistry();
@@ -93,31 +85,6 @@ export function Navbar() {
           </span>
         </Link>
 
-        {/* Center Nav (hidden on homepage to keep the 2-section landing super clean) */}
-        {!isHome && (
-          <nav className="hidden lg:flex items-center gap-6">
-            {NAV_LINKS.map((item) => {
-              const active =
-                item.href === "/"
-                  ? pathname === "/"
-                  : pathname.startsWith(item.href);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`text-sm font-semibold transition-colors ${
-                    active
-                      ? "text-[#3D458D]"
-                      : "text-[#4A5578] hover:text-[#1B234A]"
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
-        )}
-
         {/* Right Actions matching reference image */}
         <div className="hidden md:flex items-center gap-3">
           <ThemeToggle compact />
@@ -170,25 +137,8 @@ export function Navbar() {
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="md:hidden bg-white/95 backdrop-blur-xl border-b border-[#3D458D]/10 px-6 py-5 space-y-3 shadow-lg">
-          {!isHome &&
-            NAV_LINKS.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className={`block text-sm font-semibold py-1.5 ${
-                  pathname === item.href ? "text-[#3D458D]" : "text-[#4A5578]"
-                }`}
-              >
-                {item.label}
-              </Link>
-            ))}
-          <div
-            className={`${
-              !isHome ? "pt-3 border-t border-[#3D458D]/10" : ""
-            } flex items-center gap-3`}
-          >
+        <div className="md:hidden bg-white/95 backdrop-blur-xl border-b border-[#3D458D]/10 px-6 py-5 shadow-lg">
+          <div className="flex items-center gap-3">
             {isLoggedIn ? (
               <Link
                 href={dashboardHref}
