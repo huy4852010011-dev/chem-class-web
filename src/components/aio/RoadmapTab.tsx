@@ -36,10 +36,10 @@ interface RoadmapTabProps {
 }
 
 const LESSON_ICON: Record<RoadmapLessonKind, string> = {
-  typing: "/images/sidebar/nav-2.png",
-  knowledge: "/images/sidebar/nav-4.png",
-  iupac: "/images/sidebar/nav-5.png",
-  exam: "/images/sidebar/nav-7.png",
+  typing: "/images/mobile-nav/typing.png",
+  knowledge: "/images/mobile-nav/theory.png",
+  iupac: "/images/mobile-nav/iupac.png",
+  exam: "/images/mobile-nav/exam.png",
 };
 
 const PACE_OPTIONS = [15, 30, 45, 60] as const;
@@ -621,13 +621,13 @@ export function RoadmapTab({
           ))}
         </div>
 
-        <div className="pl-7 pr-4 pt-6 pb-7">
+        <div className="pl-6 pr-3.5 pt-6 pb-8" style={{ perspective: "700px" }}>
           {/* Mobile Stage Header */}
-          <div className="flex items-center justify-between gap-2 mb-5">
-            <h2 className="font-notebook-display text-[1.4rem] font-extrabold tracking-tight">
+          <div className="flex items-center justify-between gap-2 mb-6">
+            <h2 className="font-notebook-display text-[1.7rem] font-extrabold tracking-tight">
               {stage.name}
             </h2>
-            <span className="text-xs font-extrabold">
+            <span className="text-sm font-extrabold">
               <strong className="text-emerald-700 dark:text-emerald-400">
                 {stageStats.completedChapters}
               </strong>
@@ -639,12 +639,12 @@ export function RoadmapTab({
           <div className="relative">
             <div
               aria-hidden="true"
-              className="absolute left-[22px] top-6 bottom-12 w-3 rounded-full bg-gradient-to-b from-[#9EC6F1] via-[#C2DCF8] to-[#DCEBFA] flex justify-center py-2"
+              className="absolute left-[26px] top-7 bottom-14 w-3.5 rounded-full bg-gradient-to-b from-[#92C2F3] via-[#C2DCF8] to-[#DCEBFA] flex justify-center py-2"
             >
-              <span className="w-0.5 h-full border-l-2 border-dashed border-white/85" />
+              <span className="w-0.5 h-full border-l-2 border-dashed border-white/90" />
             </div>
 
-            <div className="space-y-4 relative z-10">
+            <div className="space-y-5 relative z-10">
               {stage.chapters.map((ch) => {
                 const doneCount = getChapterDoneCount(ch);
                 const isSelected = ch.num === selectedChapter.num;
@@ -658,14 +658,16 @@ export function RoadmapTab({
                   ch.lessons[chNextIdx >= 0 ? chNextIdx : 0];
 
                 return (
-                  <div key={`mob-ch-${ch.num}`} className="space-y-2.5">
+                  <div key={`mob-ch-${ch.num}`} className="space-y-3">
                     {/* Chapter Row */}
-                    <div className="flex items-center gap-3">
-                      <button
+                    <div className="flex items-center gap-3.5">
+                      <motion.button
                         type="button"
                         onClick={() => handleSelectChapter(ch.num)}
+                        whileTap={{ scale: 0.88, rotateY: 18, rotateX: 10 }}
+                        transition={{ type: "spring", stiffness: 380, damping: 16 }}
                         aria-label={`Chọn Chương ${ch.num}: ${ch.title}`}
-                        className="relative w-12 h-12 shrink-0 flex items-center justify-center cursor-pointer active:scale-95 transition-transform"
+                        className="relative w-16 h-16 shrink-0 flex items-center justify-center cursor-pointer"
                       >
                         <img
                           src={
@@ -674,27 +676,27 @@ export function RoadmapTab({
                               : "/images/roadmap/orb-gray.png?v=2"
                           }
                           alt=""
-                          className="w-full h-full object-contain drop-shadow-sm"
+                          className="w-full h-full object-contain drop-shadow-md"
                         />
                         <span
-                          className={`absolute inset-0 flex items-center justify-center font-notebook-display text-sm font-extrabold ${
+                          className={`absolute inset-0 flex items-center justify-center font-notebook-display text-lg font-extrabold ${
                             useBlueOrb ? "text-white" : "text-[#2E3440]"
                           }`}
                         >
                           {ch.num}
                         </span>
-                      </button>
+                      </motion.button>
 
                       <button
                         type="button"
                         onClick={() => handleSelectChapter(ch.num)}
                         className="flex-1 min-w-0 text-left cursor-pointer"
                       >
-                        <div className="text-[14.5px] font-extrabold leading-snug">
+                        <div className="text-[17px] font-extrabold leading-snug">
                           {ch.title}
                         </div>
                         <div
-                          className={`text-xs font-bold mt-0.5 ${
+                          className={`text-[13.5px] font-bold mt-0.5 ${
                             useBlueOrb
                               ? "text-[#2B6CB0] dark:text-sky-400"
                               : mutedText
@@ -707,33 +709,34 @@ export function RoadmapTab({
                       </button>
 
                       {isSelected && chNextLesson && (
-                        <button
+                        <motion.button
                           type="button"
+                          whileTap={{ scale: 0.92, rotateX: 12 }}
                           onClick={() =>
                             router.push(`/app/lesson/${chNextLesson.id}`)
                           }
-                          className="inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-[#1C1E26] text-white text-xs font-extrabold shadow-md shrink-0 active:scale-95 transition-transform cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#1C1E26] text-white text-sm font-extrabold shadow-lg shrink-0 cursor-pointer"
                         >
                           <span>Học tiếp</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </button>
+                          <ArrowRight className="w-4 h-4" />
+                        </motion.button>
                       )}
                     </div>
 
-                    {/* Inline Expanded Lesson List Card (Reference Screenshot 3!) */}
+                    {/* Inline Expanded Lesson List Card (Enlarged Text & Borderless 3D Icons) */}
                     {isSelected && (
                       <div
-                        className={`ml-12 rounded-[22px] border p-3.5 shadow-xs ${
+                        className={`ml-6 rounded-[24px] border-2 p-4 shadow-sm ${
                           dark
                             ? "bg-[#23211D] border-[#3E3A33]"
-                            : "bg-white/95 border-[#E6E0D3]"
+                            : "bg-white/96 border-[#E6E0D3]"
                         }`}
                       >
-                        <div className="relative space-y-3">
+                        <div className="relative space-y-3.5">
                           {/* Vertical Dotted Lesson Line */}
                           <div
                             aria-hidden="true"
-                            className="absolute left-[19px] top-4 bottom-4 border-l-2 border-dotted border-[#B8D2EE] dark:border-slate-700"
+                            className="absolute left-[25px] top-5 bottom-5 border-l-2 border-dotted border-[#A8C8EC] dark:border-slate-700"
                           />
 
                           {ch.lessons.map((lesson, idx) => {
@@ -743,30 +746,32 @@ export function RoadmapTab({
                             return (
                               <div
                                 key={`mob-ls-${lesson.id}`}
-                                className="relative z-10 flex items-center gap-3"
+                                className="relative z-10 flex items-center gap-3.5"
                               >
                                 <Link
                                   href={`/app/lesson/${lesson.id}`}
                                   className="relative shrink-0"
                                 >
-                                  <div
-                                    className={`w-10 h-10 rounded-full border-2 flex items-center justify-center bg-white dark:bg-[#2B2823] ${
+                                  <motion.div
+                                    whileTap={{ scale: 0.88, rotateY: 16 }}
+                                    transition={{ type: "spring", stiffness: 380, damping: 16 }}
+                                    className={`w-[52px] h-[52px] rounded-full border-[2.5px] flex items-center justify-center bg-white dark:bg-[#2B2823] shadow-xs ${
                                       isDone
                                         ? "border-emerald-500"
                                         : isNext
-                                        ? "border-[#2B6CB0] ring-3 ring-[#2B6CB0]/20"
+                                        ? "border-[#2B6CB0] ring-4 ring-[#2B6CB0]/20"
                                         : "border-[#D6CFC0] dark:border-[#4A453D]"
                                     }`}
                                   >
                                     <img
                                       src={LESSON_ICON[lesson.kind]}
                                       alt=""
-                                      className="w-6 h-6 object-contain"
+                                      className="w-9 h-9 object-contain drop-shadow-2xs"
                                     />
-                                  </div>
+                                  </motion.div>
                                   {isDone && (
-                                    <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center border-2 border-white">
-                                      <Check className="w-2.5 h-2.5 stroke-[3]" />
+                                    <span className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center border-2 border-white">
+                                      <Check className="w-3 h-3 stroke-[3]" />
                                     </span>
                                   )}
                                 </Link>
@@ -775,7 +780,7 @@ export function RoadmapTab({
                                   href={`/app/lesson/${lesson.id}`}
                                   className="flex-1 min-w-0 py-0.5"
                                 >
-                                  <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+                                  <div className="flex flex-wrap items-center gap-1.5 text-xs font-bold">
                                     <span className={mutedText}>
                                       {lesson.kindLabel}
                                     </span>
@@ -790,7 +795,7 @@ export function RoadmapTab({
                                       </span>
                                     )}
                                   </div>
-                                  <div className="text-[13.5px] font-extrabold leading-snug mt-0.5">
+                                  <div className="text-[15.5px] font-extrabold leading-snug mt-0.5">
                                     {lesson.title}
                                   </div>
                                 </Link>
@@ -803,13 +808,13 @@ export function RoadmapTab({
                                       ? "Bỏ đánh dấu hoàn thành"
                                       : "Đánh dấu đã học xong"
                                   }
-                                  className={`p-1.5 rounded-lg shrink-0 cursor-pointer ${
+                                  className={`p-2 rounded-xl shrink-0 cursor-pointer ${
                                     dark
                                       ? "text-[#A9A396] hover:bg-[#343029]"
                                       : "text-[#8A8478] hover:bg-[#F3EFE6]"
                                   }`}
                                 >
-                                  <MoreHorizontal className="w-4 h-4" />
+                                  <MoreHorizontal className="w-5 h-5" />
                                 </button>
                               </div>
                             );
@@ -822,11 +827,12 @@ export function RoadmapTab({
               })}
 
               {/* Mobile Finish Crown Medallion at the bottom of the road */}
-              <div className="flex items-center gap-3 pt-2">
-                <button
+              <div className="flex items-center gap-3.5 pt-2">
+                <motion.button
                   type="button"
+                  whileTap={{ scale: 0.9, rotateY: 16 }}
                   onClick={() => setShowCelebration(true)}
-                  className="relative w-14 h-14 shrink-0 flex items-center justify-center cursor-pointer active:scale-95 transition-transform"
+                  className="relative w-16 h-16 shrink-0 flex items-center justify-center cursor-pointer"
                 >
                   <img
                     src="/images/roadmap/finish-base.png"
@@ -836,16 +842,16 @@ export function RoadmapTab({
                   <motion.img
                     src="/images/roadmap/finish-crown.png"
                     alt=""
-                    animate={{ y: [0, -5, 0], rotate: [-4, 4, -4] }}
+                    animate={{ y: [0, -6, 0], rotate: [-5, 5, -5] }}
                     transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
-                    className="pointer-events-none absolute -top-2 w-8 h-8 object-contain drop-shadow-md"
+                    className="pointer-events-none absolute -top-3 w-10 h-10 object-contain drop-shadow-md"
                   />
-                </button>
+                </motion.button>
                 <div>
-                  <div className="text-xs font-extrabold text-[#6D28D9]">
+                  <div className="text-[16px] font-extrabold text-[#6D28D9]">
                     Đích hoàn thành {stage.shortLabel}
                   </div>
-                  <div className={`text-xs font-semibold ${mutedText}`}>
+                  <div className={`text-[13px] font-semibold ${mutedText}`}>
                     Chạm vào vương miện để xem lễ ăn mừng 🏆
                   </div>
                 </div>
