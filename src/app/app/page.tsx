@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Flame, Gem, Grid, Home, Moon, Search, Sun, X, Zap } from "lucide-react";
+import { Flame, Gem, Home, Menu, Moon, Search, Sun, X, Zap } from "lucide-react";
 import { KnowledgeTab } from "@/components/aio/KnowledgeTab";
 import { EquationTypingTab } from "@/components/aio/EquationTypingTab";
 import { IupacAudioTab } from "@/components/aio/IupacAudioTab";
@@ -329,30 +329,68 @@ export default function AioWorkspacePage() {
 
       {/* Right Main Workspace Column */}
       <div className="relative z-10 lg:pl-[256px] min-h-screen flex flex-col">
-        {/* Minimal Airy Utility Topbar (Mobile-polished sticky header) */}
+        {/* Topbar: Dedicated AIO Scrapbook Mobile Header (<lg) + Desktop Utility Topbar (lg+) */}
         <header
           className={`sticky top-0 z-20 px-3.5 sm:px-8 pt-3 pb-2.5 flex items-center justify-between gap-2 backdrop-blur-md lg:backdrop-blur-none transition-colors ${
             dark
-              ? "bg-[#23211D]/88 lg:bg-transparent border-b border-[#3A3730]/60 lg:border-none"
-              : "bg-[#F6F6F2]/88 lg:bg-transparent border-b border-[#E6E1D5]/70 lg:border-none"
+              ? "bg-[#23211D]/90 lg:bg-transparent border-b border-[#3A3730]/60 lg:border-none"
+              : "bg-[#F6F6F2]/92 lg:bg-transparent border-b border-[#E6E1D5]/70 lg:border-none"
           }`}
         >
-          {/* Mobile Brand */}
-          <Link href="/" className="lg:hidden flex items-center gap-2 shrink-0">
-            <img
-              src="/images/sidebar/logo-ngang.png"
-              alt="Lớp Hóa Thầy Huy"
-              className="h-7 w-auto object-contain"
-            />
-          </Link>
+          {/* Mobile Header matching Reference Screenshot 1: Logo left + Flame pill + Avatar Ring + Name/Grade right */}
+          <div className="lg:hidden w-full flex items-center justify-between gap-2">
+            <Link href="/" className="flex items-center gap-1.5 shrink-0">
+              <img
+                src="/images/sidebar/logo-ngang.png"
+                alt="Lớp Hóa Thầy Huy"
+                className="h-7 w-auto object-contain"
+              />
+            </Link>
+
+            <div className="flex items-center gap-2 min-w-0">
+              <button
+                type="button"
+                onClick={() => handleNavigateTab("rewards")}
+                title="Cửa hàng Đổi quà Kim cương"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[#F7B299] text-[#5C2210] text-xs font-extrabold shadow-2xs shrink-0 cursor-pointer"
+              >
+                <Flame className="w-3.5 h-3.5 fill-current text-[#D94E28]" />
+                <span>{streak}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleNavigateTab("profile")}
+                className="flex items-center gap-2 min-w-0 text-left cursor-pointer"
+                title="Mở Hồ sơ cá nhân"
+              >
+                <StudentAvatarWithRing
+                  avatarUrl={avatarUrl}
+                  frameId={equippedFrame}
+                  alt={displayName}
+                  size="sm"
+                />
+                <div className="min-w-0 leading-tight">
+                  <div className="text-[12px] font-extrabold truncate max-w-[104px]">
+                    {displayName}
+                  </div>
+                  <span className="inline-block mt-0.5 px-2 py-0.2 rounded-full bg-[#F7E8A8] text-[#7A5600] text-[10px] font-extrabold">
+                    Lớp {gradeGoal}
+                  </span>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          {/* Desktop Left Spacer */}
           <div className="hidden lg:block" />
 
-          {/* Right Utility Chips */}
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          {/* Desktop Right Utility Chips */}
+          <div className="hidden lg:flex items-center gap-2">
             <button
               type="button"
               onClick={() => setPaletteOpen(true)}
-              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border text-xs font-bold cursor-pointer transition-colors ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-bold cursor-pointer transition-colors ${
                 dark
                   ? "border-[#3E3A33] bg-[#2B2823] text-[#C8C2B6] hover:text-white"
                   : "border-[#E5DFD2] bg-white/90 text-[#6B675E] hover:text-[#201F1B] shadow-2xs"
@@ -360,33 +398,31 @@ export default function AioWorkspacePage() {
               title="Tra cứu nhanh Hóa học (Ctrl+K)"
             >
               <Search className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Tra nhanh</span>
-              <kbd className="hidden sm:inline text-[10px] opacity-60 font-mono">
-                Ctrl+K
-              </kbd>
+              <span>Tra nhanh</span>
+              <kbd className="text-[10px] opacity-60 font-mono">Ctrl+K</kbd>
             </button>
 
             <button
               type="button"
               onClick={() => handleNavigateTab("rewards")}
               title="Mở Cửa hàng Đổi quà Kim cương"
-              className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-full bg-[#E0F2FE] dark:bg-sky-500/20 text-[#0284C7] dark:text-sky-300 text-[11px] sm:text-xs font-extrabold cursor-pointer hover:brightness-95 transition-all"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[#E0F2FE] dark:bg-sky-500/20 text-[#0284C7] dark:text-sky-300 text-xs font-extrabold cursor-pointer hover:brightness-95 transition-all"
             >
               <Gem className="w-3.5 h-3.5" />
               <span>{diamonds}</span>
             </button>
-            <span className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-full bg-[#FFF0EA] dark:bg-orange-500/15 text-[#E55B3C] text-[11px] sm:text-xs font-extrabold">
+            <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[#FFF0EA] dark:bg-orange-500/15 text-[#E55B3C] text-xs font-extrabold">
               <Flame className="w-3.5 h-3.5 fill-current" />
               {streak}
             </span>
-            <span className="hidden xs:inline-flex sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[#EEF2FF] dark:bg-indigo-500/15 text-[#4338CA] dark:text-indigo-300 text-xs font-extrabold">
+            <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[#EEF2FF] dark:bg-indigo-500/15 text-[#4338CA] dark:text-indigo-300 text-xs font-extrabold">
               <Zap className="w-3.5 h-3.5" />
               {xp} XP
             </span>
             <button
               type="button"
               onClick={toggleDark}
-              className={`p-1.5 sm:p-2 rounded-full border cursor-pointer ${
+              className={`p-2 rounded-full border cursor-pointer ${
                 dark
                   ? "border-[#3E3A33] bg-[#2B2823] text-amber-300"
                   : "border-[#E5DFD2] bg-white/90 text-[#6B675E] hover:text-[#201F1B]"
@@ -398,7 +434,7 @@ export default function AioWorkspacePage() {
             </button>
             <Link
               href="/"
-              className={`hidden sm:inline-flex p-2 rounded-full border ${
+              className={`inline-flex p-2 rounded-full border ${
                 dark
                   ? "border-[#3E3A33] bg-[#2B2823] text-[#C8C2B6]"
                   : "border-[#E5DFD2] bg-white/90 text-[#6B675E] hover:text-[#201F1B]"
@@ -515,13 +551,13 @@ export default function AioWorkspacePage() {
         </main>
       </div>
 
-      {/* Mobile Sticky Bottom Tab Bar (4 core tabs + Full Menu Sheet button) */}
+      {/* Mobile Sticky Bottom Tab Bar matching Reference Screenshots 1–4 */}
       <nav
         aria-label="Điều hướng nhanh trên điện thoại"
-        className={`lg:hidden fixed bottom-0 inset-x-0 z-30 border-t px-1.5 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] flex items-center justify-around backdrop-blur-xl shadow-[0_-6px_24px_-10px_rgba(32,31,27,0.14)] ${
+        className={`lg:hidden fixed bottom-0 inset-x-0 z-30 border-t px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] flex items-center justify-around backdrop-blur-xl shadow-[0_-6px_22px_-10px_rgba(32,31,27,0.12)] ${
           dark
             ? "bg-[#23211D]/96 border-[#3A3730]"
-            : "bg-[#FAF8F3]/96 border-[#E6E1D5]"
+            : "bg-[#F4F1E8]/96 border-[#E5DEC9]"
         }`}
       >
         {MOBILE_TABS.map((item) => {
@@ -534,11 +570,11 @@ export default function AioWorkspacePage() {
                 setMobileMenuOpen(false);
                 handleNavigateTab(item.id);
               }}
-              className={`relative flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-2xl text-[10.5px] font-extrabold transition-all cursor-pointer ${
+              className={`relative flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-2xl text-[11px] font-extrabold transition-all cursor-pointer ${
                 active
                   ? dark
-                    ? "bg-[#353129] text-[#FAF7F0] scale-[1.03]"
-                    : "bg-[#EFEAE0] text-[#1E1D19] scale-[1.03]"
+                    ? "bg-[#353129] border border-[#4A4439] text-[#FAF7F0] shadow-xs"
+                    : "bg-[#EAE4D4] border border-[#DDD5C2] text-[#1E1D19] shadow-xs"
                   : dark
                   ? "text-[#A9A396]"
                   : "text-[#6B675E]"
@@ -554,16 +590,16 @@ export default function AioWorkspacePage() {
           );
         })}
 
-        {/* Full Modules Drawer Trigger */}
+        {/* Full Modules Drawer Trigger ("Menu") */}
         <button
           type="button"
           onClick={() => setMobileMenuOpen((v) => !v)}
-          className={`relative flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-2xl text-[10.5px] font-extrabold transition-all cursor-pointer ${
+          className={`relative flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-2xl text-[11px] font-extrabold transition-all cursor-pointer ${
             mobileMenuOpen ||
             !MOBILE_TABS.some((t) => t.id === tab)
               ? dark
-                ? "bg-[#353129] text-amber-300"
-                : "bg-[#E8F1FD] text-[#2563EB]"
+                ? "bg-[#353129] border border-[#4A4439] text-amber-300 shadow-xs"
+                : "bg-[#EAE4D4] border border-[#DDD5C2] text-[#1E1D19] shadow-xs"
               : dark
               ? "text-[#A9A396]"
               : "text-[#6B675E]"
@@ -573,12 +609,12 @@ export default function AioWorkspacePage() {
             {mobileMenuOpen ? (
               <X className="w-5 h-5" />
             ) : (
-              <Grid className="w-5 h-5" />
+              <Menu className="w-5 h-5" />
             )}
           </span>
-          <span>Tất cả</span>
+          <span>Menu</span>
           {mistakes.length > 0 && !mobileMenuOpen && (
-            <span className="absolute top-0.5 right-1.5 w-2 h-2 rounded-full bg-rose-500" />
+            <span className="absolute top-1 right-2 w-2 h-2 rounded-full bg-rose-500" />
           )}
         </button>
       </nav>

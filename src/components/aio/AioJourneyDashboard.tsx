@@ -332,8 +332,104 @@ export function AioJourneyDashboard({
 
   return (
     <div className="space-y-8">
-      {/* 1. Greeting & Daily Check-in Strip (Scrapbook style) */}
-      <div className="space-y-3.5 relative">
+      {/* 1. Greeting & Daily Check-in Strip */}
+      {/* 1A. Mobile AIO Scrapbook Compact Greeting + Flame Check-in Card (Reference Screenshot 1) */}
+      <div
+        className={`sm:hidden relative rounded-[24px] border-2 p-4 space-y-3 shadow-sm ${
+          dark
+            ? "bg-[#2B2823] border-[#3E3A33]"
+            : "bg-[#FAF8F2] border-[#E5DEC9]"
+        }`}
+      >
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <h1 className="font-notebook-display text-[1.45rem] font-extrabold tracking-tight leading-tight truncate">
+              Chào {userName}.
+            </h1>
+            <div className="flex items-center gap-1.5 mt-1.5">
+              {([10, 11, 12] as const).map((g) => (
+                <button
+                  key={`mob-g-${g}`}
+                  type="button"
+                  onClick={() => setGradeGoal(g)}
+                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-extrabold cursor-pointer transition-all ${
+                    gradeGoal === g
+                      ? "bg-[#201F1B] text-white dark:bg-[#E8D5B7] dark:text-[#201F1B]"
+                      : dark
+                      ? "bg-[#38342D] text-[#C8C2B6]"
+                      : "bg-[#ECE7DA] text-[#5B5343]"
+                  }`}
+                >
+                  Lớp {g}
+                </button>
+              ))}
+            </div>
+          </div>
+          <img
+            src="/images/logo-flask.png"
+            alt=""
+            className="w-12 h-12 object-contain drop-shadow-xs shrink-0"
+          />
+        </div>
+
+        {/* Inner White Check-in Pill with Top-Left Washi Tape */}
+        <div
+          className={`relative rounded-2xl border px-3.5 py-3 flex items-center justify-between gap-2 ${
+            dark
+              ? "bg-[#23211D] border-[#3E3A33]"
+              : "bg-white border-[#E7E1D4] shadow-2xs"
+          }`}
+        >
+          <span className="absolute -top-2 left-5 w-12 h-3 rounded-xs bg-[#E3D9C1]/85" />
+          <div className="flex items-center gap-2.5 min-w-0">
+            <AnimatedFlame3D lit={checkedInToday} size="sm" />
+            <div className="min-w-0">
+              <div className="flex items-baseline gap-1">
+                <span className="font-notebook-display text-lg font-extrabold leading-none">
+                  {streak}
+                </span>
+                <span className="text-xs font-bold opacity-75">ngày</span>
+              </div>
+              <div className="flex items-center gap-1 mt-1">
+                {getCurrentWeekDates().map((d) => {
+                  const isDone = checkInDates.includes(d.iso);
+                  return (
+                    <span
+                      key={`m-dot-${d.iso}`}
+                      className={`w-4 h-4 rounded-full flex items-center justify-center text-[9px] ${
+                        isDone
+                          ? "bg-[#E55B3C] text-white"
+                          : dark
+                          ? "border border-dashed border-[#575046]"
+                          : "border border-dashed border-[#D6CFC0]"
+                      }`}
+                    >
+                      {isDone ? <Check className="w-2.5 h-2.5 stroke-[3]" /> : null}
+                    </span>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            disabled={checkedInToday}
+            onClick={onCheckIn}
+            className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-extrabold shrink-0 transition-all ${
+              checkedInToday
+                ? "text-[#B45309] bg-[#FFF7ED] border border-[#FED7AA] cursor-default"
+                : "bg-[#E55B3C] text-white shadow-xs cursor-pointer active:scale-95"
+            }`}
+          >
+            <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+            <span>{checkedInToday ? "Đã điểm danh" : "Điểm danh"}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* 1B. Desktop & Tablet Greeting & Full 7-Day Check-in Strip */}
+      <div className="hidden sm:block space-y-3.5 relative">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="font-notebook-display text-2xl sm:text-[2rem] font-extrabold tracking-tight">
             Chào {userName}, học tiếp nhé.
@@ -835,8 +931,109 @@ export function AioJourneyDashboard({
           </motion.div>
         </div>
 
-        {/* 4 Divided Micro-Mission Quick Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 mt-4">
+        {/* Mobile Vertical Dashed-Road Timeline matching Reference Screenshots 2 & 3 */}
+        <div className="sm:hidden relative pl-1 py-1">
+          {/* Vertical Blue Dashed Road Spine */}
+          <div
+            aria-hidden="true"
+            className="absolute left-[22px] top-4 bottom-8 w-2.5 rounded-full bg-gradient-to-b from-[#98C5F3] via-[#BBD9F8] to-[#D6E8FB] flex flex-col items-center justify-around py-2"
+          >
+            <span className="w-0.5 h-full border-l-2 border-dashed border-white/85" />
+          </div>
+
+          <div className="space-y-4 relative z-10">
+            {/* Start Node */}
+            <div className="flex items-center gap-3.5 pl-1">
+              <span className="w-5 h-5 rounded-full bg-white border-[3px] border-[#6FA8E6] shadow-2xs shrink-0" />
+              <span className="text-xs font-extrabold text-[#6B675E] dark:text-[#A9A396]">
+                Xuất phát
+              </span>
+            </div>
+
+            {/* 4 Vertical Micro-Mission Stops */}
+            {JOURNEY_STOPS.map((stop, idx) => {
+              const isDone = todayMissions.includes(stop.missionId);
+              const isActive = idx === activeStopIdx;
+              const ringStyle = isDone
+                ? "bg-emerald-100 border-emerald-500 text-emerald-700"
+                : isActive
+                ? "bg-white border-[#3B82C4] ring-4 ring-[#3B82C4]/20 text-[#1D4ED8]"
+                : idx === 1
+                ? "bg-[#EFE6FA] border-[#B99AE6] text-[#6D28D9]"
+                : idx === 2
+                ? "bg-[#EFE6FA] border-[#B99AE6] text-[#6D28D9]"
+                : "bg-[#FDE9DA] border-[#F0A574] text-[#C2410C]";
+
+              return (
+                <div
+                  key={`mob-road-${stop.id}`}
+                  className="flex items-start gap-3.5"
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleRunDailyStop(stop.missionId, stop.xpBonus)}
+                    className={`w-11 h-11 rounded-full border-2 flex items-center justify-center shrink-0 shadow-xs transition-transform active:scale-95 cursor-pointer ${ringStyle}`}
+                  >
+                    {isDone ? (
+                      <Check className="w-5 h-5 stroke-[3]" />
+                    ) : (
+                      <img
+                        src={stop.stationImg}
+                        alt={stop.tag}
+                        className="w-7 h-7 object-contain"
+                      />
+                    )}
+                  </button>
+
+                  <div className="flex-1 min-w-0 pt-0.5">
+                    <div className="text-[11px] font-bold text-[#6B675E] dark:text-[#A9A396]">
+                      Trạm {stop.stepNum} • +{stop.xpBonus} XP
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleRunDailyStop(stop.missionId, stop.xpBonus)}
+                      className="text-left text-[15px] font-extrabold leading-snug hover:text-[#2563EB] cursor-pointer"
+                    >
+                      {stop.tag}
+                    </button>
+                    <div className="text-xs font-semibold text-[#6B675E] dark:text-[#A9A396]">
+                      {stop.subtitle}
+                    </div>
+
+                    {isActive && (
+                      <button
+                        type="button"
+                        onClick={() => handleRunDailyStop(stop.missionId, stop.xpBonus)}
+                        className="mt-2.5 inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#1C1B18] text-white text-xs font-extrabold shadow-md active:scale-95 transition-transform cursor-pointer"
+                      >
+                        <span>Học tiếp</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+
+            {/* Finish Node */}
+            <div className="flex items-center gap-3.5">
+              <div className="w-11 h-11 rounded-full bg-[#DCF0FC] border-2 border-[#7EB8EA] flex items-center justify-center shrink-0 shadow-xs">
+                <span className="text-lg">{doneCount >= 4 ? "🏆" : "🎁"}</span>
+              </div>
+              <div>
+                <div className="text-[11px] font-bold text-[#6B675E] dark:text-[#A9A396]">
+                  Đích
+                </div>
+                <div className="text-[15px] font-extrabold">
+                  {doneCount >= 4 ? "Hoàn thành hôm nay!" : "Xong hôm nay"}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* 4 Divided Micro-Mission Quick Cards (Tablet & Desktop) */}
+        <div className="hidden sm:grid grid-cols-2 lg:grid-cols-4 gap-2.5 mt-4">
           {JOURNEY_STOPS.map((stop, idx) => {
             const isDone = todayMissions.includes(stop.missionId);
             const isActive = idx === activeStopIdx;
