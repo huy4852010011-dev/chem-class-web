@@ -336,7 +336,7 @@ export function RoadmapTab({
               }
         }
       >
-        <div className="px-6 sm:px-10 pt-9 pb-7 sm:py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div className="px-4 sm:px-10 pt-8 pb-6 sm:py-8 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-center">
           {/* LEFT: 5 Large Glossy Stage Medallions */}
           <div className="lg:col-span-5 space-y-3.5">
             <div className="relative flex items-center justify-between pt-6 pb-1">
@@ -588,10 +588,278 @@ export function RoadmapTab({
       </div>
 
       {/* ================================================================= */}
-      {/* 2. OPEN SPIRAL NOTEBOOK (User's Custom Spiral Notebook Artwork)   */}
+      {/* 2A. MOBILE SPIRAL VERTICAL CHAPTER ROAD (Matches 3 Mobile Refs)   */}
       {/* ================================================================= */}
       <div
-        className={`relative rounded-[24px] overflow-hidden transition-colors ${
+        className={`lg:hidden relative rounded-[26px] border-2 overflow-visible shadow-sm ${
+          dark
+            ? "bg-[#2A2722] border-[#423D35] text-[#F4F1EA]"
+            : "bg-[#FAF8F2] border-[#E4DEC9] text-[#201F1B]"
+        }`}
+        style={
+          dark
+            ? undefined
+            : {
+                backgroundImage:
+                  "radial-gradient(rgba(160,150,130,0.22) 1px, transparent 1px)",
+                backgroundSize: "16px 16px",
+              }
+        }
+      >
+        {/* Top-left Washi Tape */}
+        <span className="absolute -top-2.5 left-9 w-16 h-4 rounded-xs bg-[#E3D9C1]/85 pointer-events-none" />
+
+        {/* Left Spiral Notebook Wire Rings */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-2.5 top-8 bottom-8 flex flex-col justify-between z-20"
+        >
+          {Array.from({ length: 16 }).map((_, idx) => (
+            <div key={idx} className="flex items-center">
+              <span className="w-5 h-2 rounded-full border-2 border-[#A8A29E] bg-gradient-to-r from-[#E7E5E4] via-white to-[#A8A29E] shadow-2xs" />
+            </div>
+          ))}
+        </div>
+
+        <div className="pl-7 pr-4 pt-6 pb-7">
+          {/* Mobile Stage Header */}
+          <div className="flex items-center justify-between gap-2 mb-5">
+            <h2 className="font-notebook-display text-[1.4rem] font-extrabold tracking-tight">
+              {stage.name}
+            </h2>
+            <span className="text-xs font-extrabold">
+              <strong className="text-emerald-700 dark:text-emerald-400">
+                {stageStats.completedChapters}
+              </strong>
+              <span className={mutedText}>/{stage.chapters.length} xong</span>
+            </span>
+          </div>
+
+          {/* Vertical Blue Dashed Road Spine connecting all 12 chapters */}
+          <div className="relative">
+            <div
+              aria-hidden="true"
+              className="absolute left-[22px] top-6 bottom-12 w-3 rounded-full bg-gradient-to-b from-[#9EC6F1] via-[#C2DCF8] to-[#DCEBFA] flex justify-center py-2"
+            >
+              <span className="w-0.5 h-full border-l-2 border-dashed border-white/85" />
+            </div>
+
+            <div className="space-y-4 relative z-10">
+              {stage.chapters.map((ch) => {
+                const doneCount = getChapterDoneCount(ch);
+                const isSelected = ch.num === selectedChapter.num;
+                const isComplete =
+                  ch.lessons.length > 0 && doneCount >= ch.lessons.length;
+                const useBlueOrb = isSelected || isComplete;
+                const chNextIdx = ch.lessons.findIndex(
+                  (l) => !doneLessonIds.includes(l.id)
+                );
+                const chNextLesson =
+                  ch.lessons[chNextIdx >= 0 ? chNextIdx : 0];
+
+                return (
+                  <div key={`mob-ch-${ch.num}`} className="space-y-2.5">
+                    {/* Chapter Row */}
+                    <div className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => handleSelectChapter(ch.num)}
+                        aria-label={`Chọn Chương ${ch.num}: ${ch.title}`}
+                        className="relative w-12 h-12 shrink-0 flex items-center justify-center cursor-pointer active:scale-95 transition-transform"
+                      >
+                        <img
+                          src={
+                            useBlueOrb
+                              ? "/images/roadmap/orb-blue.png?v=2"
+                              : "/images/roadmap/orb-gray.png?v=2"
+                          }
+                          alt=""
+                          className="w-full h-full object-contain drop-shadow-sm"
+                        />
+                        <span
+                          className={`absolute inset-0 flex items-center justify-center font-notebook-display text-sm font-extrabold ${
+                            useBlueOrb ? "text-white" : "text-[#2E3440]"
+                          }`}
+                        >
+                          {ch.num}
+                        </span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleSelectChapter(ch.num)}
+                        className="flex-1 min-w-0 text-left cursor-pointer"
+                      >
+                        <div className="text-[14.5px] font-extrabold leading-snug">
+                          {ch.title}
+                        </div>
+                        <div
+                          className={`text-xs font-bold mt-0.5 ${
+                            useBlueOrb
+                              ? "text-[#2B6CB0] dark:text-sky-400"
+                              : mutedText
+                          }`}
+                        >
+                          {doneCount > 0 || isSelected
+                            ? `${doneCount}/${ch.lessons.length} bài`
+                            : `${ch.lessons.length} bài`}
+                        </div>
+                      </button>
+
+                      {isSelected && chNextLesson && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            router.push(`/app/lesson/${chNextLesson.id}`)
+                          }
+                          className="inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-[#1C1E26] text-white text-xs font-extrabold shadow-md shrink-0 active:scale-95 transition-transform cursor-pointer"
+                        >
+                          <span>Học tiếp</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+
+                    {/* Inline Expanded Lesson List Card (Reference Screenshot 3!) */}
+                    {isSelected && (
+                      <div
+                        className={`ml-12 rounded-[22px] border p-3.5 shadow-xs ${
+                          dark
+                            ? "bg-[#23211D] border-[#3E3A33]"
+                            : "bg-white/95 border-[#E6E0D3]"
+                        }`}
+                      >
+                        <div className="relative space-y-3">
+                          {/* Vertical Dotted Lesson Line */}
+                          <div
+                            aria-hidden="true"
+                            className="absolute left-[19px] top-4 bottom-4 border-l-2 border-dotted border-[#B8D2EE] dark:border-slate-700"
+                          />
+
+                          {ch.lessons.map((lesson, idx) => {
+                            const isDone = doneLessonIds.includes(lesson.id);
+                            const isNext = idx === chNextIdx;
+
+                            return (
+                              <div
+                                key={`mob-ls-${lesson.id}`}
+                                className="relative z-10 flex items-center gap-3"
+                              >
+                                <Link
+                                  href={`/app/lesson/${lesson.id}`}
+                                  className="relative shrink-0"
+                                >
+                                  <div
+                                    className={`w-10 h-10 rounded-full border-2 flex items-center justify-center bg-white dark:bg-[#2B2823] ${
+                                      isDone
+                                        ? "border-emerald-500"
+                                        : isNext
+                                        ? "border-[#2B6CB0] ring-3 ring-[#2B6CB0]/20"
+                                        : "border-[#D6CFC0] dark:border-[#4A453D]"
+                                    }`}
+                                  >
+                                    <img
+                                      src={LESSON_ICON[lesson.kind]}
+                                      alt=""
+                                      className="w-6 h-6 object-contain"
+                                    />
+                                  </div>
+                                  {isDone && (
+                                    <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center border-2 border-white">
+                                      <Check className="w-2.5 h-2.5 stroke-[3]" />
+                                    </span>
+                                  )}
+                                </Link>
+
+                                <Link
+                                  href={`/app/lesson/${lesson.id}`}
+                                  className="flex-1 min-w-0 py-0.5"
+                                >
+                                  <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+                                    <span className={mutedText}>
+                                      {lesson.kindLabel}
+                                    </span>
+                                    {isDone && (
+                                      <span className="text-emerald-600 dark:text-emerald-400 font-extrabold">
+                                        ✓ Đã xong
+                                      </span>
+                                    )}
+                                    {!isDone && isNext && (
+                                      <span className="text-[#2B6CB0] dark:text-sky-400 font-extrabold">
+                                        Bài tiếp theo
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div className="text-[13.5px] font-extrabold leading-snug mt-0.5">
+                                    {lesson.title}
+                                  </div>
+                                </Link>
+
+                                <button
+                                  type="button"
+                                  onClick={() => toggleLessonDone(lesson.id)}
+                                  title={
+                                    isDone
+                                      ? "Bỏ đánh dấu hoàn thành"
+                                      : "Đánh dấu đã học xong"
+                                  }
+                                  className={`p-1.5 rounded-lg shrink-0 cursor-pointer ${
+                                    dark
+                                      ? "text-[#A9A396] hover:bg-[#343029]"
+                                      : "text-[#8A8478] hover:bg-[#F3EFE6]"
+                                  }`}
+                                >
+                                  <MoreHorizontal className="w-4 h-4" />
+                                </button>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+
+              {/* Mobile Finish Crown Medallion at the bottom of the road */}
+              <div className="flex items-center gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowCelebration(true)}
+                  className="relative w-14 h-14 shrink-0 flex items-center justify-center cursor-pointer active:scale-95 transition-transform"
+                >
+                  <img
+                    src="/images/roadmap/finish-base.png"
+                    alt="Đích chặng"
+                    className="w-full h-full object-contain"
+                  />
+                  <motion.img
+                    src="/images/roadmap/finish-crown.png"
+                    alt=""
+                    animate={{ y: [0, -5, 0], rotate: [-4, 4, -4] }}
+                    transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
+                    className="pointer-events-none absolute -top-2 w-8 h-8 object-contain drop-shadow-md"
+                  />
+                </button>
+                <div>
+                  <div className="text-xs font-extrabold text-[#6D28D9]">
+                    Đích hoàn thành {stage.shortLabel}
+                  </div>
+                  <div className={`text-xs font-semibold ${mutedText}`}>
+                    Chạm vào vương miện để xem lễ ăn mừng 🏆
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ================================================================= */}
+      {/* 2B. DESKTOP OPEN SPIRAL NOTEBOOK (User's Custom Spiral Artwork)   */}
+      {/* ================================================================= */}
+      <div
+        className={`hidden lg:block relative rounded-[24px] overflow-hidden transition-colors ${
           dark
             ? "bg-[#2A2722] border-2 border-[#423D35] text-[#F4F1EA] shadow-[0_8px_0_#191714]"
             : "text-[#201F1B] shadow-[0_16px_32px_-14px_rgba(53,116,179,0.26)]"
