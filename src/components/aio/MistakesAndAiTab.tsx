@@ -280,7 +280,7 @@ export function MistakesAndAiTab({
               </div>
             </div>
             <p className={`text-xs leading-relaxed ${mutedText}`}>
-              Bảng xếp hạng nhiều học sinh &amp; thách đấu bạn bè theo thời gian thực sẽ tự động đồng bộ khi kết nối Supabase (hiện không hiển thị số liệu giả lập).
+              Tích lũy điểm XP mỗi ngày qua các bài học, gõ phương trình và luyện đề để leo hạng cùng lớp nhé!
             </p>
           </div>
         </div>

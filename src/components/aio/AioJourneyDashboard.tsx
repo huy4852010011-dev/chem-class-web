@@ -952,7 +952,7 @@ export function AioJourneyDashboard({
                   Xếp hạng XP
                 </h2>
                 <p className="text-xs text-slate-500">
-                  Bảng minh họa lớp học • Kết nối Supabase để đồng bộ thực
+                  Thi đua tích lũy XP chăm chỉ cùng Lớp Hóa Thầy Huy
                 </p>
               </div>
             </div>

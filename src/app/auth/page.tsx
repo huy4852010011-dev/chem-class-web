@@ -8,13 +8,11 @@ import {
   Eye,
   EyeOff,
   Info,
-  KeyRound,
   Lock,
   Mail,
-  UserCheck,
 } from "lucide-react";
 import { useBloomistry } from "@/lib/store";
-import { authenticateAccount, loadAccounts } from "@/lib/auth-accounts";
+import { authenticateAccount } from "@/lib/auth-accounts";
 import { updateLearningState } from "@/lib/learning-progress";
 
 export default function AuthPage() {
@@ -61,9 +59,6 @@ export default function AuthPage() {
 
     router.push("/app?tab=roadmap");
   };
-
-  const quickAccounts =
-    typeof window !== "undefined" ? loadAccounts().slice(0, 4) : [];
 
   return (
     <div
@@ -158,81 +153,13 @@ export default function AuthPage() {
           </button>
         </form>
 
-        {/* Quick Demo Account Selector */}
-        <div className="pt-2 border-t border-slate-100 space-y-2.5">
-          <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-[#4A5578]">
-            <KeyRound className="w-3.5 h-3.5 text-indigo-500" />
-            <span>Chọn nhanh tài khoản mẫu để thử nghiệm (lưu cục bộ trên trình duyệt):</span>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {(quickAccounts.length > 0
-              ? quickAccounts
-              : [
-                  {
-                    id: "t",
-                    name: "Thầy Huy (Cấp tài khoản)",
-                    email: "thayhuy@lophoathayhuy.vn",
-                    password: "thayhuy123",
-                    role: "teacher" as const,
-                    assignedGrade: 12 as const,
-                  },
-                  {
-                    id: "10",
-                    name: "Học sinh Lớp 10",
-                    email: "hocsinh10@lophoathayhuy.vn",
-                    password: "hoa10",
-                    role: "student" as const,
-                    assignedGrade: 10 as const,
-                  },
-                  {
-                    id: "11",
-                    name: "Học sinh Lớp 11",
-                    email: "hocsinh11@lophoathayhuy.vn",
-                    password: "hoa11",
-                    role: "student" as const,
-                    assignedGrade: 11 as const,
-                  },
-                  {
-                    id: "12",
-                    name: "Học sinh Lớp 12",
-                    email: "hocsinh12@lophoathayhuy.vn",
-                    password: "hoa12",
-                    role: "student" as const,
-                    assignedGrade: 12 as const,
-                  },
-                ]
-            ).map((acc) => (
-              <button
-                key={acc.id}
-                type="button"
-                onClick={() => {
-                  setEmail(acc.email);
-                  setPassword(acc.password);
-                  setError(null);
-                }}
-                className="text-left p-2.5 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 transition-colors cursor-pointer"
-              >
-                <div className="flex items-center justify-between gap-1 text-xs font-extrabold text-[#1B234A]">
-                  <span className="truncate flex items-center gap-1">
-                    <UserCheck className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
-                    {acc.name}
-                  </span>
-                  <span className="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 text-[10px] shrink-0">
-                    {acc.role === "teacher" ? "GV" : `L${acc.assignedGrade}`}
-                  </span>
-                </div>
-                <div className="text-[11px] font-mono text-slate-500 truncate mt-0.5">
-                  {acc.email} • MK: {acc.password}
-                </div>
-              </button>
-            ))}
-          </div>
-
-          <div className="p-3 rounded-xl bg-amber-50 border border-amber-100 text-[11px] text-amber-900 flex items-start gap-2">
-            <Info className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
+        <div className="pt-3 border-t border-slate-100">
+          <div className="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-100 text-xs text-[#3B4466] flex items-start gap-2.5 leading-relaxed">
+            <Info className="w-4 h-4 text-[#3D458D] shrink-0 mt-0.5" />
             <span>
-              Chế độ lưu trình duyệt (Local Demo) — sẵn sàng kết nối Supabase Auth khi triển khai thật. Sau khi đăng nhập, học sinh có thể vào mục{" "}
-              <strong>Hồ sơ & bạn bè</strong> để tự đổi mật khẩu riêng.
+              Chưa có tài khoản hoặc quên mật khẩu? Nhắn trực tiếp cho{" "}
+              <strong>Thầy Huy</strong> để được cấp lại. Sau khi đăng nhập, em có thể vào mục{" "}
+              <strong>Hồ sơ &amp; bạn bè</strong> để tự đổi mật khẩu riêng.
             </span>
           </div>
         </div>
