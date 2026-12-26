@@ -337,17 +337,17 @@ export default function AioWorkspacePage() {
               : "bg-[#F6F6F2]/92 lg:bg-transparent border-b border-[#E6E1D5]/70 lg:border-none"
           }`}
         >
-          {/* Mobile Header matching Reference Screenshot 1: Logo left + Flame pill + Avatar Ring + Name/Grade right */}
+          {/* Mobile Header: Prominent Custom Logo Left + Compact Streak & Avatar Ring Right */}
           <div className="lg:hidden w-full flex items-center justify-between gap-2">
-            <Link href="/" className="flex items-center gap-1.5 shrink-0">
+            <Link href="/" className="flex items-center shrink-0">
               <img
                 src="/images/sidebar/logo-ngang.png"
                 alt="Lớp Hóa Thầy Huy"
-                className="h-7 w-auto object-contain"
+                className="h-10 sm:h-11 w-auto object-contain"
               />
             </Link>
 
-            <div className="flex items-center gap-2 min-w-0">
+            <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => handleNavigateTab("rewards")}
@@ -361,7 +361,7 @@ export default function AioWorkspacePage() {
               <button
                 type="button"
                 onClick={() => handleNavigateTab("profile")}
-                className="flex items-center gap-2 min-w-0 text-left cursor-pointer"
+                className="flex items-center gap-1.5 text-left cursor-pointer"
                 title="Mở Hồ sơ cá nhân"
               >
                 <StudentAvatarWithRing
@@ -370,14 +370,9 @@ export default function AioWorkspacePage() {
                   alt={displayName}
                   size="sm"
                 />
-                <div className="min-w-0 leading-tight">
-                  <div className="text-[12px] font-extrabold truncate max-w-[104px]">
-                    {displayName}
-                  </div>
-                  <span className="inline-block mt-0.5 px-2 py-0.2 rounded-full bg-[#F7E8A8] text-[#7A5600] text-[10px] font-extrabold">
-                    Lớp {gradeGoal}
-                  </span>
-                </div>
+                <span className="px-2 py-0.5 rounded-full bg-[#F7E8A8] text-[#7A5600] text-[10.5px] font-extrabold">
+                  Lớp {gradeGoal}
+                </span>
               </button>
             </div>
           </div>
