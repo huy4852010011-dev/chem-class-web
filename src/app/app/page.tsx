@@ -13,6 +13,7 @@ import { RoadmapTab } from "@/components/aio/RoadmapTab";
 import { FormulaHandbookTab } from "@/components/aio/FormulaHandbookTab";
 import { VirtualLabTab } from "@/components/aio/VirtualLabTab";
 import { RewardsShopTab } from "@/components/aio/RewardsShopTab";
+import { StudentAvatarWithRing } from "@/components/aio/StudentAvatarWithRing";
 import { WorkspaceWallpaper3D } from "@/components/aio/WorkspaceWallpaper3D";
 import { StudentProfileTab } from "@/components/aio/StudentProfileTab";
 import { QuickChemPalette } from "@/components/aio/QuickChemPalette";
@@ -86,6 +87,8 @@ export default function AioWorkspacePage() {
   const [equippedBg, setEquippedBg] = useState("bg-paper");
   const [equippedFrame, setEquippedFrame] = useState("frame-classic");
   const [equippedTitle, setEquippedTitle] = useState("title-default");
+  const [avatarUrl, setAvatarUrl] = useState("/images/sidebar/avatar.png");
+  const [shopInitialCat, setShopInitialCat] = useState<"all" | "frame">("all");
   const [checkedInToday, setCheckedInToday] = useState(false);
   const [doneTaskIds, setDoneTaskIds] = useState<string[]>([]);
   const [doneLessonCount, setDoneLessonCount] = useState(0);
@@ -168,6 +171,7 @@ export default function AioWorkspacePage() {
       setEquippedBg(s.equippedBg);
       setEquippedFrame(s.equippedFrame);
       setEquippedTitle(s.equippedTitle);
+      setAvatarUrl(s.avatarUrl || "/images/sidebar/avatar.png");
       setCheckedInToday(
         (s.checkInDates || []).includes(getTodayIsoDate())
       );
@@ -318,6 +322,7 @@ export default function AioWorkspacePage() {
         userName={displayName}
         gradeGoal={gradeGoal}
         mistakeCount={mistakes.length}
+        avatarUrl={avatarUrl}
         equippedFrame={equippedFrame}
         equippedTitle={equippedTitle}
       />
@@ -482,9 +487,11 @@ export default function AioWorkspacePage() {
               diamonds={diamonds}
               streakShields={streakShields}
               ownedItems={ownedItems}
+              avatarUrl={avatarUrl}
               equippedBg={equippedBg}
               equippedFrame={equippedFrame}
               equippedTitle={equippedTitle}
+              initialCategory={shopInitialCat}
               onToast={showToast}
             />
           )}
@@ -496,6 +503,13 @@ export default function AioWorkspacePage() {
               streak={streak}
               completedLessonsCount={doneLessonCount}
               gradeGoal={gradeGoal}
+              avatarUrl={avatarUrl}
+              equippedFrame={equippedFrame}
+              equippedTitle={equippedTitle}
+              onOpenRewardsShop={() => {
+                setShopInitialCat("frame");
+                handleNavigateTab("rewards");
+              }}
             />
           )}
         </main>
@@ -590,16 +604,24 @@ export default function AioWorkspacePage() {
 
             {/* Header with Student Summary */}
             <div className="px-5 py-3 flex items-center justify-between gap-3 border-b border-[#E5DFD2]/70 dark:border-[#3E3A33] shrink-0">
-              <div className="min-w-0">
-                <div className="font-notebook-display text-base font-extrabold truncate">
-                  {displayName}
-                </div>
-                <div className="text-[11px] font-bold text-[#6B675E] dark:text-[#A9A396] flex items-center gap-2 mt-0.5">
-                  <span>Hóa lớp {gradeGoal}</span>
-                  <span>•</span>
-                  <span>⚡ {xp} XP</span>
-                  <span>•</span>
-                  <span>💎 {diamonds}</span>
+              <div className="flex items-center gap-3 min-w-0">
+                <StudentAvatarWithRing
+                  avatarUrl={avatarUrl}
+                  frameId={equippedFrame}
+                  alt={displayName}
+                  size="sm"
+                />
+                <div className="min-w-0">
+                  <div className="font-notebook-display text-base font-extrabold truncate">
+                    {displayName}
+                  </div>
+                  <div className="text-[11px] font-bold text-[#6B675E] dark:text-[#A9A396] flex items-center gap-2 mt-0.5">
+                    <span>Hóa lớp {gradeGoal}</span>
+                    <span>•</span>
+                    <span>⚡ {xp} XP</span>
+                    <span>•</span>
+                    <span>💎 {diamonds}</span>
+                  </div>
                 </div>
               </div>
               <button

@@ -49,6 +49,12 @@ create policy "class_shared_state_all"
   on public.class_shared_state for all
   using (true) with check (true);
 
+-- Cấp quyền đọc/ghi cấp bảng cho vai trò anon & authenticated của Supabase PostgREST
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on table public.class_accounts to anon, authenticated;
+grant select, insert, update, delete on table public.student_progress to anon, authenticated;
+grant select, insert, update, delete on table public.class_shared_state to anon, authenticated;
+
 -- Khởi tạo sẵn tài khoản Giáo viên & 3 học sinh mẫu
 insert into public.class_accounts (id, name, email, password, role, assigned_grade, created_at, password_changed_by_student)
 values

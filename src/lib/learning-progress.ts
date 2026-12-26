@@ -31,6 +31,7 @@ export interface LearningState {
   equippedBg: string;
   equippedFrame: string;
   equippedTitle: string;
+  avatarUrl: string;
   lastCheckInDate: string | null;
   checkInDates: string[];
   dailyMissionDate: string | null;
@@ -119,6 +120,7 @@ export function getDefaultLearningState(grade: 10 | 11 | 12 = 10): LearningState
     equippedBg: "bg-paper",
     equippedFrame: "frame-classic",
     equippedTitle: "title-default",
+    avatarUrl: "/images/sidebar/avatar.png",
     lastCheckInDate: null,
     checkInDates: [],
     dailyMissionDate: null,
@@ -167,6 +169,7 @@ export function loadLearningStateForEmail(
       equippedBg: parsed.equippedBg || defaults.equippedBg,
       equippedFrame: parsed.equippedFrame || defaults.equippedFrame,
       equippedTitle: parsed.equippedTitle || defaults.equippedTitle,
+      avatarUrl: parsed.avatarUrl || defaults.avatarUrl,
       doneLessonIds: Array.isArray(parsed.doneLessonIds)
         ? parsed.doneLessonIds
         : defaults.doneLessonIds,
@@ -475,4 +478,11 @@ export function buyStreakShield(
     streakShields: prev.streakShields + 1,
   }));
   return { ok: true, state };
+}
+
+export function setStudentAvatar(avatarUrl: string): LearningState {
+  return updateLearningState((prev) => ({
+    ...prev,
+    avatarUrl: avatarUrl || "/images/sidebar/avatar.png",
+  }));
 }

@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { SlidersHorizontal } from "lucide-react";
 import { getShopItemById } from "@/data/rewards-shop";
+import { StudentAvatarWithRing } from "./StudentAvatarWithRing";
 
 export type WorkspaceTab =
   | "journey"
@@ -27,6 +28,7 @@ interface NotebookSidebarProps {
   userName: string;
   gradeGoal: 10 | 11 | 12;
   mistakeCount: number;
+  avatarUrl?: string;
   equippedFrame?: string;
   equippedTitle?: string;
 }
@@ -67,6 +69,7 @@ export function NotebookSidebar({
   userName,
   gradeGoal,
   mistakeCount,
+  avatarUrl = "/images/sidebar/avatar.png",
   equippedFrame = "frame-classic",
   equippedTitle = "title-default",
 }: NotebookSidebarProps) {
@@ -195,27 +198,14 @@ export function NotebookSidebar({
               type="button"
               onClick={() => onSelect("friends", "profile")}
               className="flex items-center gap-2.5 min-w-0 text-left cursor-pointer hover:opacity-85 transition-opacity"
-              title="Mở Hồ sơ cá nhân & Đổi mật khẩu"
+              title="Mở Hồ sơ cá nhân & Đổi ảnh đại diện"
             >
-              <div
-                className={`w-11 h-11 rounded-full shrink-0 flex items-center justify-center ${
-                  frameItem?.frameRingClass || "p-[2px] bg-[#D8D0C0]"
-                } ${
-                  frameItem?.frameSpin
-                    ? "animate-[spin_6s_linear_infinite]"
-                    : ""
-                }`}
-              >
-                <img
-                  src="/images/sidebar/avatar.png"
-                  alt={userName}
-                  className={`w-full h-full rounded-full object-cover bg-white ${
-                    frameItem?.frameSpin
-                      ? "animate-[spin_6s_linear_infinite_reverse]"
-                      : ""
-                  }`}
-                />
-              </div>
+              <StudentAvatarWithRing
+                avatarUrl={avatarUrl}
+                frameId={equippedFrame}
+                alt={userName}
+                size="md"
+              />
               <div className="min-w-0">
                 <div className="text-xs font-extrabold leading-tight truncate">
                   {userName}

@@ -12,6 +12,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { SHOP_ITEMS, ShopCategory, ShopItem } from "@/data/rewards-shop";
+import { StudentAvatarWithRing } from "./StudentAvatarWithRing";
 import {
   addDiamonds,
   buyStreakShield,
@@ -25,9 +26,11 @@ interface RewardsShopTabProps {
   diamonds: number;
   streakShields: number;
   ownedItems: string[];
+  avatarUrl?: string;
   equippedBg: string;
   equippedFrame: string;
   equippedTitle: string;
+  initialCategory?: ShopCategory | "all";
   onToast: (msg: string) => void;
 }
 
@@ -44,12 +47,14 @@ export function RewardsShopTab({
   diamonds,
   streakShields,
   ownedItems,
+  avatarUrl = "/images/sidebar/avatar.png",
   equippedBg,
   equippedFrame,
   equippedTitle,
+  initialCategory = "all",
   onToast,
 }: RewardsShopTabProps) {
-  const [cat, setCat] = useState<ShopCategory | "all">("all");
+  const [cat, setCat] = useState<ShopCategory | "all">(initialCategory);
   const [gachaRolling, setGachaRolling] = useState(false);
 
   const visibleItems =
@@ -298,21 +303,12 @@ export function RewardsShopTab({
                   )}
 
                   {item.category === "frame" ? (
-                    <div
-                      className={`w-16 h-16 rounded-full flex items-center justify-center ${
-                        item.frameRingClass || ""
-                      } ${item.frameSpin ? "animate-[spin_6s_linear_infinite]" : ""}`}
-                    >
-                      <img
-                        src="/images/sidebar/avatar.png"
-                        alt="Xem trước khung avatar"
-                        className={`w-full h-full rounded-full object-cover bg-white ${
-                          item.frameSpin
-                            ? "animate-[spin_6s_linear_infinite_reverse]"
-                            : ""
-                        }`}
-                      />
-                    </div>
+                    <StudentAvatarWithRing
+                      avatarUrl={avatarUrl}
+                      frameId={item.id}
+                      alt={item.name}
+                      size="lg"
+                    />
                   ) : item.category === "title" ? (
                     <span className="px-3.5 py-1.5 rounded-full bg-white/95 border border-black/10 text-xs font-extrabold text-[#1E293B] shadow-xs flex items-center gap-1">
                       <Crown className="w-3.5 h-3.5 text-amber-500" />
