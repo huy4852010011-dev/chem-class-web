@@ -1,0 +1,25 @@
+node_modules/
+.next/
+out/
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
+.env
+.env.local
+
+# Raw local design & reference files (do not push to GitHub)
+*.xapk
+*.glb
+*.riv
+Ảnh giao diện/
+Font/
+js/
+New folder/
+download
+index.html
+js.js
+Gemini_Generated_Image_*.png
+1798111578985_*.jpg
+ảnh 2.png
+ảnh backrou.png
+ảnh nền.png

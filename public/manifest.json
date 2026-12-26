@@ -1,0 +1,17 @@
+{
+  "name": "CHEM'S CLASS — Lớp Hóa Thầy Minh",
+  "short_name": "CHEM Class",
+  "description": "Học Hóa học nhẹ nhàng, rõ từng bước tiến bộ cùng 3 bạn mascot phòng thí nghiệm.",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1b63dc",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
