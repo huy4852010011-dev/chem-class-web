@@ -72,7 +72,7 @@ export function LumiAssistant() {
       className={`fixed right-3.5 sm:right-5 ${
         open ? "z-50" : "z-[25]"
       } ${
-        isInApp ? "bottom-[76px] lg:bottom-5" : "bottom-5"
+        isInApp ? "bottom-[76px] lg:bottom-5" : "hidden sm:block bottom-5"
       }`}
     >
       {!open ? (

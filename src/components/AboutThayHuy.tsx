@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
@@ -48,9 +48,19 @@ export function AboutThayHuy() {
   const [hearts, setHearts] = useState(1200);
   const [following, setFollowing] = useState(false);
   const [cardTilt, setCardTilt] = useState({ rx: 0, ry: 0 });
+  const [isDesktop, setIsDesktop] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const sync = () => setIsDesktop(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
   const handlePhoneMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!isDesktop) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width - 0.5;
     const py = (e.clientY - rect.top) / rect.height - 0.5;
@@ -121,7 +131,7 @@ export function AboutThayHuy() {
   return (
     <section
       id="about-thay-huy"
-      className="relative py-24 sm:py-28 px-5 sm:px-8 overflow-hidden"
+      className="relative py-16 sm:py-24 lg:py-28 px-4 sm:px-8 overflow-hidden"
       style={{
         background:
           "linear-gradient(135deg, #FFF7EB 0%, #FFFDF8 46%, #EFF6FF 100%)",
@@ -133,68 +143,78 @@ export function AboutThayHuy() {
         className="pointer-events-none fixed inset-0 z-50"
       />
 
-      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
-        {/* Left Column: Instagram-style Phone Card + Real Portrait + Sliced PNG Stickers */}
+      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+        {/* Left Column: Instagram-style Phone Card + Real Portrait (Zero overlapping stickers on mobile!) */}
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.6 }}
-          style={{ perspective: "1000px" }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.5 }}
+          style={isDesktop ? { perspective: "1000px" } : undefined}
           className="lg:col-span-5 relative flex justify-center"
         >
           <motion.div
             onMouseMove={handlePhoneMove}
             onMouseLeave={() => setCardTilt({ rx: 0, ry: 0 })}
-            animate={{ rotateX: cardTilt.rx, rotateY: cardTilt.ry }}
+            animate={isDesktop ? { rotateX: cardTilt.rx, rotateY: cardTilt.ry } : undefined}
             transition={{ type: "spring", stiffness: 210, damping: 18 }}
-            style={{ transformStyle: "preserve-3d" }}
+            style={isDesktop ? { transformStyle: "preserve-3d" } : undefined}
             className="relative w-full max-w-[368px]"
           >
-            {/* Floating Decorative PNG Assets from uploaded icon-sheet */}
+            {/* Floating Decorative PNG Assets (Desktop only so mobile stays crisp) */}
             <img
               src="/images/icons/bubbles.png"
               alt=""
-              className="animate-float-slow pointer-events-none hidden sm:block absolute top-16 -left-14 w-14 h-14 object-contain opacity-90"
+              className="animate-float-slow pointer-events-none hidden lg:block absolute top-16 -left-14 w-14 h-14 object-contain opacity-90"
             />
             <img
               src="/images/icons/molecule-tri.png"
               alt=""
-              className="animate-float-reverse pointer-events-none hidden sm:block absolute bottom-32 -left-16 w-16 h-16 object-contain drop-shadow-sm"
+              className="animate-float-reverse pointer-events-none hidden lg:block absolute bottom-32 -left-16 w-16 h-16 object-contain drop-shadow-sm"
             />
             <img
               src="/images/icons/test-tube-purple.png"
               alt=""
-              className="animate-float-slow pointer-events-none hidden sm:block absolute bottom-20 -right-12 w-14 h-14 object-contain drop-shadow-sm"
+              className="animate-float-slow pointer-events-none hidden lg:block absolute bottom-20 -right-12 w-14 h-14 object-contain drop-shadow-sm"
             />
 
-            {/* Top-left floating badge */}
-            <div className="animate-float-slow absolute -top-4 -left-4 z-20 px-4 py-1.5 rounded-full bg-gradient-to-r from-[#FFCC4D] to-[#FFA733] text-[#1B234A] font-extrabold text-xs shadow-lg">
+            {/* Mobile Clean Inline Badges Row (No overlap/clipping on 390px!) */}
+            <div className="flex sm:hidden flex-wrap items-center justify-center gap-2 mb-3">
+              <span className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#FFCC4D] to-[#FFA733] text-[#1B234A] font-extrabold text-[11px] shadow-sm">
+                🧪 CHUYÊN HÓA THPTQG • 5+ NĂM
+              </span>
+              <span className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#5AB2FF] to-[#3B82F6] text-white font-extrabold text-[11px] shadow-sm">
+                ⚛️ HÓA 10–11–12
+              </span>
+            </div>
+
+            {/* Top-left floating badge (Tablet & Desktop) */}
+            <div className="hidden sm:block animate-float-slow absolute -top-4 -left-4 z-20 px-4 py-1.5 rounded-full bg-gradient-to-r from-[#FFCC4D] to-[#FFA733] text-[#1B234A] font-extrabold text-xs shadow-lg">
               🧪 CHUYÊN HÓA THPTQG • 5+ NĂM
             </div>
 
-            {/* Top-right floating badge */}
-            <div className="animate-float-reverse absolute top-12 -right-5 z-20 px-4 py-1.5 rounded-full bg-gradient-to-r from-[#5AB2FF] to-[#3B82F6] text-white font-extrabold text-xs shadow-lg">
+            {/* Top-right floating badge (Tablet & Desktop) */}
+            <div className="hidden sm:block animate-float-reverse absolute top-12 -right-5 z-20 px-4 py-1.5 rounded-full bg-gradient-to-r from-[#5AB2FF] to-[#3B82F6] text-white font-extrabold text-xs shadow-lg">
               ⚛️ HÓA HỌC 10-11-12
             </div>
 
             {/* Outer Phone Frame */}
-            <div className="rounded-[2.2rem] bg-white/92 border-4 border-white shadow-[0_24px_60px_-15px_rgba(61,69,141,0.2)] p-4 relative overflow-hidden">
+            <div className="rounded-[2rem] sm:rounded-[2.2rem] bg-white border-4 border-white shadow-[0_20px_48px_-14px_rgba(61,69,141,0.18)] p-3.5 sm:p-4 relative overflow-hidden">
               {/* Background Poster Typography */}
-              <div className="text-center font-extrabold text-[2.2rem] tracking-wider text-[#6478B8]/70 select-none leading-none pt-1">
+              <div className="text-center font-extrabold text-[1.9rem] sm:text-[2.2rem] tracking-wider text-[#6478B8]/80 select-none leading-none pt-1">
                 THẦY HUY
               </div>
 
               {/* Inner Instagram Card */}
-              <div className="mt-1.5 rounded-2xl bg-white border border-[#3D458D]/10 shadow-sm overflow-hidden">
+              <div className="mt-2 rounded-2xl bg-white border border-[#3D458D]/12 shadow-sm overflow-hidden">
                 <div className="px-3.5 py-2.5 flex items-center justify-between border-b border-slate-100">
                   <div className="flex items-center gap-2">
                     <img
                       src="/images/thay-huy.jpg"
                       alt="Avatar Thầy Huy"
-                      className="w-7 h-7 rounded-full object-cover border border-[#3D458D]/20"
+                      className="w-8 h-8 rounded-full object-cover border border-[#3D458D]/20"
                     />
-                    <span className="text-xs font-bold text-[#1B234A]">
+                    <span className="text-xs font-extrabold text-[#141D42]">
                       @lophoathayhuy
                     </span>
                   </div>
@@ -212,13 +232,13 @@ export function AboutThayHuy() {
                 </div>
 
                 {/* Real Teacher Portrait Photo */}
-                <div className="relative h-56 bg-slate-100 overflow-hidden">
+                <div className="relative h-60 sm:h-56 bg-slate-100 overflow-hidden">
                   <img
                     src="/images/thay-huy.jpg"
                     alt="Thầy Huy - Giáo viên chuyên Hóa"
                     className="w-full h-full object-cover object-top"
                   />
-                  <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#2563EB]/95 text-white text-[10px] font-bold shadow">
+                  <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#2563EB] text-white text-[10.5px] font-extrabold shadow">
                     Giáo Viên Chuyên Hóa
                   </span>
                   <span
@@ -241,20 +261,20 @@ export function AboutThayHuy() {
                       className="text-[#FF4D6D] hover:scale-110 transition-transform cursor-pointer"
                       aria-label="Thả tim"
                     >
-                      <Heart className="w-4 h-4 fill-current" />
+                      <Heart className="w-5 h-5 fill-current" />
                     </button>
-                    <MessageCircle className="w-4 h-4 text-[#4A5578]" />
-                    <Send className="w-4 h-4 text-[#4A5578]" />
+                    <MessageCircle className="w-5 h-5 text-[#4A5578]" />
+                    <Send className="w-5 h-5 text-[#4A5578]" />
                   </div>
-                  <Bookmark className="w-4 h-4 text-[#4A5578]" />
+                  <Bookmark className="w-5 h-5 text-[#4A5578]" />
                 </div>
 
                 {/* About Me Bullets */}
                 <div className="p-3.5 space-y-1.5">
-                  <h3 className="font-extrabold text-sm text-[#1B234A]">
+                  <h3 className="font-extrabold text-sm text-[#141D42]">
                     Về Thầy Huy (About Me)
                   </h3>
-                  <ul className="space-y-1 text-[11px] text-[#4A5578] leading-snug">
+                  <ul className="space-y-1 text-[12px] sm:text-[11px] text-[#3B466C] font-medium leading-snug">
                     <li>• Giáo viên chuyên Hóa nhiệt huyết, tận tâm</li>
                     <li>• Cử nhân Sư phạm Hóa học – ĐH Sư phạm</li>
                     <li>• 5+ năm kinh nghiệm luyện thi THPT Quốc Gia</li>
@@ -264,26 +284,26 @@ export function AboutThayHuy() {
                 </div>
               </div>
 
-              <div className="text-center font-extrabold text-[2rem] tracking-[0.14em] text-[#6478B8]/70 select-none pt-2.5 pb-1 leading-none">
+              <div className="text-center font-extrabold text-[1.6rem] sm:text-[2rem] tracking-[0.14em] text-[#6478B8]/75 select-none pt-3 pb-1 leading-none">
                 CHEMISTRY
               </div>
             </div>
 
-            {/* "Hi lớp mình!" Floating Sticker */}
-            <div className="animate-float-slow absolute bottom-14 -left-6 z-20 px-3.5 py-1.5 rounded-full bg-[#FFF2CC] border border-[#FFE08A] text-[#5C3D00] text-xs font-bold shadow-md -rotate-3">
+            {/* "Hi lớp mình!" Floating Sticker (Desktop only) */}
+            <div className="hidden sm:block animate-float-slow absolute bottom-14 -left-6 z-20 px-3.5 py-1.5 rounded-full bg-[#FFF2CC] border border-[#FFE08A] text-[#5C3D00] text-xs font-bold shadow-md -rotate-3">
               👋 Hi lớp mình!
             </div>
 
-            {/* Bottom Floating Stickers */}
-            <div className="absolute -bottom-3.5 left-3 right-3 z-20 flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-white text-[#1B234A] text-xs font-bold shadow-md border border-slate-100">
+            {/* Bottom Action Pills: Cleanly below card on mobile, floating on desktop */}
+            <div className="mt-3 sm:mt-0 sm:absolute sm:-bottom-3.5 sm:left-3 sm:right-3 z-20 flex items-center justify-center sm:justify-between gap-2.5">
+              <span className="inline-flex items-center gap-1 px-3.5 py-2 sm:py-1.5 rounded-full bg-white text-[#141D42] text-xs font-extrabold shadow-sm border border-slate-200/80">
                 <MapPin className="w-3.5 h-3.5 text-[#FF6584]" />
                 Lớp Hóa Online
               </span>
               <button
                 type="button"
                 onClick={() => setHearts((h) => h + 1)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#FF5E7E] to-[#FF7B9C] text-white text-xs font-bold shadow-md hover:scale-105 active:scale-95 transition-transform cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 sm:py-1.5 rounded-full bg-gradient-to-r from-[#FF5E7E] to-[#FF7B9C] text-white text-xs font-extrabold shadow-md active:scale-95 transition-transform cursor-pointer"
               >
                 <Heart className="w-3.5 h-3.5 fill-current" />
                 <span>Thả tim!</span>
@@ -359,18 +379,18 @@ export function AboutThayHuy() {
           </div>
 
           {/* Interactive Confetti & Join Class Buttons */}
-          <div className="flex flex-wrap items-center gap-3.5 pt-2">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-2">
             <button
               type="button"
               onClick={fireConfetti}
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-gradient-to-r from-[#FF9933] to-[#FF6B2B] text-white font-bold text-sm shadow-[0_12px_28px_-8px_rgba(255,107,43,0.6)] hover:brightness-105 active:scale-95 transition-all cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-gradient-to-r from-[#FF9933] to-[#FF6B2B] text-white font-extrabold text-sm shadow-[0_12px_24px_-8px_rgba(255,107,43,0.55)] hover:brightness-105 active:scale-95 transition-all cursor-pointer"
             >
               <span>🎉 Tung pháo cổ vũ lớp học ({confettiCount})</span>
             </button>
 
             <Link
-              href="/app"
-              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#1B234A] text-white font-bold text-sm shadow-lg hover:bg-[#2A3468] hover:-translate-y-0.5 transition-all"
+              href="/auth"
+              className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-[#1B234A] text-white font-extrabold text-sm shadow-lg hover:bg-[#2A3468] active:scale-95 transition-all"
             >
               <span>Tham gia lớp ngay</span>
               <ArrowRight className="w-4 h-4" />
