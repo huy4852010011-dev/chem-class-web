@@ -53,21 +53,28 @@ function setCachedSession(account: AccountRecord | null) {
   if (typeof window === "undefined") return;
   purgeLegacyClientSecrets();
   try {
+    const prevRaw = window.localStorage.getItem(SESSION_PROFILE_KEY);
     if (!account) {
-      window.localStorage.removeItem(SESSION_PROFILE_KEY);
-    } else {
-      const safe: AccountRecord = {
-        id: account.id,
-        name: account.name,
-        email: account.email.trim().toLowerCase(),
-        role: account.role,
-        assignedGrade: account.assignedGrade,
-        createdAt: account.createdAt,
-        passwordChangedByStudent: Boolean(account.passwordChangedByStudent),
-      };
-      window.localStorage.setItem(SESSION_PROFILE_KEY, JSON.stringify(safe));
+      if (prevRaw !== null) {
+        window.localStorage.removeItem(SESSION_PROFILE_KEY);
+        notifyAuthUpdated();
+      }
+      return;
     }
-    notifyAuthUpdated();
+    const safe: AccountRecord = {
+      id: account.id,
+      name: account.name,
+      email: account.email.trim().toLowerCase(),
+      role: account.role,
+      assignedGrade: account.assignedGrade,
+      createdAt: account.createdAt,
+      passwordChangedByStudent: Boolean(account.passwordChangedByStudent),
+    };
+    const nextRaw = JSON.stringify(safe);
+    if (prevRaw !== nextRaw) {
+      window.localStorage.setItem(SESSION_PROFILE_KEY, nextRaw);
+      notifyAuthUpdated();
+    }
   } catch {
     // ignore
   }

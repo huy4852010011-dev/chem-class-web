@@ -10,6 +10,7 @@ import {
   AUTH_EVENT_NAME,
   changeOwnPasswordAsync,
   fetchTeacherAccountsAsync,
+  getActiveSession,
   logoutAccount,
   SecurityMode,
   verifySessionWithServer,
@@ -130,10 +131,7 @@ export default function TeacherDashboardPage() {
     })();
 
     const onAuthChanged = () => {
-      void (async () => {
-        const { account } = await verifySessionWithServer();
-        if (active) setSession(account);
-      })();
+      if (active) setSession(getActiveSession());
     };
 
     window.addEventListener(AUTH_EVENT_NAME, onAuthChanged);
