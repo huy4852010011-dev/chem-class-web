@@ -195,10 +195,10 @@ export function PastelChemistryHero() {
     <section
       onMouseMove={handleHeroPointerMove}
       onMouseLeave={() => setLook({ x: 0, y: 0 })}
-      className="relative min-h-[100svh] w-full overflow-hidden pt-20 md:pt-24 pb-8 flex flex-col justify-between"
+      className="relative min-h-[100svh] w-full overflow-hidden lg:pt-24 pb-8 flex flex-col justify-between bg-gradient-to-b from-[#E8ECFF] via-[#FFF9EE] to-[#FFFDF8] lg:bg-none"
     >
-      {/* Layer 0: Crisp Background Sky & Meadow (static sharp on mobile, parallax on desktop) */}
-      {isDesktop ? (
+      {/* Layer 0: Desktop Background Sky & Meadow (unchanged on lg+) */}
+      {isDesktop && (
         <motion.div
           animate={{
             x: -look.x * 16,
@@ -216,21 +216,7 @@ export function PastelChemistryHero() {
             filter: "contrast(1.04) saturate(1.07)",
           }}
         />
-      ) : (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-0 bg-cover bg-bottom bg-no-repeat"
-          style={{
-            backgroundImage: "url('/images/hero-bg.jpg')",
-          }}
-        />
       )}
-
-      {/* Soft Mobile Readability Veil so text is 100% razor-sharp on phones */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-[1] md:hidden bg-gradient-to-b from-white/75 via-white/55 to-white/70"
-      />
 
       {/* Layer 1: Floating 3D Chemistry Icons in Mid-Space (High-Speed 3D Parallax) */}
       <div
@@ -296,69 +282,80 @@ export function PastelChemistryHero() {
       <DreamyHeroParticles />
 
       {/* Main Content Grid */}
-      <div className="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-6 items-center my-auto pt-3 md:pt-4">
-        {/* Left Column: Hero Copy + CTAs + 3D Directional Mascots */}
-        <div className="lg:col-span-6 space-y-4 sm:space-y-5 text-center lg:text-left">
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45 }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/95 border border-[#3D458D]/12 shadow-xs text-[11px] sm:text-xs font-extrabold tracking-wide text-[#3D458D]"
-          >
-            <span>🧪</span>
-            <span>LỚP HÓA ONLINE THẦY HUY • 10–11–12</span>
-          </motion.div>
+      <div className="relative z-10 max-w-7xl mx-auto w-full lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-0 lg:gap-6 items-center my-auto lg:pt-4">
+        {/* Left Column: On mobile (<lg), framed with Nền 1 (sky + grass meadow behind mascots) */}
+        <div className="lg:col-span-6 relative">
+          {/* Mobile Nền 1 Background framing the Hero Copy + 3 Mascots standing on the meadow */}
+          <div
+            aria-hidden="true"
+            className="lg:hidden pointer-events-none absolute inset-0 z-0 bg-cover bg-bottom bg-no-repeat"
+            style={{
+              backgroundImage: "url('/images/mobile-bg-1.jpg')",
+            }}
+          />
 
-          <motion.h1
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.08 }}
-            className="text-[2rem] leading-[1.18] sm:text-5xl lg:text-[3.55rem] font-extrabold lg:leading-[1.12] tracking-tight text-[#141D42]"
-          >
-            Học{" "}
-            <span className="bg-gradient-to-r from-[#0284C7] via-[#0EA5A4] to-[#10B981] bg-clip-text text-transparent">
-              Hóa
-            </span>{" "}
-            nhẹ nhàng,
-            <br />
-            hiểu sâu, điểm chạm đỉnh.
-          </motion.h1>
-
-          <motion.p
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.16 }}
-            className="text-[14.5px] sm:text-base text-[#283358] max-w-xl mx-auto lg:mx-0 leading-relaxed font-semibold"
-          >
-            Đăng nhập để xem thông báo cá nhân, lộ trình học tập, tài liệu luyện
-            thi THPT Quốc Gia và khám phá Hóa học cùng 3 bạn mascot phân tử.
-          </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.24 }}
-            className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-2.5 sm:gap-3.5 pt-1"
-          >
-            <Link
-              href={session ? "/app?tab=journey" : "/auth"}
-              className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-[#44489B] text-white font-extrabold text-sm shadow-[0_12px_24px_-8px_rgba(68,72,155,0.55)] hover:bg-[#373B85] active:scale-[0.98] transition-all"
+          <div className="relative z-10 px-4 sm:px-8 lg:px-0 pt-20 sm:pt-24 lg:pt-0 pb-4 sm:pb-6 lg:pb-0 space-y-4 sm:space-y-5 text-center lg:text-left">
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45 }}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/92 border border-[#F59E0B]/25 shadow-xs text-[11px] sm:text-xs font-extrabold tracking-wide text-[#3D458D]"
             >
-              <span>{session ? "Vào lớp học ngay" : "Đăng nhập lớp học"}</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
+              <span>⚡</span>
+              <span>LỚP HÓA ONLINE THẦY HUY • 10–11–12</span>
+            </motion.div>
 
-            <Link
-              href={session ? "/app?tab=roadmap" : "/auth"}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-white text-[#141D42] font-extrabold text-sm border border-[#CBD5E1] shadow-sm hover:shadow-md active:scale-[0.98] transition-all"
+            <motion.h1
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.08 }}
+              className="text-[2rem] leading-[1.18] sm:text-5xl lg:text-[3.55rem] font-extrabold lg:leading-[1.12] tracking-tight text-[#141D42]"
             >
-              <span>✨ Học ngay</span>
-              <ArrowRight className="w-4 h-4 text-[#44489B]" />
-            </Link>
-          </motion.div>
+              Học{" "}
+              <span className="bg-gradient-to-r from-[#0284C7] via-[#0EA5A4] to-[#10B981] bg-clip-text text-transparent">
+                Hóa
+              </span>{" "}
+              nhẹ nhàng,
+              <br />
+              hiểu sâu, điểm chạm đỉnh.
+            </motion.h1>
 
-          {/* Crisp User PNG Mascots (Cleanly framed on mobile, screen-roaming on desktop) */}
-          <div className="pt-3 sm:pt-7 relative">
+            <motion.p
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.16 }}
+              className="text-[13.5px] sm:text-base text-[#283358] max-w-md sm:max-w-xl mx-auto lg:mx-0 leading-relaxed font-semibold"
+            >
+              Đăng nhập để xem thông báo cá nhân, lộ trình học tập, tài liệu luyện
+              thi THPT Quốc Gia và khám phá Hóa học cùng 3 bạn mascot phân tử.
+            </motion.p>
+
+            {/* 2 Side-by-Side Pill CTAs matching Mẫu 1 */}
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.24 }}
+              className="flex flex-row items-center justify-center lg:justify-start gap-2.5 sm:gap-3.5 pt-1"
+            >
+              <Link
+                href={session ? "/app?tab=journey" : "/auth"}
+                className="inline-flex items-center justify-center gap-1.5 px-5 sm:px-7 py-3 sm:py-3.5 rounded-full bg-[#3F4391] text-white font-extrabold text-[13px] sm:text-sm shadow-[0_12px_24px_-8px_rgba(63,67,145,0.55)] hover:bg-[#353980] active:scale-[0.98] transition-all"
+              >
+                <span>{session ? "Vào lớp học ngay" : "Đăng nhập lớp học"}</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+
+              <Link
+                href={session ? "/app?tab=roadmap" : "/auth"}
+                className="inline-flex items-center justify-center gap-1.5 px-5 sm:px-6 py-3 sm:py-3.5 rounded-full bg-white/95 text-[#D97706] lg:text-[#141D42] font-extrabold text-[13px] sm:text-sm border border-[#F59E0B]/55 lg:border-[#CBD5E1] shadow-sm hover:shadow-md active:scale-[0.98] transition-all"
+              >
+                <span>✨ Học ngay</span>
+                <ArrowRight className="w-4 h-4 text-[#D97706] lg:text-[#44489B]" />
+              </Link>
+            </motion.div>
+
+            {/* Crisp User PNG Mascots standing on the grass meadow */}
+            <div className="pt-4 sm:pt-7 relative">
             {/* Speech Bubble on Cheer */}
             <AnimatePresence>
               {activeBubble && (
@@ -543,10 +540,11 @@ export function PastelChemistryHero() {
               )}
             </div>
           </div>
+          </div>
         </div>
 
-        {/* Right Column: 4 Crisp Feature Cards (No truncation or blur on mobile) */}
-        <div className="lg:col-span-6 space-y-3 sm:space-y-4">
+        {/* Right Column: 4 Crisp Feature Cards (Below meadow on mobile, right column on desktop) */}
+        <div className="lg:col-span-6 px-4 sm:px-8 lg:px-0 pt-3 lg:pt-0 space-y-3 sm:space-y-4">
           {FEATURE_CARDS.map((card, idx) => {
             const Icon = card.icon;
             return (
@@ -560,7 +558,7 @@ export function PastelChemistryHero() {
                 <TiltCard3D enabled={isDesktop}>
                   <Link
                     href={session ? card.href : "/auth"}
-                    className="pastel-card rounded-[1.4rem] sm:rounded-[1.6rem] p-3.5 sm:p-5 flex items-center gap-3.5 sm:gap-4 group active:scale-[0.985] transition-transform"
+                    className="pastel-card rounded-[1.35rem] sm:rounded-[1.6rem] p-3.5 sm:p-5 flex items-center gap-3.5 sm:gap-4 group active:scale-[0.985] transition-transform"
                   >
                     <div
                       className={`w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center shrink-0 ${card.iconBg}`}
@@ -568,13 +566,13 @@ export function PastelChemistryHero() {
                       <Icon className="w-5 h-5" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="flex flex-wrap items-center gap-1.5 sm:justify-between mb-1">
+                      <div className="flex items-center justify-between gap-1.5 mb-1">
                         <span
                           className={`text-[10.5px] sm:text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${card.badgeBg}`}
                         >
                           {card.badge}
                         </span>
-                        <span className="hidden sm:inline text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#F1F4FB] text-[#4A5578]">
+                        <span className="text-[10px] sm:text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#F1F4FB] text-[#4A5578] shrink-0">
                           {card.tag}
                         </span>
                       </div>
