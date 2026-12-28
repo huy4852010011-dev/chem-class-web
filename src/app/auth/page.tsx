@@ -49,6 +49,32 @@ export default function AuthPage() {
       }
 
       const acc = res.account;
+
+      // Trigger Google / Chrome Password Manager "Save password" prompt in SPA mode
+      try {
+        const win = window as unknown as {
+          PasswordCredential?: new (data: {
+            id: string;
+            password: string;
+            name?: string;
+          }) => Credential;
+        };
+        if (
+          typeof navigator !== "undefined" &&
+          "credentials" in navigator &&
+          typeof win.PasswordCredential === "function"
+        ) {
+          const cred = new win.PasswordCredential({
+            id: email.trim(),
+            password,
+            name: acc.name,
+          });
+          await navigator.credentials.store(cred);
+        }
+      } catch {
+        // Ignore if browser blocks or doesn't support PasswordCredential
+      }
+
       // Sync role into existing Bloomistry store as well
       signInAsDemo(acc.role === "teacher" ? "teacher" : "student", acc.name);
 
@@ -120,14 +146,30 @@ export default function AuthPage() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form
+          onSubmit={handleSubmit}
+          method="post"
+          action="/auth"
+          autoComplete="on"
+          className="space-y-4"
+        >
           <div className="space-y-1.5">
-            <label className="text-xs font-extrabold text-[#3B4466] flex items-center gap-1.5">
+            <label
+              htmlFor="auth-email"
+              className="text-xs font-extrabold text-[#3B4466] flex items-center gap-1.5"
+            >
               <Mail className="w-3.5 h-3.5 text-[#3D458D]" />
               <span>Email học sinh / giáo viên</span>
             </label>
             <input
+              id="auth-email"
+              name="username"
               type="email"
+              autoComplete="username"
+              inputMode="email"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -137,13 +179,19 @@ export default function AuthPage() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-extrabold text-[#3B4466] flex items-center gap-1.5">
+            <label
+              htmlFor="auth-password"
+              className="text-xs font-extrabold text-[#3B4466] flex items-center gap-1.5"
+            >
               <Lock className="w-3.5 h-3.5 text-[#3D458D]" />
               <span>Mật khẩu</span>
             </label>
             <div className="relative">
               <input
+                id="auth-password"
+                name="password"
                 type={showPass ? "text" : "password"}
+                autoComplete="current-password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
