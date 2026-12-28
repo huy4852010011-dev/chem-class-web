@@ -3,8 +3,10 @@
 import React, { useMemo, useState } from "react";
 import {
   GitCompare,
+  LayoutGrid,
   Search,
   Sparkles,
+  Table2,
   Thermometer,
   Trophy,
   Volume2,
@@ -36,6 +38,9 @@ export function FullPeriodicTable({
   const [tempC, setTempC] = useState(25);
   const [autoSpeak, setAutoSpeak] = useState(true);
   const [inspected, setInspected] = useState<Element118 | null>(null);
+  const [mobileView, setMobileView] = useState<"cards" | "grid">("cards");
+  const [mobilePeriod, setMobilePeriod] = useState<number | "all">("all");
+  const [mobileTempOpen, setMobileTempOpen] = useState(false);
 
   // Compare 2 elements feature
   const [comparePair, setComparePair] = useState<Element118[]>([]);
@@ -106,14 +111,233 @@ export function FullPeriodicTable({
     };
   }, [query, selectedCategory]);
 
+  const mobileFilteredElements = useMemo(() => {
+    return ELEMENTS_118.filter((el) => {
+      if (!matchesFilter(el)) return false;
+      if (mobilePeriod !== "all" && el.period !== mobilePeriod) return false;
+      return true;
+    });
+  }, [matchesFilter, mobilePeriod]);
+
   const cardBg = dark
     ? "bg-[#2A2722] border-[#3E3A33] text-[#F4F1EA]"
     : "bg-white border-[#DCE7F5] text-[#0F172A]";
 
   return (
-    <div className="space-y-5">
-      {/* Header & Controls Card */}
-      <div className={`rounded-[24px] border-2 p-5 sm:p-6 space-y-4 shadow-xs ${cardBg}`}>
+    <div className="space-y-4 md:space-y-5">
+      {/* MOBILE-ONLY COMPACT HEADER & CONTROLS (< md) */}
+      <div className={`md:hidden rounded-[22px] border p-3.5 space-y-3 shadow-xs ${cardBg}`}>
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <h2 className="font-notebook-display text-lg font-extrabold leading-tight truncate">
+              Bảng Tuần Hoàn
+            </h2>
+            <p className="text-[11px] font-semibold opacity-70 truncate">
+              118 nguyên tố • Chạm để xem 3D &amp; phát âm
+            </p>
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setAutoSpeak((v) => !v)}
+              aria-label="Bật tắt phát âm"
+              className={`p-2 rounded-xl border cursor-pointer ${
+                autoSpeak
+                  ? "bg-[#EFF6FF] border-[#93C5FD] text-[#1D4ED8]"
+                  : "bg-slate-100 border-slate-300 text-slate-500"
+              }`}
+            >
+              {autoSpeak ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileTempOpen((v) => !v)}
+              aria-label="Chỉnh nhiệt độ mô phỏng"
+              className={`inline-flex items-center gap-1 px-2.5 py-2 rounded-xl border text-[11px] font-extrabold cursor-pointer ${
+                mobileTempOpen || tempC !== 25
+                  ? "bg-rose-50 border-rose-300 text-rose-600"
+                  : dark
+                  ? "bg-[#23211D] border-[#3E3A33] text-[#CFC9BC]"
+                  : "bg-slate-50 border-slate-200 text-slate-600"
+              }`}
+            >
+              <Thermometer className="w-3.5 h-3.5" />
+              <span>{tempC}°C</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => (quizTarget ? setQuizTarget(null) : startQuizRound())}
+              className={`inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-[11px] font-extrabold cursor-pointer ${
+                quizTarget
+                  ? "bg-rose-500 text-white"
+                  : "bg-[#2563EB] text-white shadow-xs"
+              }`}
+            >
+              <Trophy className="w-3.5 h-3.5" />
+              <span>{quizTarget ? "Thoát" : "Đố vui"}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Search + Mode Switcher */}
+        <div className="flex items-center gap-2">
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Tìm Fe, Iron hoặc Z=26..."
+              className={`w-full pl-9 pr-3 py-2 rounded-xl border text-xs font-semibold focus:outline-none focus:border-[#2563EB] ${
+                dark
+                  ? "bg-[#23211D] border-[#3E3A33] text-white"
+                  : "bg-[#F8FAFC] border-[#CBD5E1] text-[#0F172A]"
+              }`}
+            />
+          </div>
+
+          <div
+            className={`inline-flex p-0.5 rounded-xl border shrink-0 ${
+              dark ? "bg-[#23211D] border-[#3E3A33]" : "bg-[#F1F5F9] border-[#E2E8F0]"
+            }`}
+          >
+            <button
+              type="button"
+              onClick={() => setMobileView("cards")}
+              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold cursor-pointer ${
+                mobileView === "cards"
+                  ? "bg-white text-[#1D4ED8] shadow-xs"
+                  : "text-[#64748B]"
+              }`}
+            >
+              <LayoutGrid className="w-3.5 h-3.5" />
+              <span>Thẻ</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileView("grid")}
+              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold cursor-pointer ${
+                mobileView === "grid"
+                  ? "bg-white text-[#1D4ED8] shadow-xs"
+                  : "text-[#64748B]"
+              }`}
+            >
+              <Table2 className="w-3.5 h-3.5" />
+              <span>18 cột</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Collapsible Mobile Temperature Slider */}
+        {mobileTempOpen && (
+          <div
+            className={`rounded-xl border px-3 py-2.5 space-y-2 ${
+              dark ? "bg-[#23211D] border-[#3E3A33]" : "bg-[#F8FBFF] border-[#DCE7F5]"
+            }`}
+          >
+            <div className="flex items-center justify-between text-[11px] font-extrabold">
+              <span>Nhiệt độ mô phỏng: {tempC} °C</span>
+              <div className="flex items-center gap-1">
+                {[
+                  { label: "25°C", val: 25 },
+                  { label: "1000°C", val: 1000 },
+                  { label: "3500°C", val: 3500 },
+                ].map((p) => (
+                  <button
+                    key={p.label}
+                    type="button"
+                    onClick={() => setTempC(p.val)}
+                    className="px-2 py-0.5 rounded-md bg-white border border-[#CBD5E1] text-[#334155] text-[10px] font-extrabold cursor-pointer"
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <input
+              type="range"
+              min={-273}
+              max={6000}
+              step={10}
+              value={tempC}
+              onChange={(e) => setTempC(Number(e.target.value))}
+              className="w-full accent-[#2563EB] cursor-pointer"
+            />
+          </div>
+        )}
+
+        {/* Mobile Period Quick Filter (for Card mode) */}
+        {mobileView === "cards" && (
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            <button
+              type="button"
+              onClick={() => setMobilePeriod("all")}
+              className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold shrink-0 cursor-pointer ${
+                mobilePeriod === "all"
+                  ? "bg-[#2563EB] text-white"
+                  : dark
+                  ? "bg-[#23211D] text-[#CFC9BC]"
+                  : "bg-slate-100 text-slate-600"
+              }`}
+            >
+              Mọi chu kỳ
+            </button>
+            {[1, 2, 3, 4, 5, 6, 7].map((p) => (
+              <button
+                key={p}
+                type="button"
+                onClick={() => setMobilePeriod(mobilePeriod === p ? "all" : p)}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold shrink-0 cursor-pointer ${
+                  mobilePeriod === p
+                    ? "bg-[#2563EB] text-white"
+                    : dark
+                    ? "bg-[#23211D] text-[#CFC9BC]"
+                    : "bg-slate-100 text-slate-600"
+                }`}
+              >
+                CK {p}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* Mobile Horizontal Scrollable Category Pills */}
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+          <button
+            type="button"
+            onClick={() => setSelectedCategory("all")}
+            className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold shrink-0 cursor-pointer ${
+              selectedCategory === "all"
+                ? "bg-[#0F172A] text-white"
+                : "bg-slate-100 text-slate-600"
+            }`}
+          >
+            Tất cả 118
+          </button>
+          {(Object.keys(CATEGORY_META) as ElementCategory[]).map((cat) => {
+            const m = CATEGORY_META[cat];
+            const active = selectedCategory === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setSelectedCategory(active ? "all" : cat)}
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[11px] font-extrabold shrink-0 cursor-pointer ${
+                  active
+                    ? `${m.bg} ${m.border} ${m.text} ring-2 ring-[#2563EB]/40`
+                    : `${m.bg} ${m.border} ${m.text} opacity-85`
+                }`}
+              >
+                <span className={`w-2 h-2 rounded-full ${m.badge}`} />
+                <span>{m.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* DESKTOP HEADER & CONTROLS CARD (md+ UNCHANGED) */}
+      <div className={`hidden md:block rounded-[24px] border-2 p-5 sm:p-6 space-y-4 shadow-xs ${cardBg}`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#2563EB]">
@@ -334,14 +558,84 @@ export function FullPeriodicTable({
         </div>
       )}
 
-      {/* Mobile Swipe Hint for 18-column Periodic Table */}
-      <div className="md:hidden flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-[#EFF6FF] dark:bg-sky-950/40 border border-[#BFDBFE] dark:border-sky-800/60 text-[11px] font-bold text-[#1D4ED8] dark:text-sky-300">
-        <span>👆 Vuốt ngang để xem đủ 18 nhóm • Chạm nguyên tố để phóng to 3D &amp; nghe phát âm</span>
-      </div>
+      {/* MOBILE-ONLY TOUCH-FRIENDLY CARD GRID (when mobileView === "cards") */}
+      {mobileView === "cards" && (
+        <div className="md:hidden space-y-2.5">
+          <div className="flex items-center justify-between px-1 text-[11px] font-bold opacity-75">
+            <span>Hiển thị {mobileFilteredElements.length} nguyên tố</span>
+            <span className="inline-flex items-center gap-2">
+              <span className="inline-flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-slate-600" /> Rắn
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-sky-500" /> Lỏng
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-rose-500" /> Khí
+              </span>
+            </span>
+          </div>
 
-      {/* FULL 18-COLUMN PERIODIC TABLE GRID (118 ELEMENTS) */}
+          {mobileFilteredElements.length === 0 ? (
+            <div className={`rounded-2xl border p-8 text-center text-xs font-bold opacity-75 ${cardBg}`}>
+              Không tìm thấy nguyên tố phù hợp. Thử xóa bộ lọc nhé!
+            </div>
+          ) : (
+            <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+              {mobileFilteredElements.map((el) => {
+                const meta = CATEGORY_META[el.category];
+                const stateNow = getStateAtTemperature(el, tempC);
+                const stateDot =
+                  stateNow === "Khí"
+                    ? "bg-rose-500"
+                    : stateNow === "Lỏng"
+                    ? "bg-sky-500"
+                    : stateNow === "Rắn"
+                    ? "bg-slate-600"
+                    : "bg-slate-300";
+
+                return (
+                  <button
+                    key={el.z}
+                    type="button"
+                    onClick={() => handleTileClick(el)}
+                    className={`rounded-2xl border p-2.5 text-left active:scale-95 transition-transform cursor-pointer ${meta.bg} ${meta.border}`}
+                  >
+                    <div className="flex items-center justify-between text-[10px] font-extrabold text-[#475569]">
+                      <span>{el.z}</span>
+                      <span className={`w-2 h-2 rounded-full ${stateDot}`} />
+                    </div>
+                    <div
+                      className={`font-notebook-display text-xl font-extrabold leading-tight mt-0.5 ${meta.text}`}
+                    >
+                      {el.symbol}
+                    </div>
+                    <div className="text-[11px] font-bold text-[#1E293B] truncate mt-0.5">
+                      {el.name}
+                    </div>
+                    <div className="text-[9.5px] font-semibold text-[#64748B] mt-0.5">
+                      {el.mass} • CK {el.period}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Mobile Swipe Hint for 18-column Periodic Table (only when mobileView === "grid") */}
+      {mobileView === "grid" && (
+        <div className="md:hidden flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-[#EFF6FF] dark:bg-sky-950/40 border border-[#BFDBFE] dark:border-sky-800/60 text-[11px] font-bold text-[#1D4ED8] dark:text-sky-300">
+          <span>👆 Vuốt ngang để xem đủ 18 nhóm • Chạm nguyên tố để phóng to 3D</span>
+        </div>
+      )}
+
+      {/* FULL 18-COLUMN PERIODIC TABLE GRID (118 ELEMENTS — always visible on md+, toggled on mobile) */}
       <div
-        className={`rounded-[24px] border-2 p-3 sm:p-5 overflow-x-auto shadow-xs ${cardBg}`}
+        className={`${
+          mobileView === "grid" ? "block" : "hidden md:block"
+        } rounded-[24px] border-2 p-3 sm:p-5 overflow-x-auto shadow-xs ${cardBg}`}
       >
         <div
           className="grid gap-1 sm:gap-1.5 min-w-[960px]"

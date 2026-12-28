@@ -42,7 +42,7 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/auth" className="hover:text-[#1B234A]">
-                  Bảng tuần hoàn &amp; Tra IUPAC
+                  Bảng Tuần Hoàn 118 nguyên tố
                 </Link>
               </li>
               <li>

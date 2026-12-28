@@ -50,11 +50,11 @@ export function IupacAudioTab({ dark, onGainXp }: IupacAudioTabProps) {
   return (
     <div className="space-y-5">
       {/* Sub-view switcher: Full 118 Periodic Table (default) vs Activity Series */}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
         <button
           type="button"
           onClick={() => setSubView("table")}
-          className={`px-4 py-2 rounded-full text-xs font-extrabold cursor-pointer transition-all ${
+          className={`px-3 sm:px-4 py-2 rounded-full text-xs font-extrabold cursor-pointer transition-all truncate ${
             subView === "table"
               ? "bg-[#2563EB] text-white shadow-sm"
               : dark
@@ -62,12 +62,13 @@ export function IupacAudioTab({ dark, onGainXp }: IupacAudioTabProps) {
               : "bg-white border border-[#E5DFD2] text-[#475569]"
           }`}
         >
-          ⚛️ Bảng Tuần Hoàn 118 Nguyên Tố (3D & Phát âm)
+          <span className="sm:hidden">⚛️ Bảng Tuần Hoàn</span>
+          <span className="hidden sm:inline">⚛️ Bảng Tuần Hoàn 118 Nguyên Tố (3D &amp; Phát âm)</span>
         </button>
         <button
           type="button"
           onClick={() => setSubView("activity")}
-          className={`px-4 py-2 rounded-full text-xs font-extrabold cursor-pointer transition-all ${
+          className={`px-3 sm:px-4 py-2 rounded-full text-xs font-extrabold cursor-pointer transition-all truncate ${
             subView === "activity"
               ? "bg-[#2563EB] text-white shadow-sm"
               : dark
@@ -75,7 +76,8 @@ export function IupacAudioTab({ dark, onGainXp }: IupacAudioTabProps) {
               : "bg-white border border-[#E5DFD2] text-[#475569]"
           }`}
         >
-          🔊 Dãy Hoạt Động Kim Loại & Tra IUPAC nhanh
+          <span className="sm:hidden">🔊 Dãy Hoạt Động</span>
+          <span className="hidden sm:inline">🔊 Dãy Hoạt Động Kim Loại &amp; Phát âm nhanh</span>
         </button>
       </div>
 

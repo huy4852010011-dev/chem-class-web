@@ -112,7 +112,7 @@ export function QuickChemPalette({
                   ["roadmap", "Lộ trình 10–12"],
                   ["formula", "Công thức"],
                   ["knowledge", "Sơ đồ & Lý thuyết"],
-                  ["iupac", "Tra IUPAC"],
+                  ["iupac", "Bảng Tuần Hoàn"],
                   ["exam", "Đề THPTQG 2025+"],
                 ] as const
               ).map(([id, label]) => (

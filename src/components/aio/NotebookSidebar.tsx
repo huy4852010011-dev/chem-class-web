@@ -39,7 +39,7 @@ const GROUP_1: {
   { id: "home", label: "Trang chủ", icon: "/images/sidebar/nav-1.png", tab: "journey" },
   { id: "formula", label: "Công thức", icon: "/images/sidebar/nav-3.png", tab: "formula" },
   { id: "theory", label: "Sơ đồ & Lý thuyết", icon: "/images/sidebar/nav-4.png", tab: "knowledge" },
-  { id: "iupac", label: "Tra IUPAC", icon: "/images/sidebar/nav-5.png", tab: "iupac" },
+  { id: "iupac", label: "Bảng Tuần Hoàn", icon: "/images/sidebar/nav-5.png", tab: "iupac" },
   { id: "exam", label: "Đề THPTQG", icon: "/images/sidebar/nav-7.png", tab: "exam" },
 ];
 
