@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Send, X, Sparkles } from "lucide-react";
+import { OPEN_LUMI_EVENT } from "@/components/MobileLandingNav";
 
 interface ChatMessage {
   id: string;
@@ -17,6 +18,12 @@ export function LumiAssistant() {
   const [grade, setGrade] = useState(10);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const onOpen = () => setOpen(true);
+    window.addEventListener(OPEN_LUMI_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_LUMI_EVENT, onOpen);
+  }, []);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: "welcome",

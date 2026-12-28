@@ -9,7 +9,7 @@ interface QuickChemPaletteProps {
   open: boolean;
   onClose: () => void;
   dark: boolean;
-  onJumpTab: (tab: "journey" | "knowledge" | "typing" | "iupac" | "exam" | "mistakes") => void;
+  onJumpTab: (tab: "journey" | "roadmap" | "formula" | "knowledge" | "iupac" | "exam") => void;
 }
 
 export function QuickChemPalette({
@@ -109,11 +109,11 @@ export function QuickChemPalette({
               {(
                 [
                   ["journey", "Hành trình"],
-                  ["typing", "Gõ phương trình"],
+                  ["roadmap", "Lộ trình 10–12"],
+                  ["formula", "Công thức"],
                   ["knowledge", "Sơ đồ & Lý thuyết"],
                   ["iupac", "Tra IUPAC"],
                   ["exam", "Đề THPTQG 2025+"],
-                  ["mistakes", "Flashcard & Lỗi sai"],
                 ] as const
               ).map(([id, label]) => (
                 <button

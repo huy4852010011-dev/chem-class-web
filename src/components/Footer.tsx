@@ -10,7 +10,7 @@ export function Footer() {
     return null;
 
   return (
-    <footer className="bg-white border-t border-[#3D458D]/10 pt-10 pb-8 md:pt-14 md:pb-10">
+    <footer className="bg-white border-t border-[#3D458D]/10 pt-10 pb-24 md:pt-14 md:pb-10">
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 md:gap-10 pb-8 md:pb-10">
           <div className="md:col-span-2 space-y-2.5 text-center md:text-left">
@@ -42,12 +42,7 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/auth" className="hover:text-[#1B234A]">
-                  Mô phỏng 3D &amp; Bảng tuần hoàn
-                </Link>
-              </li>
-              <li>
-                <Link href="/auth" className="hover:text-[#1B234A]">
-                  Phòng Thí Nghiệm Ảo
+                  Bảng tuần hoàn &amp; Tra IUPAC
                 </Link>
               </li>
               <li>

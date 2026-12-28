@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { BloomistryProvider } from "@/lib/store";
 import { Navbar } from "@/components/Navbar";
+import { MobileLandingNav } from "@/components/MobileLandingNav";
 import { Footer } from "@/components/Footer";
 import { LumiAssistant } from "@/components/LumiAssistant";
 
@@ -35,6 +36,7 @@ export default function RootLayout({
           <Navbar />
           <main className="flex-1">{children}</main>
           <Footer />
+          <MobileLandingNav />
           <LumiAssistant />
         </BloomistryProvider>
       </body>

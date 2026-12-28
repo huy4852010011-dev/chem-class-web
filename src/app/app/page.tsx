@@ -3,16 +3,14 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { Flame, Gem, Home, Menu, Moon, Search, Sun, X, Zap } from "lucide-react";
 import { KnowledgeTab } from "@/components/aio/KnowledgeTab";
-import { EquationTypingTab } from "@/components/aio/EquationTypingTab";
 import { IupacAudioTab } from "@/components/aio/IupacAudioTab";
 import { ThptqgExamTab } from "@/components/aio/ThptqgExamTab";
 import { AioJourneyDashboard } from "@/components/aio/AioJourneyDashboard";
 import { RoadmapTab } from "@/components/aio/RoadmapTab";
 import { FormulaHandbookTab } from "@/components/aio/FormulaHandbookTab";
-import { VirtualLabTab } from "@/components/aio/VirtualLabTab";
 import { RewardsShopTab } from "@/components/aio/RewardsShopTab";
 import { StudentAvatarWithRing } from "@/components/aio/StudentAvatarWithRing";
 import { WorkspaceWallpaper3D } from "@/components/aio/WorkspaceWallpaper3D";
@@ -24,10 +22,6 @@ import {
   WorkspaceTab,
 } from "@/components/aio/NotebookSidebar";
 import { useBloomistry } from "@/lib/store";
-import {
-  MistakeEntry,
-  MistakesAndAiTab,
-} from "@/components/aio/MistakesAndAiTab";
 import {
   checkInTodayManual,
   getTodayIsoDate,
@@ -44,8 +38,8 @@ import {
 const MOBILE_TABS: { id: WorkspaceTab; label: string; icon: string }[] = [
   { id: "journey", label: "Trang chủ", icon: "/images/mobile-nav/home.png" },
   { id: "roadmap", label: "Lộ trình", icon: "/images/mobile-nav/roadmap.png" },
-  { id: "typing", label: "Gõ PT", icon: "/images/mobile-nav/typing.png" },
-  { id: "lab", label: "Thí nghiệm", icon: "/images/mobile-nav/lab.png" },
+  { id: "formula", label: "Công thức", icon: "/images/sidebar/nav-3.png" },
+  { id: "exam", label: "Đề thi", icon: "/images/sidebar/nav-7.png" },
 ];
 
 const MOBILE_ALL_MODULES: {
@@ -56,13 +50,10 @@ const MOBILE_ALL_MODULES: {
 }[] = [
   { id: "journey", label: "Trang chủ", desc: "Điểm danh & Nhiệm vụ ngày", icon: "/images/sidebar/nav-1.png" },
   { id: "roadmap", label: "Lộ trình 10–12", desc: "145 bài học theo chương", icon: "/images/sidebar/nav-10.png" },
-  { id: "typing", label: "Gõ phương trình", desc: "Cân bằng & phản ứng", icon: "/images/sidebar/nav-2.png" },
   { id: "formula", label: "Công thức", desc: "Sổ tay tính nhanh 10–12", icon: "/images/sidebar/nav-3.png" },
   { id: "knowledge", label: "Sơ đồ tư duy", desc: "Cây kiến thức theo chương", icon: "/images/sidebar/nav-4.png" },
   { id: "iupac", label: "Bảng tuần hoàn", desc: "118 nguyên tố & 3D", icon: "/images/sidebar/nav-5.png" },
-  { id: "lab", label: "Thí nghiệm ảo", desc: "15 thí nghiệm trực quan", icon: "/images/sidebar/nav-6.png" },
   { id: "exam", label: "Đề THPTQG", desc: "Luyện đề 3 phần 2025+", icon: "/images/sidebar/nav-7.png" },
-  { id: "mistakes", label: "Flashcard & Lỗi", desc: "Ôn lại câu làm sai", icon: "/images/sidebar/nav-8.png" },
   { id: "rewards", label: "Đổi quà 💎", desc: "Hình nền 3D & Vòng avatar", icon: "/images/sidebar/nav-11.png" },
   { id: "profile", label: "Hồ sơ & Mật khẩu", desc: "Thông tin & Đổi mật khẩu", icon: "/images/sidebar/nav-9.png" },
 ];
@@ -94,7 +85,6 @@ export default function AioWorkspacePage() {
   const [doneTaskIds, setDoneTaskIds] = useState<string[]>([]);
   const [doneLessonCount, setDoneLessonCount] = useState(0);
   const [session, setSession] = useState<AccountRecord | null>(null);
-  const [mistakes, setMistakes] = useState<MistakeEntry[]>([]);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -128,11 +118,8 @@ export default function AioWorkspacePage() {
         "roadmap",
         "formula",
         "knowledge",
-        "typing",
         "iupac",
-        "lab",
         "exam",
-        "mistakes",
         "rewards",
         "profile",
       ].includes(qTab)
@@ -142,12 +129,9 @@ export default function AioWorkspacePage() {
         journey: "home",
         roadmap: "roadmap",
         formula: "formula",
-        typing: "typing",
         knowledge: "theory",
         iupac: "iupac",
-        lab: "lab",
         exam: "exam",
-        mistakes: "flashcard",
         rewards: "rewards",
         profile: "friends",
       };
@@ -178,7 +162,6 @@ export default function AioWorkspacePage() {
       );
       setDoneTaskIds(s.doneTaskIds);
       setDoneLessonCount(s.doneLessonIds.length);
-      setMistakes(s.mistakes);
       setGradeGoalState(activeSess.assignedGrade || s.gradeGoal);
     };
 
@@ -212,12 +195,9 @@ export default function AioWorkspacePage() {
       journey: "home",
       roadmap: "roadmap",
       formula: "formula",
-      typing: "typing",
       knowledge: "theory",
       iupac: "iupac",
-      lab: "lab",
       exam: "exam",
-      mistakes: "flashcard",
       rewards: "rewards",
       profile: "friends",
     };
@@ -322,7 +302,6 @@ export default function AioWorkspacePage() {
         onToggleDark={toggleDark}
         userName={displayName}
         gradeGoal={gradeGoal}
-        mistakeCount={mistakes.length}
         avatarUrl={avatarUrl}
         equippedFrame={equippedFrame}
         equippedTitle={equippedTitle}
@@ -338,22 +317,50 @@ export default function AioWorkspacePage() {
               : "bg-[#F6F6F2]/92 lg:bg-transparent border-b border-[#E6E1D5]/70 lg:border-none"
           }`}
         >
-          {/* Mobile Header: Prominent Custom Logo Left + Compact Streak & Avatar Ring Right */}
+          {/* Mobile Header: Prominent Custom Logo Left + Quick Actions & Avatar Ring Right */}
           <div className="lg:hidden w-full flex items-center justify-between gap-2">
             <Link href="/" className="flex items-center shrink-0">
               <img
                 src="/images/sidebar/logo-ngang.png"
                 alt="Lớp Hóa Thầy Huy"
-                className="h-10 sm:h-11 w-auto object-contain"
+                className="h-9 sm:h-11 w-auto object-contain"
               />
             </Link>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => setPaletteOpen(true)}
+                aria-label="Tra cứu nhanh Hóa học"
+                title="Tra nhanh"
+                className={`p-2 rounded-full border cursor-pointer ${
+                  dark
+                    ? "border-[#3E3A33] bg-[#2B2823] text-[#C8C2B6]"
+                    : "border-[#E5DFD2] bg-white/90 text-[#5C574D] shadow-2xs"
+                }`}
+              >
+                <Search className="w-3.5 h-3.5" />
+              </button>
+
+              <button
+                type="button"
+                onClick={toggleDark}
+                aria-label="Chuyển chế độ Sáng/Tối"
+                title={dark ? "Chế độ Sáng" : "Học đêm (Dark Mode)"}
+                className={`p-2 rounded-full border cursor-pointer ${
+                  dark
+                    ? "border-[#3E3A33] bg-[#2B2823] text-amber-300"
+                    : "border-[#E5DFD2] bg-white/90 text-[#5C574D] shadow-2xs"
+                }`}
+              >
+                {dark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+              </button>
+
               <button
                 type="button"
                 onClick={() => handleNavigateTab("rewards")}
                 title="Cửa hàng Đổi quà Kim cương"
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[#F7B299] text-[#5C2210] text-xs font-extrabold shadow-2xs shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1 px-2 py-1.5 rounded-full bg-[#F7B299] text-[#5C2210] text-xs font-extrabold shadow-2xs shrink-0 cursor-pointer"
               >
                 <Flame className="w-3.5 h-3.5 fill-current text-[#D94E28]" />
                 <span>{streak}</span>
@@ -371,7 +378,7 @@ export default function AioWorkspacePage() {
                   alt={displayName}
                   size="sm"
                 />
-                <span className="px-2 py-0.5 rounded-full bg-[#F7E8A8] text-[#7A5600] text-[10.5px] font-extrabold">
+                <span className="hidden xs:inline-block px-2 py-0.5 rounded-full bg-[#F7E8A8] text-[#7A5600] text-[10.5px] font-extrabold">
                   Lớp {gradeGoal}
                 </span>
               </button>
@@ -483,34 +490,14 @@ export default function AioWorkspacePage() {
           {tab === "knowledge" && (
             <KnowledgeTab dark={dark} onGainXp={handleGainXp} />
           )}
-          {tab === "typing" && (
-            <EquationTypingTab
-              dark={dark}
-              onGainXp={handleGainXp}
-              onRecordMistake={handleRecordMistake}
-            />
-          )}
           {tab === "iupac" && (
             <IupacAudioTab dark={dark} onGainXp={handleGainXp} />
-          )}
-          {tab === "lab" && (
-            <VirtualLabTab dark={dark} onGainXp={(amt) => handleGainXp(amt)} />
           )}
           {tab === "exam" && (
             <ThptqgExamTab
               dark={dark}
               onGainXp={handleGainXp}
               onRecordMistake={handleRecordMistake}
-            />
-          )}
-          {tab === "mistakes" && (
-            <MistakesAndAiTab
-              dark={dark}
-              mistakes={mistakes}
-              onClearMistake={handleClearMistake}
-              xp={xp}
-              streak={streak}
-              onGainXp={(amt) => handleGainXp(amt)}
             />
           )}
           {tab === "rewards" && (
@@ -625,26 +612,31 @@ export default function AioWorkspacePage() {
             )}
           </span>
           <span className="leading-none">Menu</span>
-          {mistakes.length > 0 && !mobileMenuOpen && (
-            <span className="absolute top-1.5 right-2.5 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-[#F4F1E8]" />
-          )}
         </motion.button>
       </nav>
 
       {/* Mobile Full-Modules Bottom Sheet Drawer */}
-      {mobileMenuOpen && (
-        <div className="lg:hidden fixed inset-0 z-40 flex flex-col justify-end">
-          <div
-            onClick={() => setMobileMenuOpen(false)}
-            className="absolute inset-0 bg-black/45 backdrop-blur-[2px]"
-          />
-          <div
-            className={`relative z-10 rounded-t-[28px] border-t max-h-[82vh] flex flex-col overflow-hidden shadow-2xl ${
-              dark
-                ? "bg-[#23211D] border-[#3E3A33] text-[#F4F1EA]"
-                : "bg-[#FAF8F3] border-[#E5DFD2] text-[#201F1B]"
-            }`}
-          >
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <div className="lg:hidden fixed inset-0 z-40 flex flex-col justify-end">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setMobileMenuOpen(false)}
+              className="absolute inset-0 bg-black/45 backdrop-blur-[2px]"
+            />
+            <motion.div
+              initial={{ y: "100%" }}
+              animate={{ y: 0 }}
+              exit={{ y: "100%" }}
+              transition={{ type: "spring", stiffness: 360, damping: 32 }}
+              className={`relative z-10 rounded-t-[28px] border-t max-h-[84vh] flex flex-col overflow-hidden shadow-2xl ${
+                dark
+                  ? "bg-[#23211D] border-[#3E3A33] text-[#F4F1EA]"
+                  : "bg-[#FAF8F3] border-[#E5DFD2] text-[#201F1B]"
+              }`}
+            >
             {/* Drag Handle */}
             <div className="flex justify-center pt-3 pb-1 shrink-0">
               <span className="w-11 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600" />
@@ -744,9 +736,10 @@ export default function AioWorkspacePage() {
                 <span>Về trang giới thiệu Lớp Hóa Thầy Huy</span>
               </Link>
             </div>
+            </motion.div>
           </div>
-        </div>
-      )}
+        )}
+      </AnimatePresence>
 
       {/* Floating Toast Notification */}
       {toastMsg && (

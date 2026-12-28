@@ -36,11 +36,8 @@ type WorkspaceTab =
   | "roadmap"
   | "formula"
   | "knowledge"
-  | "typing"
   | "iupac"
-  | "lab"
-  | "exam"
-  | "mistakes";
+  | "exam";
 
 interface AioJourneyDashboardProps {
   dark: boolean;
@@ -96,16 +93,6 @@ const SEVEN_LAYERED_CARDS: {
     targetTab: "iupac",
   },
   {
-    id: "phuong-trinh",
-    label: "Phương trình — 45.000 phản ứng",
-    baseImg: "/images/cards/deck/card-3.png?v=2",
-    overImg: "/images/cards/deck/over-3.png?v=2",
-    overlayOffsetClass: "top-[10%] h-full",
-    hoverRotate: -1,
-    artHoverRotate: 6,
-    targetTab: "typing",
-  },
-  {
     id: "lo-trinh",
     label: "Lộ trình — 70 trạm học",
     baseImg: "/images/cards/deck/card-4.png?v=4",
@@ -113,16 +100,6 @@ const SEVEN_LAYERED_CARDS: {
     hoverRotate: 1,
     artHoverRotate: 4,
     targetTab: "roadmap",
-  },
-  {
-    id: "thi-nghiem",
-    label: "Thí nghiệm — Xem mô phỏng",
-    baseImg: "/images/cards/deck/card-5.png?v=3",
-    overImg: "/images/cards/deck/over-5.png?v=3",
-    overlayOffsetClass: "top-[44%] h-[55%] px-2",
-    hoverRotate: -1.1,
-    artHoverRotate: -5,
-    targetTab: "lab",
   },
   {
     id: "ly-thuyet",
@@ -205,11 +182,11 @@ const DEMO_PODIUM = [
 ];
 
 const DEMO_FEED = [
-  { handle: "@phuonghung89", action: "Học xong bài", topic: "Gõ phương trình", time: "3 phút", emoji: "🐱" },
+  { handle: "@phuonghung89", action: "Học xong bài", topic: "Luyện đề THPTQG", time: "3 phút", emoji: "🐱" },
   { handle: "@tiendunghaeli", action: "Học xong bài", topic: "Sơ đồ Ester", time: "5 phút", emoji: "🧪" },
   { handle: "@thanhphuongbzk", action: "Hoàn thành", topic: "Đề THPTQG 2025+", time: "8 phút", emoji: "🦉" },
   { handle: "@maine8xg", action: "Học xong bài", topic: "Phát âm IUPAC", time: "12 phút", emoji: "⚛️" },
-  { handle: "@huongdangtc9", action: "Học xong bài", topic: "Flashcard Kết tủa", time: "15 phút", emoji: "🌸" },
+  { handle: "@huongdangtc9", action: "Học xong bài", topic: "Bảng tuần hoàn IUPAC", time: "15 phút", emoji: "🌸" },
 ];
 
 export function AioJourneyDashboard({
@@ -1177,10 +1154,10 @@ export function AioJourneyDashboard({
             </div>
             <button
               type="button"
-              onClick={() => onNavigateTab("mistakes")}
+              onClick={() => onNavigateTab("exam")}
               className="text-xs font-extrabold text-[#1E1E1E] dark:text-white cursor-pointer"
             >
-              Ôn tập →
+              Luyện đề →
             </button>
           </div>
 

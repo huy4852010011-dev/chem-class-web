@@ -11,11 +11,8 @@ export type WorkspaceTab =
   | "roadmap"
   | "formula"
   | "knowledge"
-  | "typing"
   | "iupac"
-  | "lab"
   | "exam"
-  | "mistakes"
   | "rewards"
   | "profile";
 
@@ -27,7 +24,6 @@ interface NotebookSidebarProps {
   onToggleDark: () => void;
   userName: string;
   gradeGoal: 10 | 11 | 12;
-  mistakeCount: number;
   avatarUrl?: string;
   equippedFrame?: string;
   equippedTitle?: string;
@@ -41,13 +37,10 @@ const GROUP_1: {
   href?: string;
 }[] = [
   { id: "home", label: "Trang chủ", icon: "/images/sidebar/nav-1.png", tab: "journey" },
-  { id: "typing", label: "Gõ phương trình", icon: "/images/sidebar/nav-2.png", tab: "typing" },
   { id: "formula", label: "Công thức", icon: "/images/sidebar/nav-3.png", tab: "formula" },
   { id: "theory", label: "Sơ đồ & Lý thuyết", icon: "/images/sidebar/nav-4.png", tab: "knowledge" },
   { id: "iupac", label: "Tra IUPAC", icon: "/images/sidebar/nav-5.png", tab: "iupac" },
-  { id: "lab", label: "Thí nghiệm ảo", icon: "/images/sidebar/nav-6.png", tab: "lab" },
   { id: "exam", label: "Đề THPTQG", icon: "/images/sidebar/nav-7.png", tab: "exam" },
-  { id: "flashcard", label: "Flashcard & Lỗi sai", icon: "/images/sidebar/nav-8.png", tab: "mistakes" },
 ];
 
 const GROUP_2: {
@@ -68,7 +61,6 @@ export function NotebookSidebar({
   onToggleDark,
   userName,
   gradeGoal,
-  mistakeCount,
   avatarUrl = "/images/sidebar/avatar.png",
   equippedFrame = "frame-classic",
   equippedTitle = "title-default",
@@ -107,11 +99,6 @@ export function NotebookSidebar({
           />
           <span className="truncate">{item.label}</span>
         </span>
-        {item.id === "flashcard" && mistakeCount > 0 && (
-          <span className="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500 text-white shrink-0">
-            {mistakeCount}
-          </span>
-        )}
       </>
     );
 
