@@ -1,65 +1,37 @@
-import {
-  deleteCloudAccount,
-  fetchCloudAccounts,
-  isSupabaseConfigured,
-  upsertCloudAccount,
-} from "./supabase-cloud";
+"use client";
 
 export type AccountRole = "teacher" | "student";
+export type SecurityMode = "hardened" | "transition";
 
 export interface AccountRecord {
   id: string;
   name: string;
   email: string;
-  password: string;
+  /** Password is NEVER returned from server or persisted in localStorage. */
+  password?: string;
   role: AccountRole;
   assignedGrade: 10 | 11 | 12;
   createdAt: string;
   passwordChangedByStudent?: boolean;
 }
 
-export const ACCOUNTS_STORAGE_KEY = "bloomistry_accounts_v1";
-export const ACTIVE_SESSION_KEY = "bloomistry_active_session_v1";
-export const AUTH_EVENT_NAME = "bloomistry:auth-updated";
+export interface ClassmateSummary {
+  id: string;
+  name: string;
+  assignedGrade: 10 | 11 | 12;
+  xp: number;
+  doneCount: number;
+  avatarUrl: string;
+  handle: string;
+}
 
-const SEED_ACCOUNTS: AccountRecord[] = [
-  {
-    id: "acc-teacher-huy",
-    name: "Thầy Huy (Giảng viên)",
-    email: "huynl5727@gmail.com",
-    password: "Huy5727",
-    role: "teacher",
-    assignedGrade: 12,
-    createdAt: "2026-01-01",
-  },
-  {
-    id: "acc-hs-10",
-    name: "Nguyễn Minh Anh (Lớp 10)",
-    email: "hocsinh10@lophoathayhuy.vn",
-    password: "hoa10",
-    role: "student",
-    assignedGrade: 10,
-    createdAt: "2026-01-05",
-  },
-  {
-    id: "acc-hs-11",
-    name: "Trần Gia Bảo (Lớp 11)",
-    email: "hocsinh11@lophoathayhuy.vn",
-    password: "hoa11",
-    role: "student",
-    assignedGrade: 11,
-    createdAt: "2026-01-06",
-  },
-  {
-    id: "acc-hs-12",
-    name: "Lê Hoàng Nam (Lớp 12)",
-    email: "hocsinh12@lophoathayhuy.vn",
-    password: "hoa12",
-    role: "student",
-    assignedGrade: 12,
-    createdAt: "2026-01-07",
-  },
-];
+// Legacy keys purged automatically to remove any old plaintext passwords from client browsers
+const LEGACY_ACCOUNTS_STORAGE_KEY = "bloomistry_accounts_v1";
+const LEGACY_ACTIVE_SESSION_KEY = "bloomistry_active_session_v1";
+
+// New safe cache storing ONLY the current signed-in user's non-sensitive public profile
+export const SESSION_PROFILE_KEY = "bloomistry_session_profile_v2";
+export const AUTH_EVENT_NAME = "bloomistry:auth-updated";
 
 function notifyAuthUpdated() {
   if (typeof window !== "undefined") {
@@ -67,234 +39,366 @@ function notifyAuthUpdated() {
   }
 }
 
-export function loadAccounts(): AccountRecord[] {
-  if (typeof window === "undefined") return SEED_ACCOUNTS;
+export function purgeLegacyClientSecrets() {
+  if (typeof window === "undefined") return;
   try {
-    const raw = window.localStorage.getItem(ACCOUNTS_STORAGE_KEY);
-    if (!raw) {
-      window.localStorage.setItem(
-        ACCOUNTS_STORAGE_KEY,
-        JSON.stringify(SEED_ACCOUNTS)
-      );
-      return SEED_ACCOUNTS;
-    }
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed) || parsed.length === 0) {
-      window.localStorage.setItem(
-        ACCOUNTS_STORAGE_KEY,
-        JSON.stringify(SEED_ACCOUNTS)
-      );
-      return SEED_ACCOUNTS;
-    }
-    const list = parsed as AccountRecord[];
-    const hasOldTeacher = list.some(
-      (a) => a.email.toLowerCase() === "thayhuy@lophoathayhuy.vn"
-    );
-    if (hasOldTeacher) {
-      const cleaned = list.filter(
-        (a) => a.email.toLowerCase() !== "thayhuy@lophoathayhuy.vn"
-      );
-      const hasNewTeacher = cleaned.some(
-        (a) => a.email.toLowerCase() === "huynl5727@gmail.com"
-      );
-      const migrated = hasNewTeacher ? cleaned : [SEED_ACCOUNTS[0], ...cleaned];
-      window.localStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(migrated));
-      return migrated;
-    }
-    return list;
+    window.localStorage.removeItem(LEGACY_ACCOUNTS_STORAGE_KEY);
+    window.localStorage.removeItem(LEGACY_ACTIVE_SESSION_KEY);
   } catch {
-    return SEED_ACCOUNTS;
+    // ignore
   }
 }
 
-function saveAccounts(accounts: AccountRecord[]) {
+function setCachedSession(account: AccountRecord | null) {
   if (typeof window === "undefined") return;
+  purgeLegacyClientSecrets();
   try {
-    window.localStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(accounts));
+    if (!account) {
+      window.localStorage.removeItem(SESSION_PROFILE_KEY);
+    } else {
+      const safe: AccountRecord = {
+        id: account.id,
+        name: account.name,
+        email: account.email.trim().toLowerCase(),
+        role: account.role,
+        assignedGrade: account.assignedGrade,
+        createdAt: account.createdAt,
+        passwordChangedByStudent: Boolean(account.passwordChangedByStudent),
+      };
+      window.localStorage.setItem(SESSION_PROFILE_KEY, JSON.stringify(safe));
+    }
     notifyAuthUpdated();
   } catch {
     // ignore
   }
 }
 
+/**
+ * Returns cached public profile for immediate UI rendering (Navbar, Avatar).
+ * Always pair protected routes with `verifySessionWithServer()`!
+ */
 export function getActiveSession(): AccountRecord | null {
   if (typeof window === "undefined") return null;
+  purgeLegacyClientSecrets();
   try {
-    const email = window.localStorage.getItem(ACTIVE_SESSION_KEY);
-    if (!email) return null;
-    const accounts = loadAccounts();
-    return (
-      accounts.find(
-        (a) => a.email.toLowerCase() === email.trim().toLowerCase()
-      ) || null
-    );
+    const raw = window.localStorage.getItem(SESSION_PROFILE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as AccountRecord;
+    if (!parsed || !parsed.email || !parsed.role) return null;
+    return parsed;
   } catch {
     return null;
   }
 }
 
-export function authenticateAccount(
-  email: string,
-  password: string
-): { ok: true; account: AccountRecord } | { ok: false; error: string } {
-  const cleanEmail = email.trim().toLowerCase();
-  if (!cleanEmail) {
-    return { ok: false, error: "Vui lòng nhập email đã được thầy Huy cấp." };
+/**
+ * Verifies the HttpOnly signed session cookie against Supabase live.
+ * If the account was deleted by the teacher or cookie is invalid, clears local cache immediately.
+ */
+export async function verifySessionWithServer(): Promise<{
+  account: AccountRecord | null;
+  securityMode: SecurityMode;
+}> {
+  if (typeof window === "undefined") {
+    return { account: null, securityMode: "transition" };
   }
-  const accounts = loadAccounts();
-  const found = accounts.find((a) => a.email.toLowerCase() === cleanEmail);
-  if (!found) {
-    return {
-      ok: false,
-      error:
-        "Email này chưa được đăng ký trong hệ thống Lớp Hóa Thầy Huy. Vui lòng liên hệ thầy để được cấp tài khoản.",
+  purgeLegacyClientSecrets();
+  try {
+    const res = await fetch("/api/auth/me", {
+      method: "GET",
+      credentials: "include",
+      cache: "no-store",
+    });
+    const data = (await res.json().catch(() => ({}))) as {
+      authenticated?: boolean;
+      account?: AccountRecord;
+      securityMode?: SecurityMode;
     };
-  }
-  if (found.password !== password) {
-    return {
-      ok: false,
-      error: "Mật khẩu chưa đúng. Vui lòng kiểm tra lại (có phân biệt chữ hoa/thường).",
-    };
-  }
-  if (typeof window !== "undefined") {
-    window.localStorage.setItem(ACTIVE_SESSION_KEY, found.email.toLowerCase());
-    notifyAuthUpdated();
-  }
-  return { ok: true, account: found };
-}
+    const securityMode: SecurityMode =
+      data.securityMode === "hardened" ? "hardened" : "transition";
 
-export async function syncAccountsFromCloud(): Promise<AccountRecord[]> {
-  const local = loadAccounts();
-  if (!isSupabaseConfigured()) return local;
-  const cloud = await fetchCloudAccounts();
-  if (!cloud || cloud.length === 0) return local;
-
-  // Merge cloud accounts with seed accounts (cloud wins on matching email, drop deprecated old teacher email)
-  const map = new Map<string, AccountRecord>();
-  for (const s of SEED_ACCOUNTS) map.set(s.email.toLowerCase(), s);
-  for (const c of cloud) {
-    const emailKey = c.email.toLowerCase();
-    if (emailKey === "thayhuy@lophoathayhuy.vn") continue;
-    map.set(emailKey, c);
+    if (!res.ok || !data.authenticated || !data.account) {
+      setCachedSession(null);
+      return { account: null, securityMode };
+    }
+    setCachedSession(data.account);
+    return { account: data.account, securityMode };
+  } catch {
+    // Network blip: keep existing cached profile without logging user out
+    return { account: getActiveSession(), securityMode: "transition" };
   }
-  const merged = Array.from(map.values());
-  saveAccounts(merged);
-  return merged;
 }
 
 export async function authenticateAccountAsync(
   email: string,
   password: string
-): Promise<{ ok: true; account: AccountRecord } | { ok: false; error: string }> {
-  if (isSupabaseConfigured()) {
-    await syncAccountsFromCloud();
+): Promise<
+  | { ok: true; account: AccountRecord; securityMode: SecurityMode }
+  | { ok: false; error: string }
+> {
+  try {
+    const res = await fetch("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ email, password }),
+    });
+    const data = (await res.json().catch(() => ({}))) as {
+      ok?: boolean;
+      account?: AccountRecord;
+      securityMode?: SecurityMode;
+      error?: string;
+    };
+    if (!res.ok || !data.ok || !data.account) {
+      return {
+        ok: false,
+        error: data.error || "Đăng nhập không thành công. Vui lòng thử lại.",
+      };
+    }
+    setCachedSession(data.account);
+    return {
+      ok: true,
+      account: data.account,
+      securityMode:
+        data.securityMode === "hardened" ? "hardened" : "transition",
+    };
+  } catch {
+    return {
+      ok: false,
+      error: "Không thể kết nối máy chủ. Vui lòng kiểm tra mạng và thử lại.",
+    };
   }
-  return authenticateAccount(email, password);
 }
 
 export function logoutAccount() {
-  if (typeof window === "undefined") return;
-  window.localStorage.removeItem(ACTIVE_SESSION_KEY);
-  notifyAuthUpdated();
+  setCachedSession(null);
+  if (typeof window !== "undefined") {
+    void fetch("/api/auth/logout", {
+      method: "POST",
+      credentials: "include",
+    }).catch(() => {});
+  }
 }
 
-export function createStudentAccount(input: {
+export async function changeOwnPasswordAsync(
+  currentPassword: string,
+  newPassword: string
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  try {
+    const res = await fetch("/api/auth/change-password", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ currentPassword, newPassword }),
+    });
+    const data = (await res.json().catch(() => ({}))) as {
+      ok?: boolean;
+      error?: string;
+    };
+    if (!res.ok || !data.ok) {
+      return {
+        ok: false,
+        error: data.error || "Đổi mật khẩu thất bại. Vui lòng thử lại.",
+      };
+    }
+    const cur = getActiveSession();
+    if (cur && cur.role === "student") {
+      setCachedSession({ ...cur, passwordChangedByStudent: true });
+    }
+    return { ok: true };
+  } catch {
+    return {
+      ok: false,
+      error: "Không thể kết nối máy chủ khi đổi mật khẩu.",
+    };
+  }
+}
+
+// ---------- Teacher-only Server CRUD (all awaited & persisted on Supabase) ----------
+
+export async function fetchTeacherAccountsAsync(): Promise<
+  | {
+      ok: true;
+      students: AccountRecord[];
+      progressMap: Record<string, Record<string, unknown>>;
+      securityMode: SecurityMode;
+    }
+  | { ok: false; error: string }
+> {
+  try {
+    const res = await fetch("/api/teacher/accounts", {
+      method: "GET",
+      credentials: "include",
+      cache: "no-store",
+    });
+    const data = (await res.json().catch(() => ({}))) as {
+      ok?: boolean;
+      students?: AccountRecord[];
+      progressMap?: Record<string, Record<string, unknown>>;
+      securityMode?: SecurityMode;
+      error?: string;
+    };
+    if (!res.ok || !data.ok || !Array.isArray(data.students)) {
+      return {
+        ok: false,
+        error: data.error || "Không thể tải danh sách học sinh từ Cloud.",
+      };
+    }
+    return {
+      ok: true,
+      students: data.students,
+      progressMap: data.progressMap || {},
+      securityMode:
+        data.securityMode === "hardened" ? "hardened" : "transition",
+    };
+  } catch {
+    return { ok: false, error: "Lỗi kết nối máy chủ khi tải danh sách học sinh." };
+  }
+}
+
+export async function createStudentAccountAsync(input: {
   name: string;
   email: string;
   password: string;
   assignedGrade: 10 | 11 | 12;
-}): { ok: true; account: AccountRecord } | { ok: false; error: string } {
-  const cleanEmail = input.email.trim().toLowerCase();
-  const cleanName = input.name.trim();
-  const cleanPass = input.password.trim();
-
-  if (!cleanName) return { ok: false, error: "Vui lòng nhập họ tên học sinh." };
-  if (!cleanEmail || !cleanEmail.includes("@")) {
-    return { ok: false, error: "Email không hợp lệ." };
+}): Promise<
+  | { ok: true; account: AccountRecord; initialPassword: string }
+  | { ok: false; error: string }
+> {
+  try {
+    const res = await fetch("/api/teacher/accounts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify(input),
+    });
+    const data = (await res.json().catch(() => ({}))) as {
+      ok?: boolean;
+      account?: AccountRecord;
+      initialPassword?: string;
+      error?: string;
+    };
+    if (!res.ok || !data.ok || !data.account) {
+      return {
+        ok: false,
+        error: data.error || "Không thể tạo tài khoản học sinh.",
+      };
+    }
+    return {
+      ok: true,
+      account: data.account,
+      initialPassword: data.initialPassword || input.password.trim(),
+    };
+  } catch {
+    return { ok: false, error: "Lỗi kết nối khi lưu tài khoản lên Cloud." };
   }
-  if (cleanPass.length < 4) {
-    return { ok: false, error: "Mật khẩu cấp cần ít nhất 4 ký tự." };
+}
+
+export async function updateStudentGradeAsync(
+  id: string,
+  assignedGrade: 10 | 11 | 12
+): Promise<{ ok: true; account: AccountRecord } | { ok: false; error: string }> {
+  try {
+    const res = await fetch("/api/teacher/accounts", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ id, assignedGrade }),
+    });
+    const data = (await res.json().catch(() => ({}))) as {
+      ok?: boolean;
+      account?: AccountRecord;
+      error?: string;
+    };
+    if (!res.ok || !data.ok || !data.account) {
+      return {
+        ok: false,
+        error: data.error || "Không thể cập nhật khối lớp cho học sinh.",
+      };
+    }
+    return { ok: true, account: data.account };
+  } catch {
+    return { ok: false, error: "Lỗi kết nối khi cập nhật lớp học." };
   }
-
-  const accounts = loadAccounts();
-  if (accounts.some((a) => a.email.toLowerCase() === cleanEmail)) {
-    return { ok: false, error: "Email học sinh này đã tồn tại trong danh sách." };
-  }
-
-  const created: AccountRecord = {
-    id: `acc-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-    name: cleanName,
-    email: cleanEmail,
-    password: cleanPass,
-    role: "student",
-    assignedGrade: input.assignedGrade,
-    createdAt: new Date().toISOString().slice(0, 10),
-    passwordChangedByStudent: false,
-  };
-
-  saveAccounts([...accounts, created]);
-  void upsertCloudAccount(created);
-  return { ok: true, account: created };
 }
 
-export function updateStudentGrade(id: string, assignedGrade: 10 | 11 | 12) {
-  const accounts = loadAccounts();
-  const next = accounts.map((a) =>
-    a.id === id ? { ...a, assignedGrade } : a
-  );
-  saveAccounts(next);
-  const updated = next.find((a) => a.id === id);
-  if (updated) void upsertCloudAccount(updated);
-}
-
-export function resetStudentPassword(id: string, newPassword: string) {
-  const clean = newPassword.trim();
-  if (clean.length < 4) return;
-  const accounts = loadAccounts();
-  const next = accounts.map((a) =>
-    a.id === id
-      ? { ...a, password: clean, passwordChangedByStudent: false }
-      : a
-  );
-  saveAccounts(next);
-  const updated = next.find((a) => a.id === id);
-  if (updated) void upsertCloudAccount(updated);
-}
-
-export function deleteStudentAccount(id: string) {
-  const accounts = loadAccounts();
-  const next = accounts.filter((a) => a.id !== id);
-  saveAccounts(next);
-  void deleteCloudAccount(id);
-}
-
-export function changeOwnPassword(
-  email: string,
-  currentPassword: string,
+export async function resetStudentPasswordAsync(
+  id: string,
   newPassword: string
-): { ok: true } | { ok: false; error: string } {
-  const cleanEmail = email.trim().toLowerCase();
-  const cleanNew = newPassword.trim();
-  if (cleanNew.length < 4) {
-    return { ok: false, error: "Mật khẩu mới cần ít nhất 4 ký tự." };
+): Promise<
+  | { ok: true; account: AccountRecord; resetPassword: string }
+  | { ok: false; error: string }
+> {
+  try {
+    const res = await fetch("/api/teacher/accounts", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ id, newPassword }),
+    });
+    const data = (await res.json().catch(() => ({}))) as {
+      ok?: boolean;
+      account?: AccountRecord;
+      resetPassword?: string;
+      error?: string;
+    };
+    if (!res.ok || !data.ok || !data.account) {
+      return {
+        ok: false,
+        error: data.error || "Không thể đặt lại mật khẩu.",
+      };
+    }
+    return {
+      ok: true,
+      account: data.account,
+      resetPassword: data.resetPassword || newPassword.trim(),
+    };
+  } catch {
+    return { ok: false, error: "Lỗi kết nối khi đặt lại mật khẩu." };
   }
+}
 
-  const accounts = loadAccounts();
-  const idx = accounts.findIndex((a) => a.email.toLowerCase() === cleanEmail);
-  if (idx === -1) {
-    return { ok: false, error: "Không tìm thấy tài khoản hiện tại." };
+export async function deleteStudentAccountAsync(
+  id: string,
+  email?: string
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  try {
+    const params = new URLSearchParams();
+    if (id) params.set("id", id);
+    if (email) params.set("email", email);
+    const res = await fetch(`/api/teacher/accounts?${params.toString()}`, {
+      method: "DELETE",
+      credentials: "include",
+    });
+    const data = (await res.json().catch(() => ({}))) as {
+      ok?: boolean;
+      error?: string;
+    };
+    if (!res.ok || !data.ok) {
+      return {
+        ok: false,
+        error: data.error || "Không thể xóa tài khoản trên Cloud.",
+      };
+    }
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "Lỗi kết nối khi xóa tài khoản trên Cloud." };
   }
-  if (accounts[idx].password !== currentPassword) {
-    return { ok: false, error: "Mật khẩu hiện tại không chính xác." };
-  }
+}
 
-  const next = [...accounts];
-  next[idx] = {
-    ...next[idx],
-    password: cleanNew,
-    passwordChangedByStudent: true,
-  };
-  saveAccounts(next);
-  void upsertCloudAccount(next[idx]);
-  return { ok: true };
+export async function fetchClassmatesAsync(): Promise<ClassmateSummary[]> {
+  try {
+    const res = await fetch("/api/student/classmates", {
+      method: "GET",
+      credentials: "include",
+      cache: "no-store",
+    });
+    if (!res.ok) return [];
+    const data = (await res.json().catch(() => ({}))) as {
+      classmates?: ClassmateSummary[];
+    };
+    return Array.isArray(data.classmates) ? data.classmates : [];
+  } catch {
+    return [];
+  }
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -12,10 +12,7 @@ import {
   Mail,
 } from "lucide-react";
 import { useBloomistry } from "@/lib/store";
-import {
-  authenticateAccountAsync,
-  syncAccountsFromCloud,
-} from "@/lib/auth-accounts";
+import { authenticateAccountAsync } from "@/lib/auth-accounts";
 import {
   syncLearningStateFromCloud,
   updateLearningState,
@@ -30,10 +27,6 @@ export default function AuthPage() {
   const [showPass, setShowPass] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    void syncAccountsFromCloud();
-  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

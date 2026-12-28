@@ -16,7 +16,7 @@ import {
   Wand2,
 } from "lucide-react";
 import { CHEMISTRY_ROADMAP_STAGES } from "@/data/chemistry-roadmap";
-import { getActiveSession } from "@/lib/auth-accounts";
+import { verifySessionWithServer } from "@/lib/auth-accounts";
 import { useBloomistry } from "@/lib/store";
 import {
   deleteStudentSubmission,
@@ -27,6 +27,7 @@ import {
   saveExerciseSetForLesson,
   StudentSubmission,
   SUBMISSIONS_EVENT,
+  syncExercisesAndSubmissionsFromCloud,
 } from "@/lib/exercise-store";
 import {
   parseExerciseText,
@@ -59,19 +60,26 @@ export default function TeacherExercisesManagerPage() {
   >({});
 
   useEffect(() => {
-    const sess = getActiveSession();
-    const ok =
-      sess?.role === "teacher" ||
-      user?.role === "teacher" ||
-      user?.role === "admin";
-    setAuthorized(ok);
-    setCheckedAuth(true);
-
+    let active = true;
     const syncSubs = () => setSubmissions(loadAllSubmissions());
     syncSubs();
+
+    void (async () => {
+      const { account } = await verifySessionWithServer();
+      if (!active) return;
+      const ok = account?.role === "teacher";
+      setAuthorized(ok);
+      setCheckedAuth(true);
+      if (ok) {
+        await syncExercisesAndSubmissionsFromCloud();
+        if (active) syncSubs();
+      }
+    })();
+
     window.addEventListener(SUBMISSIONS_EVENT, syncSubs);
     window.addEventListener("storage", syncSubs);
     return () => {
+      active = false;
       window.removeEventListener(SUBMISSIONS_EVENT, syncSubs);
       window.removeEventListener("storage", syncSubs);
     };

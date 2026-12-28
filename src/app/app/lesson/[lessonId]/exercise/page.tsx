@@ -23,6 +23,7 @@ import {
   saveStudentSubmission,
   StudentSubmission,
   SUBMISSIONS_EVENT,
+  syncExercisesAndSubmissionsFromCloud,
 } from "@/lib/exercise-store";
 import { getActiveSession } from "@/lib/auth-accounts";
 import { saveLessonQuizResult } from "@/lib/learning-progress";
@@ -75,6 +76,7 @@ export default function FourPartExercisePage() {
     };
 
     syncData();
+    void syncExercisesAndSubmissionsFromCloud();
     window.addEventListener(EXERCISES_EVENT, syncData);
     window.addEventListener(SUBMISSIONS_EVENT, syncData);
     window.addEventListener("storage", syncData);

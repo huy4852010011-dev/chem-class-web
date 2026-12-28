@@ -2,25 +2,32 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { getActiveSession } from "@/lib/auth-accounts";
+import { verifySessionWithServer } from "@/lib/auth-accounts";
 
 export default function DashboardRedirectPage() {
   const router = useRouter();
 
   useEffect(() => {
-    const sess = getActiveSession();
-    if (!sess) {
-      router.replace("/auth");
-    } else if (sess.role === "teacher") {
-      router.replace("/dashboard/teacher");
-    } else {
-      router.replace("/app");
-    }
+    let active = true;
+    void (async () => {
+      const { account } = await verifySessionWithServer();
+      if (!active) return;
+      if (!account) {
+        router.replace("/auth");
+      } else if (account.role === "teacher") {
+        router.replace("/dashboard/teacher");
+      } else {
+        router.replace("/app");
+      }
+    })();
+    return () => {
+      active = false;
+    };
   }, [router]);
 
   return (
     <div className="min-h-screen bg-[#F6F6F2] flex items-center justify-center text-sm font-bold text-[#6B675E]">
-      Đang chuyển hướng vào lớp học...
+      Đang xác thực phiên đăng nhập...
     </div>
   );
 }

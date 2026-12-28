@@ -1,5 +1,10 @@
 import { getLessonDetailById } from "@/data/lesson-details";
 import { EXERCISES_GRADE10_C1_C2 } from "@/data/exercises-grade10-c1-c2";
+import {
+  fetchSharedState,
+  saveSharedState,
+  submitExerciseToCloud,
+} from "./supabase-cloud";
 
 export interface McqQuestion {
   id: string;
@@ -96,9 +101,53 @@ export function saveExerciseSetForLesson(set: LessonExerciseSet) {
     };
     window.localStorage.setItem(CUSTOM_EXERCISES_KEY, JSON.stringify(all));
     window.dispatchEvent(new CustomEvent(EXERCISES_EVENT, { detail: all }));
+    void saveSharedState("custom_exercises", all);
   } catch {
     // ignore
   }
+}
+
+export async function syncExercisesAndSubmissionsFromCloud(): Promise<{
+  exercises: Record<string, LessonExerciseSet> | null;
+  submissions: StudentSubmission[] | null;
+}> {
+  if (typeof window === "undefined") {
+    return { exercises: null, submissions: null };
+  }
+  const [cloudExercises, cloudSubmissions] = await Promise.all([
+    fetchSharedState<Record<string, LessonExerciseSet>>("custom_exercises"),
+    fetchSharedState<StudentSubmission[]>("submissions"),
+  ]);
+
+  if (cloudExercises && typeof cloudExercises === "object") {
+    try {
+      window.localStorage.setItem(
+        CUSTOM_EXERCISES_KEY,
+        JSON.stringify(cloudExercises)
+      );
+      window.dispatchEvent(
+        new CustomEvent(EXERCISES_EVENT, { detail: cloudExercises })
+      );
+    } catch {
+      // ignore
+    }
+  }
+
+  if (Array.isArray(cloudSubmissions)) {
+    try {
+      window.localStorage.setItem(
+        SUBMISSIONS_KEY,
+        JSON.stringify(cloudSubmissions)
+      );
+      window.dispatchEvent(
+        new CustomEvent(SUBMISSIONS_EVENT, { detail: cloudSubmissions })
+      );
+    } catch {
+      // ignore
+    }
+  }
+
+  return { exercises: cloudExercises, submissions: cloudSubmissions };
 }
 
 export function getExerciseSetForLesson(lessonId: string): LessonExerciseSet {
@@ -199,6 +248,7 @@ export function saveStudentSubmission(
       const next = [created, ...list];
       window.localStorage.setItem(SUBMISSIONS_KEY, JSON.stringify(next));
       window.dispatchEvent(new CustomEvent(SUBMISSIONS_EVENT, { detail: next }));
+      void submitExerciseToCloud(created as unknown as Record<string, unknown>);
     } catch {
       // ignore
     }
@@ -226,6 +276,7 @@ export function gradeStudentSubmission(
     try {
       window.localStorage.setItem(SUBMISSIONS_KEY, JSON.stringify(next));
       window.dispatchEvent(new CustomEvent(SUBMISSIONS_EVENT, { detail: next }));
+      void saveSharedState("submissions", next);
     } catch {
       // ignore
     }
@@ -240,6 +291,7 @@ export function deleteStudentSubmission(submissionId: string): StudentSubmission
     try {
       window.localStorage.setItem(SUBMISSIONS_KEY, JSON.stringify(next));
       window.dispatchEvent(new CustomEvent(SUBMISSIONS_EVENT, { detail: next }));
+      void saveSharedState("submissions", next);
     } catch {
       // ignore
     }

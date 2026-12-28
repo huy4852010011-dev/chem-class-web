@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   Check,
   Copy,
   KeyRound,
+  Lock,
   RefreshCw,
   Trash2,
   UserPlus,
@@ -12,19 +13,19 @@ import {
 } from "lucide-react";
 import {
   AccountRecord,
-  AUTH_EVENT_NAME,
-  createStudentAccount,
-  deleteStudentAccount,
-  loadAccounts,
-  resetStudentPassword,
-  syncAccountsFromCloud,
-  updateStudentGrade,
+  createStudentAccountAsync,
+  deleteStudentAccountAsync,
+  fetchTeacherAccountsAsync,
+  resetStudentPasswordAsync,
+  updateStudentGradeAsync,
 } from "@/lib/auth-accounts";
-import { loadLearningStateForEmail } from "@/lib/learning-progress";
-import { isSupabaseConfigured } from "@/lib/supabase-cloud";
 
 export function TeacherStudentManager() {
   const [students, setStudents] = useState<AccountRecord[]>([]);
+  const [progressMap, setProgressMap] = useState<
+    Record<string, Record<string, unknown>>
+  >({});
+  const [recentPasswords, setRecentPasswords] = useState<Record<string, string>>({});
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -32,25 +33,28 @@ export function TeacherStudentManager() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
 
-  const refreshList = () => {
-    const all = loadAccounts();
-    setStudents(all.filter((a) => a.role === "student"));
-  };
-
-  useEffect(() => {
-    refreshList();
-    void syncAccountsFromCloud();
-    window.addEventListener(AUTH_EVENT_NAME, refreshList);
-    return () => window.removeEventListener(AUTH_EVENT_NAME, refreshList);
+  const refreshList = useCallback(async () => {
+    const res = await fetchTeacherAccountsAsync();
+    if (res.ok) {
+      setStudents(res.students);
+      setProgressMap(res.progressMap);
+    } else {
+      setError(res.error);
+    }
   }, []);
 
-  const handleCreate = (e: React.FormEvent) => {
+  useEffect(() => {
+    void refreshList();
+  }, [refreshList]);
+
+  const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setNotice(null);
 
-    const res = createStudentAccount({
+    const res = await createStudentAccountAsync({
       name,
       email,
       password,
@@ -61,21 +65,25 @@ export function TeacherStudentManager() {
       return;
     }
 
+    setRecentPasswords((prev) => ({
+      ...prev,
+      [res.account.id]: res.initialPassword,
+    }));
     setName("");
     setEmail("");
     setPassword("");
     setNotice(
-      `Đã tạo tài khoản cho ${res.account.name} (${res.account.email}) — Lộ trình Lớp ${res.account.assignedGrade}${
-        isSupabaseConfigured()
-          ? " (đã đồng bộ lên Supabase Cloud — học sinh đăng nhập được ngay trên mọi thiết bị)!"
-          : "!"
-      }`
+      `Đã tạo tài khoản cho ${res.account.name} (${res.account.email}) — Lộ trình Lớp ${res.account.assignedGrade} trên Supabase Cloud!`
     );
-    refreshList();
+    await refreshList();
   };
 
   const handleCopyInvite = async (st: AccountRecord) => {
-    const msg = `Tài khoản Lớp Hóa Thầy Huy của ${st.name}:\n- Email: ${st.email}\n- Mật khẩu: ${st.password}\n- Lộ trình: Hóa Lớp ${st.assignedGrade}\nEm đăng nhập tại /auth và có thể tự đổi mật khẩu trong mục Hồ sơ nhé!`;
+    const tempPass = recentPasswords[st.id];
+    const passText = tempPass
+      ? tempPass
+      : "(đã mã hóa — bấm Reset MK nếu quên)";
+    const msg = `Tài khoản Lớp Hóa Thầy Huy của ${st.name}:\n- Email: ${st.email}\n- Mật khẩu: ${passText}\n- Lộ trình: Hóa Lớp ${st.assignedGrade}\nEm đăng nhập tại /auth và có thể tự đổi mật khẩu trong mục Hồ sơ nhé!`;
     try {
       await navigator.clipboard.writeText(msg);
       setCopiedId(st.id);
@@ -85,11 +93,44 @@ export function TeacherStudentManager() {
     }
   };
 
-  const handleResetPass = (st: AccountRecord) => {
+  const handleResetPass = async (st: AccountRecord) => {
     const nextPass = `hoa${st.assignedGrade}@${Math.floor(100 + Math.random() * 900)}`;
-    resetStudentPassword(st.id, nextPass);
-    setNotice(`Đã đặt lại mật khẩu của ${st.name} thành: ${nextPass}`);
-    refreshList();
+    setBusyId(st.id);
+    const res = await resetStudentPasswordAsync(st.id, nextPass);
+    setBusyId(null);
+    if (!res.ok) {
+      setError(res.error);
+      return;
+    }
+    setRecentPasswords((prev) => ({ ...prev, [st.id]: res.resetPassword }));
+    setNotice(`Đã đặt lại mật khẩu của ${st.name} thành: ${res.resetPassword}`);
+    await refreshList();
+  };
+
+  const handleUpdateGrade = async (st: AccountRecord, nextGrade: 10 | 11 | 12) => {
+    setBusyId(st.id);
+    const res = await updateStudentGradeAsync(st.id, nextGrade);
+    setBusyId(null);
+    if (!res.ok) {
+      setError(res.error);
+      return;
+    }
+    await refreshList();
+  };
+
+  const handleDelete = async (st: AccountRecord) => {
+    if (!window.confirm(`Xóa vĩnh viễn tài khoản ${st.name} (${st.email})?`)) {
+      return;
+    }
+    setBusyId(st.id);
+    const res = await deleteStudentAccountAsync(st.id, st.email);
+    setBusyId(null);
+    if (!res.ok) {
+      setError(res.error);
+      return;
+    }
+    setNotice(`Đã xóa vĩnh viễn ${st.name} khỏi Supabase Cloud.`);
+    await refreshList();
   };
 
   return (
@@ -104,7 +145,7 @@ export function TeacherStudentManager() {
             <span>Đăng ký Email & Cấp Mật khẩu Học sinh</span>
           </h2>
           <p className="text-xs text-[#B8AEC9] mt-1">
-            Thầy tự tạo tài khoản và gán đúng lớp (10 / 11 / 12). Khi học sinh đăng nhập sẽ vào thẳng lộ trình lớp đó và tự đổi mật khẩu trong Hồ sơ.
+            Đồng bộ bảo mật qua máy chủ Supabase Cloud. Mật khẩu được mã hóa bằng scrypt.
           </p>
         </div>
         <span className="px-3.5 py-1.5 rounded-full bg-[#B49AE8]/15 border border-[#B49AE8]/40 text-xs font-bold text-[#DCC8FF]">
@@ -175,7 +216,14 @@ export function TeacherStudentManager() {
       {/* Registered Students Table */}
       <div className="space-y-2.5">
         {students.map((st) => {
-          const prog = loadLearningStateForEmail(st.email, st.assignedGrade);
+          const prog = progressMap[st.email.toLowerCase()] || {};
+          const doneCount = Array.isArray(prog.doneLessonIds)
+            ? prog.doneLessonIds.length
+            : 0;
+          const xp = typeof prog.xp === "number" ? prog.xp : 0;
+          const tempPass = recentPasswords[st.id];
+          const isBusy = busyId === st.id;
+
           return (
             <div
               key={st.id}
@@ -187,7 +235,7 @@ export function TeacherStudentManager() {
                     {st.name}
                   </span>
                   <span className="px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 text-[11px] font-bold">
-                    {prog.doneLessonIds.length} bài xong • {prog.xp} XP
+                    {doneCount} bài xong • {xp} XP
                   </span>
                   {st.passwordChangedByStudent && (
                     <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">
@@ -197,23 +245,30 @@ export function TeacherStudentManager() {
                 </div>
                 <div className="text-xs font-mono text-[#B8AEC9] flex flex-wrap items-center gap-3">
                   <span>Email: {st.email}</span>
-                  <span className="inline-flex items-center gap-1 text-[#FFC48C]">
-                    <KeyRound className="w-3 h-3" />
-                    MK: {st.password}
-                  </span>
+                  {tempPass ? (
+                    <span className="inline-flex items-center gap-1 text-[#FFC48C]">
+                      <KeyRound className="w-3 h-3" />
+                      MK mới: {tempPass}
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 text-emerald-300 font-sans text-[11px]">
+                      <Lock className="w-3 h-3" />
+                      Đã mã hóa bảo mật
+                    </span>
+                  )}
                 </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-2 shrink-0">
                 <select
                   value={st.assignedGrade}
-                  onChange={(e) => {
-                    updateStudentGrade(
-                      st.id,
+                  disabled={isBusy}
+                  onChange={(e) =>
+                    void handleUpdateGrade(
+                      st,
                       Number(e.target.value) as 10 | 11 | 12
-                    );
-                    refreshList();
-                  }}
+                    )
+                  }
                   aria-label={`Đổi lớp lộ trình cho ${st.name}`}
                   className="px-2.5 py-1.5 rounded-lg bg-[#1E182B] border border-[#B49AE8]/30 text-xs font-bold text-[#F5EFE2]"
                 >
@@ -224,7 +279,7 @@ export function TeacherStudentManager() {
 
                 <button
                   type="button"
-                  onClick={() => handleCopyInvite(st)}
+                  onClick={() => void handleCopyInvite(st)}
                   className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#251E35] text-[#DCC8FF] text-xs font-bold hover:bg-[#312846] cursor-pointer"
                 >
                   {copiedId === st.id ? (
@@ -242,7 +297,8 @@ export function TeacherStudentManager() {
 
                 <button
                   type="button"
-                  onClick={() => handleResetPass(st)}
+                  disabled={isBusy}
+                  onClick={() => void handleResetPass(st)}
                   title="Cấp lại mật khẩu mới"
                   className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#251E35] text-[#FFC48C] text-xs font-bold hover:bg-[#312846] cursor-pointer"
                 >
@@ -252,10 +308,8 @@ export function TeacherStudentManager() {
 
                 <button
                   type="button"
-                  onClick={() => {
-                    deleteStudentAccount(st.id);
-                    refreshList();
-                  }}
+                  disabled={isBusy}
+                  onClick={() => void handleDelete(st)}
                   title="Xóa tài khoản học sinh"
                   className="p-1.5 rounded-lg bg-rose-500/15 text-rose-300 hover:bg-rose-500/25 cursor-pointer"
                 >

@@ -27,13 +27,17 @@ import {
   getTodayIsoDate,
   loadLearningState,
   PROGRESS_EVENT_NAME,
+  syncLearningStateFromCloud,
   updateLearningState,
 } from "@/lib/learning-progress";
 import {
   AccountRecord,
   AUTH_EVENT_NAME,
   getActiveSession,
+  verifySessionWithServer,
 } from "@/lib/auth-accounts";
+import { syncTeacherOpsFromCloud } from "@/lib/teacher-ops";
+import { syncExercisesAndSubmissionsFromCloud } from "@/lib/exercise-store";
 
 const MOBILE_TABS: { id: WorkspaceTab; label: string; icon: string }[] = [
   { id: "journey", label: "Trang chủ", icon: "/images/mobile-nav/home.png" },
@@ -179,13 +183,41 @@ export default function AioWorkspacePage() {
     };
 
     syncFromStore();
+
+    // Live server-side check: kicks deleted/revoked accounts out immediately across all devices
+    const verifyAndSyncCloud = () => {
+      void (async () => {
+        const { account } = await verifySessionWithServer();
+        if (!account) {
+          router.replace("/auth");
+          return;
+        }
+        setSession(account);
+        setAuthChecked(true);
+        await Promise.all([
+          syncLearningStateFromCloud(account.email),
+          syncTeacherOpsFromCloud(account.role === "teacher"),
+          syncExercisesAndSubmissionsFromCloud(),
+        ]);
+      })();
+    };
+    verifyAndSyncCloud();
+
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") {
+        verifyAndSyncCloud();
+      }
+    };
+
     window.addEventListener(PROGRESS_EVENT_NAME, syncFromStore);
     window.addEventListener(AUTH_EVENT_NAME, syncFromStore);
     window.addEventListener("storage", syncFromStore);
+    document.addEventListener("visibilitychange", onVisibility);
     return () => {
       window.removeEventListener(PROGRESS_EVENT_NAME, syncFromStore);
       window.removeEventListener(AUTH_EVENT_NAME, syncFromStore);
       window.removeEventListener("storage", syncFromStore);
+      document.removeEventListener("visibilitychange", onVisibility);
     };
   }, [router]);
 

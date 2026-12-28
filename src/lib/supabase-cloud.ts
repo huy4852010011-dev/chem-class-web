@@ -1,149 +1,117 @@
 "use client";
 
-import type { AccountRecord } from "./auth-accounts";
+/**
+ * Browser-safe Cloud sync helper.
+ * All database traffic goes strictly through Next.js Server API routes
+ * (`/api/student/progress` and `/api/shared-state`) — NO Supabase secrets or
+ * direct table queries ever run from the client browser.
+ */
 
-const SUPABASE_URL = (process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/+$/, "");
-const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
+export type SharedStateKey =
+  | "custom_exercises"
+  | "announcements"
+  | "lesson_links"
+  | "submissions"
+  | "attendance"
+  | "tuition";
 
 export function isSupabaseConfigured(): boolean {
-  return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+  return typeof window !== "undefined";
 }
 
-function headers(extra?: Record<string, string>): HeadersInit {
-  return {
-    apikey: SUPABASE_ANON_KEY,
-    Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-    "Content-Type": "application/json",
-    ...(extra || {}),
-  };
-}
-
-interface CloudAccountRow {
-  id: string;
-  name: string;
-  email: string;
-  password: string;
-  role: "teacher" | "student";
-  assigned_grade: number;
-  created_at: string;
-  password_changed_by_student?: boolean;
-}
-
-function rowToAccount(r: CloudAccountRow): AccountRecord {
-  const grade = r.assigned_grade === 11 ? 11 : r.assigned_grade === 12 ? 12 : 10;
-  return {
-    id: r.id,
-    name: r.name,
-    email: r.email.toLowerCase(),
-    password: r.password,
-    role: r.role === "teacher" ? "teacher" : "student",
-    assignedGrade: grade,
-    createdAt: r.created_at || new Date().toISOString().slice(0, 10),
-    passwordChangedByStudent: Boolean(r.password_changed_by_student),
-  };
-}
-
-function accountToRow(a: AccountRecord): CloudAccountRow {
-  return {
-    id: a.id,
-    name: a.name,
-    email: a.email.trim().toLowerCase(),
-    password: a.password,
-    role: a.role,
-    assigned_grade: a.assignedGrade,
-    created_at: a.createdAt,
-    password_changed_by_student: Boolean(a.passwordChangedByStudent),
-  };
-}
-
-export async function fetchCloudAccounts(): Promise<AccountRecord[] | null> {
-  if (!isSupabaseConfigured()) return null;
+export async function fetchCloudProgress<T>(
+  _email?: string
+): Promise<T | null> {
+  if (typeof window === "undefined") return null;
   try {
-    const res = await fetch(
-      `${SUPABASE_URL}/rest/v1/class_accounts?select=*&order=created_at.asc`,
-      { headers: headers(), cache: "no-store" }
-    );
+    const res = await fetch("/api/student/progress", {
+      method: "GET",
+      credentials: "include",
+      cache: "no-store",
+    });
     if (!res.ok) return null;
-    const rows = (await res.json()) as CloudAccountRow[];
-    if (!Array.isArray(rows)) return null;
-    return rows.map(rowToAccount);
+    const data = (await res.json()) as { ok?: boolean; state?: T | null };
+    return data.ok && data.state ? data.state : null;
   } catch {
     return null;
   }
 }
 
-export async function upsertCloudAccount(account: AccountRecord): Promise<boolean> {
-  if (!isSupabaseConfigured()) return false;
+export async function saveCloudProgress<T>(
+  _email: string,
+  state: T
+): Promise<boolean> {
+  if (typeof window === "undefined") return false;
   try {
-    const res = await fetch(
-      `${SUPABASE_URL}/rest/v1/class_accounts?on_conflict=email`,
-      {
-        method: "POST",
-        headers: headers({
-          Prefer: "resolution=merge-duplicates,return=minimal",
-        }),
-        body: JSON.stringify(accountToRow(account)),
-      }
-    );
+    const res = await fetch("/api/student/progress", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ state }),
+    });
     return res.ok;
   } catch {
     return false;
   }
 }
 
-export async function deleteCloudAccount(id: string): Promise<boolean> {
-  if (!isSupabaseConfigured()) return false;
+export async function fetchSharedState<T>(
+  key: SharedStateKey
+): Promise<T | null> {
+  if (typeof window === "undefined") return null;
   try {
     const res = await fetch(
-      `${SUPABASE_URL}/rest/v1/class_accounts?id=eq.${encodeURIComponent(id)}`,
+      `/api/shared-state?key=${encodeURIComponent(key)}`,
       {
-        method: "DELETE",
-        headers: headers(),
+        method: "GET",
+        credentials: "include",
+        cache: "no-store",
       }
-    );
-    return res.ok;
-  } catch {
-    return false;
-  }
-}
-
-export async function fetchCloudProgress<T>(email: string): Promise<T | null> {
-  if (!isSupabaseConfigured() || !email) return null;
-  try {
-    const clean = email.trim().toLowerCase();
-    const res = await fetch(
-      `${SUPABASE_URL}/rest/v1/student_progress?email=eq.${encodeURIComponent(clean)}&select=state`,
-      { headers: headers(), cache: "no-store" }
     );
     if (!res.ok) return null;
-    const rows = (await res.json()) as { state?: T }[];
-    if (!Array.isArray(rows) || rows.length === 0 || !rows[0]?.state) return null;
-    return rows[0].state;
+    const data = (await res.json()) as { ok?: boolean; payload?: T | null };
+    return data.ok ? (data.payload ?? null) : null;
   } catch {
     return null;
   }
 }
 
-export async function saveCloudProgress<T>(email: string, state: T): Promise<boolean> {
-  if (!isSupabaseConfigured() || !email) return false;
+export async function saveSharedState<T>(
+  key: SharedStateKey,
+  payload: T
+): Promise<boolean> {
+  if (typeof window === "undefined") return false;
   try {
-    const clean = email.trim().toLowerCase();
-    const res = await fetch(
-      `${SUPABASE_URL}/rest/v1/student_progress?on_conflict=email`,
-      {
-        method: "POST",
-        headers: headers({
-          Prefer: "resolution=merge-duplicates,return=minimal",
-        }),
-        body: JSON.stringify({
-          email: clean,
-          state,
-          updated_at: new Date().toISOString(),
-        }),
-      }
-    );
+    const res = await fetch("/api/shared-state", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ action: "set_key", key, payload }),
+    });
     return res.ok;
   } catch {
     return false;
+  }
+}
+
+export async function submitExerciseToCloud(
+  submission: Record<string, unknown>
+): Promise<{ ok: boolean; submission?: Record<string, unknown> }> {
+  if (typeof window === "undefined") return { ok: false };
+  try {
+    const res = await fetch("/api/shared-state", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ action: "submit_exercise", submission }),
+    });
+    if (!res.ok) return { ok: false };
+    const data = (await res.json()) as {
+      ok?: boolean;
+      submission?: Record<string, unknown>;
+    };
+    return { ok: Boolean(data.ok), submission: data.submission };
+  } catch {
+    return { ok: false };
   }
 }

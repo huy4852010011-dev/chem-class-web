@@ -28,14 +28,12 @@ import {
 } from "lucide-react";
 import {
   AccountRecord,
-  changeOwnPassword,
-  loadAccounts,
+  changeOwnPasswordAsync,
+  ClassmateSummary,
+  fetchClassmatesAsync,
   logoutAccount,
 } from "@/lib/auth-accounts";
-import {
-  loadLearningStateForEmail,
-  setStudentAvatar,
-} from "@/lib/learning-progress";
+import { setStudentAvatar } from "@/lib/learning-progress";
 import { AVATAR_PRESETS, getShopItemById } from "@/data/rewards-shop";
 import { StudentAvatarWithRing } from "./StudentAvatarWithRing";
 
@@ -89,8 +87,9 @@ export function StudentProfileTab({
   const [editingHandle, setEditingHandle] = useState(false);
   const [handleDraft, setHandleDraft] = useState(defaultHandle);
   const [copiedInvite, setCopiedInvite] = useState(false);
-  const [friendEmails, setFriendEmails] = useState<string[]>([]);
-  const [classmates, setClassmates] = useState<AccountRecord[]>([]);
+  const [friendHandles, setFriendHandles] = useState<string[]>([]);
+  const [classmates, setClassmates] = useState<ClassmateSummary[]>([]);
+  const [savingPass, setSavingPass] = useState(false);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -102,17 +101,19 @@ export function StudentProfileTab({
 
     try {
       const rawFriends = window.localStorage.getItem(`bloomistry_friends:${emailKey}`);
-      setFriendEmails(rawFriends ? JSON.parse(rawFriends) : []);
+      setFriendHandles(rawFriends ? JSON.parse(rawFriends) : []);
     } catch {
-      setFriendEmails([]);
+      setFriendHandles([]);
     }
 
-    const all = loadAccounts().filter(
-      (a) =>
-        a.role === "student" &&
-        a.email.toLowerCase() !== (session?.email || "").toLowerCase()
-    );
-    setClassmates(all);
+    let active = true;
+    void (async () => {
+      const list = await fetchClassmatesAsync();
+      if (active) setClassmates(list);
+    })();
+    return () => {
+      active = false;
+    };
   }, [session?.email, defaultHandle]);
 
   const saveCustomHandle = () => {
@@ -127,12 +128,12 @@ export function StudentProfileTab({
     }
   };
 
-  const toggleFriend = (friendEmail: string) => {
-    const clean = friendEmail.toLowerCase();
-    const next = friendEmails.includes(clean)
-      ? friendEmails.filter((e) => e !== clean)
-      : [...friendEmails, clean];
-    setFriendEmails(next);
+  const toggleFriend = (friendHandle: string) => {
+    const clean = friendHandle.toLowerCase();
+    const next = friendHandles.includes(clean)
+      ? friendHandles.filter((e) => e !== clean)
+      : [...friendHandles, clean];
+    setFriendHandles(next);
     if (typeof window !== "undefined") {
       const emailKey = (session?.email || "guest").toLowerCase();
       window.localStorage.setItem(`bloomistry_friends:${emailKey}`, JSON.stringify(next));
@@ -216,7 +217,7 @@ export function StudentProfileTab({
     : "bg-[#FFFDF8] border-[#E4DCCB] text-[#201F1B]";
   const muted = dark ? "text-[#94A3B8]" : "text-[#5C574D]";
 
-  const handleChangePassword = (e: React.FormEvent) => {
+  const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setSuccess(null);
@@ -234,7 +235,9 @@ export function StudentProfileTab({
       return;
     }
 
-    const res = changeOwnPassword(session.email, currentPass, newPass);
+    setSavingPass(true);
+    const res = await changeOwnPasswordAsync(currentPass, newPass);
+    setSavingPass(false);
     if (!res.ok) {
       setError(res.error);
       return;
@@ -244,7 +247,7 @@ export function StudentProfileTab({
     setNewPass("");
     setConfirmPass("");
     setSuccess(
-      "Đổi mật khẩu thành công! Lần đăng nhập tiếp theo em hãy dùng mật khẩu mới này nhé."
+      "Đổi mật khẩu thành công & đã mã hóa bảo mật (scrypt) trên đám mây!"
     );
   };
 
@@ -514,9 +517,9 @@ export function StudentProfileTab({
             Bạn bè.
           </h2>
           <span className="text-sm font-extrabold text-[#B83B73] dark:text-pink-300">
-            {friendEmails.length === 0
+            {friendHandles.length === 0
               ? "Chưa có bạn nào"
-              : `${friendEmails.length} bạn học cùng`}
+              : `${friendHandles.length} bạn học cùng`}
           </span>
         </div>
 
@@ -627,13 +630,8 @@ export function StudentProfileTab({
         ) : (
           <div className="space-y-3">
             {classmates.map((mate, idx) => {
-              const mateEmail = mate.email.toLowerCase();
-              const isFriend = friendEmails.includes(mateEmail);
-              const mateHandle = mateEmail.split("@")[0].replace(/[^a-z0-9]/g, "");
-              const mateState = loadLearningStateForEmail(
-                mate.email,
-                mate.assignedGrade
-              );
+              const mateHandle = mate.handle || mate.id.slice(-6);
+              const isFriend = friendHandles.includes(mateHandle.toLowerCase());
               const fallbackPreset =
                 AVATAR_PRESETS[(idx + 1) % AVATAR_PRESETS.length].url;
 
@@ -648,8 +646,8 @@ export function StudentProfileTab({
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <StudentAvatarWithRing
-                      avatarUrl={mateState.avatarUrl || fallbackPreset}
-                      frameId={mateState.equippedFrame || "frame-classic"}
+                      avatarUrl={mate.avatarUrl || fallbackPreset}
+                      frameId="frame-classic"
                       alt={mate.name}
                       size="md"
                     />
@@ -661,14 +659,14 @@ export function StudentProfileTab({
                         @{mateHandle}
                       </div>
                       <div className={`text-xs font-semibold mt-0.5 ${muted}`}>
-                        Lớp {mate.assignedGrade} • {mateState.xp} XP
+                        Lớp {mate.assignedGrade} • {mate.xp} XP
                       </div>
                     </div>
                   </div>
 
                   <button
                     type="button"
-                    onClick={() => toggleFriend(mate.email)}
+                    onClick={() => toggleFriend(mateHandle)}
                     className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl border text-xs font-extrabold shrink-0 cursor-pointer transition-all active:scale-95 ${
                       isFriend
                         ? "bg-emerald-50 border-emerald-200 text-emerald-700"
@@ -803,10 +801,11 @@ export function StudentProfileTab({
 
             <button
               type="submit"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#3574B3] text-white text-sm font-extrabold hover:bg-[#2A5E94] cursor-pointer shadow-sm"
+              disabled={savingPass}
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#3574B3] text-white text-sm font-extrabold hover:bg-[#2A5E94] disabled:opacity-60 cursor-pointer shadow-sm"
             >
               <ShieldCheck className="w-4 h-4" />
-              <span>Lưu mật khẩu mới</span>
+              <span>{savingPass ? "Đang lưu..." : "Lưu mật khẩu mới"}</span>
             </button>
           </form>
         )}

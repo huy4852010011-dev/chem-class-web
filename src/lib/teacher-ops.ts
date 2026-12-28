@@ -1,3 +1,5 @@
+import { fetchSharedState, saveSharedState } from "./supabase-cloud";
+
 export interface ClassAnnouncement {
   id: string;
   title: string;
@@ -76,6 +78,7 @@ export function saveAnnouncements(list: ClassAnnouncement[]) {
   try {
     window.localStorage.setItem(ANNOUNCEMENTS_KEY, JSON.stringify(list));
     window.dispatchEvent(new CustomEvent(ANNOUNCEMENTS_EVENT, { detail: list }));
+    void saveSharedState("announcements", list);
   } catch {
     // ignore
   }
@@ -141,6 +144,7 @@ export function setStudentAttendance(
   if (typeof window !== "undefined") {
     try {
       window.localStorage.setItem(ATTENDANCE_KEY, JSON.stringify(next));
+      void saveSharedState("attendance", next);
     } catch {
       // ignore
     }
@@ -190,6 +194,7 @@ export function updateStudentTuition(
   if (typeof window !== "undefined") {
     try {
       window.localStorage.setItem(TUITION_KEY, JSON.stringify(next));
+      void saveSharedState("tuition", next);
     } catch {
       // ignore
     }
@@ -214,7 +219,57 @@ export function saveLessonLinks(lessonId: string, links: CustomLessonLinks) {
     const all = loadAllLessonLinks();
     all[lessonId] = links;
     window.localStorage.setItem(LESSON_LINKS_KEY, JSON.stringify(all));
+    void saveSharedState("lesson_links", all);
   } catch {
     // ignore
+  }
+}
+
+export async function syncTeacherOpsFromCloud(includePrivate = false) {
+  if (typeof window === "undefined") return;
+  const [cloudAnn, cloudLinks] = await Promise.all([
+    fetchSharedState<ClassAnnouncement[]>("announcements"),
+    fetchSharedState<Record<string, CustomLessonLinks>>("lesson_links"),
+  ]);
+
+  if (Array.isArray(cloudAnn)) {
+    try {
+      window.localStorage.setItem(ANNOUNCEMENTS_KEY, JSON.stringify(cloudAnn));
+      window.dispatchEvent(
+        new CustomEvent(ANNOUNCEMENTS_EVENT, { detail: cloudAnn })
+      );
+    } catch {
+      // ignore
+    }
+  }
+  if (cloudLinks && typeof cloudLinks === "object") {
+    try {
+      window.localStorage.setItem(LESSON_LINKS_KEY, JSON.stringify(cloudLinks));
+    } catch {
+      // ignore
+    }
+  }
+
+  if (includePrivate) {
+    const [cloudAtt, cloudTuition] = await Promise.all([
+      fetchSharedState<Record<string, Record<string, AttendanceStatus>>>(
+        "attendance"
+      ),
+      fetchSharedState<Record<string, Record<string, TuitionEntry>>>("tuition"),
+    ]);
+    if (cloudAtt && typeof cloudAtt === "object") {
+      try {
+        window.localStorage.setItem(ATTENDANCE_KEY, JSON.stringify(cloudAtt));
+      } catch {
+        // ignore
+      }
+    }
+    if (cloudTuition && typeof cloudTuition === "object") {
+      try {
+        window.localStorage.setItem(TUITION_KEY, JSON.stringify(cloudTuition));
+      } catch {
+        // ignore
+      }
+    }
   }
 }
