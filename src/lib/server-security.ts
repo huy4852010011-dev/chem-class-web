@@ -2,7 +2,9 @@ import crypto from "crypto";
 import type { NextResponse } from "next/server";
 
 export const SESSION_COOKIE_NAME = "lophoa_session";
-export const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
+export const SESSION_TTL_SHORT_SECONDS = 60 * 60 * 24; // 1 day
+export const SESSION_TTL_REMEMBER_SECONDS = 60 * 60 * 24 * 90; // 90 days (1 học kỳ)
+export const SESSION_TTL_SECONDS = SESSION_TTL_REMEMBER_SECONDS;
 
 export type ServerRole = "teacher" | "student";
 
@@ -119,16 +121,19 @@ function signHmac(data: string): string {
     .digest("base64url");
 }
 
-export function signSessionToken(input: {
-  id: string;
-  email: string;
-  role: ServerRole;
-}): string {
+export function signSessionToken(
+  input: {
+    id: string;
+    email: string;
+    role: ServerRole;
+  },
+  ttlSeconds = SESSION_TTL_REMEMBER_SECONDS
+): string {
   const payload: SessionTokenPayload = {
     id: input.id,
     email: input.email.trim().toLowerCase(),
     role: input.role,
-    exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS,
+    exp: Math.floor(Date.now() / 1000) + ttlSeconds,
   };
   const encoded = base64UrlEncode(JSON.stringify(payload));
   const sig = signHmac(encoded);
@@ -169,15 +174,19 @@ export function verifySessionToken(
 
 export function setSessionCookie(
   res: NextResponse,
-  input: { id: string; email: string; role: ServerRole }
+  input: { id: string; email: string; role: ServerRole },
+  rememberMe = true
 ) {
-  const token = signSessionToken(input);
+  const ttl = rememberMe
+    ? SESSION_TTL_REMEMBER_SECONDS
+    : SESSION_TTL_SHORT_SECONDS;
+  const token = signSessionToken(input, ttl);
   res.cookies.set(SESSION_COOKIE_NAME, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    maxAge: SESSION_TTL_SECONDS,
+    maxAge: ttl,
   });
 }
 

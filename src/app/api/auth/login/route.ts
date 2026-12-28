@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  let body: { email?: string; password?: string };
+  let body: { email?: string; password?: string; rememberMe?: boolean };
   try {
     body = await req.json();
   } catch {
@@ -37,6 +37,7 @@ export async function POST(req: NextRequest) {
 
   const email = (body.email || "").trim().toLowerCase();
   const password = typeof body.password === "string" ? body.password : "";
+  const rememberMe = body.rememberMe !== false;
 
   if (!email || !email.includes("@")) {
     return NextResponse.json(
@@ -115,11 +116,15 @@ export async function POST(req: NextRequest) {
       account: publicAccount,
       securityMode: getSecurityMode(),
     });
-    setSessionCookie(res, {
-      id: publicAccount.id,
-      email: publicAccount.email,
-      role: publicAccount.role,
-    });
+    setSessionCookie(
+      res,
+      {
+        id: publicAccount.id,
+        email: publicAccount.email,
+        role: publicAccount.role,
+      },
+      rememberMe
+    );
     return res;
   } catch (err) {
     console.error("[api/auth/login] error:", err);

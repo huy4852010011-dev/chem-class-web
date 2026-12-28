@@ -131,7 +131,8 @@ export async function verifySessionWithServer(): Promise<{
 
 export async function authenticateAccountAsync(
   email: string,
-  password: string
+  password: string,
+  rememberMe = true
 ): Promise<
   | { ok: true; account: AccountRecord; securityMode: SecurityMode }
   | { ok: false; error: string }
@@ -141,7 +142,7 @@ export async function authenticateAccountAsync(
       method: "POST",
       headers: { "Content-Type": "application/json" },
       credentials: "include",
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email, password, rememberMe }),
     });
     const data = (await res.json().catch(() => ({}))) as {
       ok?: boolean;

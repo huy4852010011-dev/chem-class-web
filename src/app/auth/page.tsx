@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -19,22 +18,24 @@ import {
 } from "@/lib/learning-progress";
 
 export default function AuthPage() {
-  const router = useRouter();
   const { signInAsDemo } = useBloomistry();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPass, setShowPass] = useState(false);
+  const [rememberMe, setRememberMe] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    // Keep password field masked on submit so Chrome/Safari Password Manager detects it reliably
+    setShowPass(false);
     setSubmitting(true);
 
     try {
-      const res = await authenticateAccountAsync(email, password);
+      const res = await authenticateAccountAsync(email, password, rememberMe);
       if (!res.ok) {
         setError(res.error);
         setSubmitting(false);
@@ -43,7 +44,7 @@ export default function AuthPage() {
 
       const acc = res.account;
 
-      // Trigger Google / Chrome Password Manager "Save password" prompt in SPA mode
+      // Trigger Google / Chrome Password Manager "Save password" prompt
       try {
         const win = window as unknown as {
           PasswordCredential?: new (data: {
@@ -58,7 +59,7 @@ export default function AuthPage() {
           typeof win.PasswordCredential === "function"
         ) {
           const cred = new win.PasswordCredential({
-            id: email.trim(),
+            id: email.trim().toLowerCase(),
             password,
             name: acc.name,
           });
@@ -72,7 +73,8 @@ export default function AuthPage() {
       signInAsDemo(acc.role === "teacher" ? "teacher" : "student", acc.name);
 
       if (acc.role === "teacher") {
-        router.push("/dashboard/teacher");
+        // Full browser navigation triggers Chrome/Safari/Edge native "Save password?" popup reliably
+        window.location.assign("/dashboard/teacher");
         return;
       }
 
@@ -93,7 +95,8 @@ export default function AuthPage() {
         activeStageId: assignedStage,
       }));
 
-      router.push("/app?tab=roadmap");
+      // Full browser navigation triggers native Google/Apple Password Manager save dialog
+      window.location.assign("/app?tab=roadmap");
     } finally {
       setSubmitting(false);
     }
@@ -206,6 +209,18 @@ export default function AuthPage() {
             </div>
           </div>
 
+          <div className="flex items-center justify-between gap-2 pt-0.5">
+            <label className="inline-flex items-center gap-2 text-xs font-bold text-[#3B4466] cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+                className="w-4 h-4 rounded border-slate-300 text-[#3D458D] focus:ring-[#3D458D]"
+              />
+              <span>Ghi nhớ đăng nhập 90 ngày (không phải nhập lại)</span>
+            </label>
+          </div>
+
           <button
             type="submit"
             disabled={submitting}
@@ -215,6 +230,12 @@ export default function AuthPage() {
               ? "Đang kiểm tra tài khoản..."
               : "Đăng nhập & Vào đúng lộ trình →"}
           </button>
+
+          <p className="text-[11.5px] text-center font-semibold text-[#5B6488]">
+            💡 Khi trình duyệt (Google Chrome / Safari) hiện hỏi{" "}
+            <strong className="text-[#3D458D]">Lưu mật khẩu</strong>, em bấm{" "}
+            <strong className="text-[#3D458D]">Lưu</strong> để lần sau tự động điền chỉ 1 chạm nhé!
+          </p>
         </form>
 
         <div className="pt-3 border-t border-slate-100">
