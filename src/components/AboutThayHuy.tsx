@@ -131,7 +131,7 @@ export function AboutThayHuy() {
   return (
     <section
       id="about-thay-huy"
-      className="relative py-12 sm:py-20 lg:py-28 px-4 sm:px-8 overflow-hidden"
+      className="dark-about-section relative py-12 sm:py-20 lg:py-28 px-4 sm:px-8 overflow-hidden"
       style={{
         background:
           "linear-gradient(135deg, #FFF7EB 0%, #FFFDF8 46%, #EFF6FF 100%)",
@@ -144,6 +144,11 @@ export function AboutThayHuy() {
         style={{
           backgroundImage: "url('/images/mobile-bg-2.jpg')",
         }}
+      />
+      {/* Dark Mode Night Scrim over Nền 2 */}
+      <div
+        aria-hidden="true"
+        className="dark-about-scrim lg:hidden pointer-events-none absolute inset-0 z-[1]"
       />
 
       {/* Full-viewport confetti canvas overlay */}

@@ -147,7 +147,20 @@ export default function AioWorkspacePage() {
       setSession(activeSess);
       setAuthChecked(true);
       const s = loadLearningState();
-      setDark(s.dark);
+      let resolvedDark = s.dark;
+      try {
+        const savedTheme = localStorage.getItem("chem_theme");
+        if (savedTheme === "dark" || savedTheme === "light") {
+          resolvedDark = savedTheme === "dark";
+        }
+        document.documentElement.setAttribute(
+          "data-theme",
+          resolvedDark ? "dark" : "light"
+        );
+      } catch {
+        // ignore storage errors
+      }
+      setDark(resolvedDark);
       setXp(s.xp);
       setDiamonds(s.diamonds);
       setStreak(s.streak);
@@ -186,7 +199,16 @@ export default function AioWorkspacePage() {
   };
 
   const toggleDark = () => {
-    updateLearningState((prev) => ({ ...prev, dark: !prev.dark }));
+    const next = !dark;
+    setDark(next);
+    document.documentElement.setAttribute("data-theme", next ? "dark" : "light");
+    try {
+      localStorage.setItem("chem_theme", next ? "dark" : "light");
+      window.dispatchEvent(new CustomEvent("chem-theme-change"));
+    } catch {
+      // ignore storage errors
+    }
+    updateLearningState((prev) => ({ ...prev, dark: next }));
   };
 
   const handleNavigateTab = (nextTab: WorkspaceTab) => {

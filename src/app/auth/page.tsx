@@ -108,7 +108,7 @@ export default function AuthPage() {
 
   return (
     <div
-      className="min-h-screen pt-24 pb-20 px-5 flex items-center justify-center font-notebook-body"
+      className="dark-auth-bg min-h-screen pt-24 pb-20 px-5 flex items-center justify-center font-notebook-body"
       style={{
         background:
           "linear-gradient(150deg, #E2EEFF 0%, #F3F0FF 48%, #FFF4E8 100%)",

@@ -404,61 +404,196 @@ body {
   transition-delay: .15s;
 }
 
-/* ==================== DARK THEME STYLES ==================== */
+/* ==================== UNIFIED MIDNIGHT CHEMISTRY DARK THEME ==================== */
 html[data-theme="dark"],
 html[data-theme="dark"] body {
-  background-color: #07161B;
-  color: #ECFCFA;
-  transition: background-color 0.35s ease, color 0.35s ease;
+  background-color: #0B1120;
+  color: #F1F5F9;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
+/* Base Page Canvases */
 html[data-theme="dark"] .bg-\[\#F7F9FF\],
 html[data-theme="dark"] .bg-\[\#F1FAFC\],
-html[data-theme="dark"] .bg-\[\#f4f8ff\] {
-  background-color: #07161B !important;
-  color: #ECFCFA !important;
+html[data-theme="dark"] .bg-\[\#f4f8ff\],
+html[data-theme="dark"] .bg-\[\#F6F6F2\],
+html[data-theme="dark"] .bg-\[\#FAF8F3\],
+html[data-theme="dark"] .bg-\[\#FAF9F5\] {
+  background-color: #0B1120 !important;
+  color: #F1F5F9 !important;
 }
 
+/* Landing Hero, About & Auth Dark Night Overlays */
+html[data-theme="dark"] .dark-hero-section {
+  background: linear-gradient(180deg, #090F1E 0%, #0E172A 55%, #0B1120 100%) !important;
+}
+
+html[data-theme="dark"] .dark-hero-scrim {
+  background: linear-gradient(
+    180deg,
+    rgba(9, 15, 30, 0.82) 0%,
+    rgba(11, 18, 36, 0.72) 55%,
+    rgba(11, 17, 32, 0.92) 100%
+  ) !important;
+}
+
+html[data-theme="dark"] .dark-about-section {
+  background: linear-gradient(150deg, #0B1120 0%, #101A33 50%, #0C1528 100%) !important;
+}
+
+html[data-theme="dark"] .dark-about-scrim {
+  background: linear-gradient(
+    180deg,
+    rgba(11, 17, 32, 0.84) 0%,
+    rgba(15, 23, 42, 0.80) 55%,
+    rgba(11, 17, 32, 0.90) 100%
+  ) !important;
+}
+
+html[data-theme="dark"] .dark-auth-bg {
+  background: radial-gradient(circle at 20% 15%, #162447 0%, #0B1120 55%, #080D1A 100%) !important;
+}
+
+/* Navbar, Footer & Mobile Bottom Navigation */
 html[data-theme="dark"] header.bg-white\/85,
-html[data-theme="dark"] header.bg-white\/90 {
-  background-color: rgba(9, 28, 35, 0.88) !important;
-  border-color: rgba(56, 189, 248, 0.14) !important;
+html[data-theme="dark"] header.bg-white\/88,
+html[data-theme="dark"] header.bg-white\/90,
+html[data-theme="dark"] header.bg-white\/92,
+html[data-theme="dark"] header.bg-white\/95,
+html[data-theme="dark"] nav.bg-white\/95 {
+  background-color: rgba(11, 17, 32, 0.92) !important;
+  border-color: rgba(148, 163, 184, 0.16) !important;
+  color: #F1F5F9 !important;
 }
 
+html[data-theme="dark"] footer.bg-white {
+  background-color: #080D1A !important;
+  border-color: rgba(148, 163, 184, 0.14) !important;
+}
+
+/* Cards & Elevated Surfaces */
 html[data-theme="dark"] .pastel-card,
 html[data-theme="dark"] .floral-card {
-  background: rgba(13, 36, 44, 0.9) !important;
-  border-color: rgba(45, 212, 191, 0.2) !important;
-  box-shadow: 0 14px 36px -12px rgba(0, 0, 0, 0.55) !important;
+  background: rgba(17, 26, 46, 0.92) !important;
+  border: 1px solid rgba(148, 163, 184, 0.18) !important;
+  box-shadow: 0 14px 36px -14px rgba(0, 0, 0, 0.65) !important;
+  color: #F1F5F9 !important;
 }
 
-html[data-theme="dark"] .bg-white {
-  background-color: #0E2630 !important;
-  color: #ECFCFA !important;
+html[data-theme="dark"] .bg-white,
+html[data-theme="dark"] .bg-white\/95,
+html[data-theme="dark"] .bg-white\/92,
+html[data-theme="dark"] .bg-white\/90,
+html[data-theme="dark"] .bg-white\/80,
+html[data-theme="dark"] .bg-white\/70 {
+  background-color: #111A2E !important;
+  color: #F1F5F9 !important;
 }
 
 html[data-theme="dark"] .bg-slate-50,
 html[data-theme="dark"] .bg-slate-50\/80,
 html[data-theme="dark"] .bg-slate-50\/70,
-html[data-theme="dark"] .bg-slate-100 {
-  background-color: #13333F !important;
+html[data-theme="dark"] .bg-slate-100,
+html[data-theme="dark"] .bg-\[\#F1F4FB\],
+html[data-theme="dark"] .bg-\[\#EEF2FF\] {
+  background-color: #182540 !important;
+  color: #E2E8F0 !important;
 }
 
+html[data-theme="dark"] .border-white,
+html[data-theme="dark"] .border-slate-100,
+html[data-theme="dark"] .border-slate-200,
+html[data-theme="dark"] .border-\[\#E2E8F0\],
+html[data-theme="dark"] .border-\[\#CBD5E1\] {
+  border-color: rgba(148, 163, 184, 0.2) !important;
+}
+
+/* Crisp High-Contrast Typography (WCAG AA/AAA) */
+html[data-theme="dark"] .text-\[\#141D42\],
 html[data-theme="dark"] .text-\[\#1B234A\],
 html[data-theme="dark"] .text-\[\#0D2B38\],
-html[data-theme="dark"] .text-\[\#10243f\] {
-  color: #ECFCFA !important;
+html[data-theme="dark"] .text-\[\#10243f\],
+html[data-theme="dark"] .text-\[\#201F1B\],
+html[data-theme="dark"] .text-\[\#1E1D19\],
+html[data-theme="dark"] .text-\[\#0F172A\] {
+  color: #F8FAFC !important;
 }
 
+html[data-theme="dark"] .text-\[\#283358\],
+html[data-theme="dark"] .text-\[\#3B4466\],
+html[data-theme="dark"] .text-\[\#3B466C\],
 html[data-theme="dark"] .text-\[\#4A5578\],
 html[data-theme="dark"] .text-\[\#3B606E\],
 html[data-theme="dark"] .text-slate-600,
 html[data-theme="dark"] .text-slate-500 {
-  color: #A7CFD4 !important;
+  color: #CBD5E1 !important;
+}
+
+html[data-theme="dark"] .text-\[\#3D458D\],
+html[data-theme="dark"] .text-\[\#44489B\],
+html[data-theme="dark"] .text-\[\#2B6CB0\] {
+  color: #7DD3FC !important;
+}
+
+html[data-theme="dark"] .text-\[\#1B234A\]\/80 {
+  color: #94A3B8 !important;
+}
+
+/* Subtle Pastel Badges adapted cleanly for Dark Mode */
+html[data-theme="dark"] .bg-\[\#FFF0D6\],
+html[data-theme="dark"] .bg-\[\#FFF0D6\]\/95,
+html[data-theme="dark"] .bg-\[\#FFF2CC\] {
+  background-color: rgba(245, 158, 11, 0.18) !important;
+  border-color: rgba(251, 191, 36, 0.35) !important;
+  color: #FDE68A !important;
+}
+
+html[data-theme="dark"] .bg-indigo-50\/70 {
+  background-color: rgba(99, 102, 241, 0.14) !important;
+  border-color: rgba(129, 140, 248, 0.25) !important;
+}
+
+html[data-theme="dark"] .ring-white {
+  --tw-ring-color: #0B1120 !important;
+}
+
+/* /app Warm-Brown Dark Classes Unified to Midnight Navy-Slate */
+html[data-theme="dark"] .bg-\[\#23211D\],
+html[data-theme="dark"] .bg-\[\#23211D\]\/96,
+html[data-theme="dark"] .bg-\[\#23211D\]\/90 {
+  background-color: #0B1120 !important;
+}
+
+html[data-theme="dark"] .bg-\[\#2A2722\],
+html[data-theme="dark"] .bg-\[\#2B2823\] {
+  background-color: #111A2E !important;
+}
+
+html[data-theme="dark"] .bg-\[\#353129\],
+html[data-theme="dark"] .bg-\[\#3C372E\],
+html[data-theme="dark"] .bg-\[\#38342D\] {
+  background-color: #1B2845 !important;
+}
+
+html[data-theme="dark"] .border-\[\#3E3A33\],
+html[data-theme="dark"] .border-\[\#3A3730\],
+html[data-theme="dark"] .border-\[\#4A4439\] {
+  border-color: rgba(148, 163, 184, 0.18) !important;
+}
+
+html[data-theme="dark"] .text-\[\#F4F1EA\],
+html[data-theme="dark"] .text-\[\#FAF7F0\] {
+  color: #F1F5F9 !important;
+}
+
+html[data-theme="dark"] .text-\[\#A9A396\],
+html[data-theme="dark"] .text-\[\#C8C2B6\],
+html[data-theme="dark"] .text-\[\#CFC9BC\] {
+  color: #94A3B8 !important;
 }
 
 html[data-theme="dark"] .katex {
-  color: #ECFCFA;
+  color: #F1F5F9;
 }
 
 /* ==================== LUCIAN UX/UI #062 LOGIN CARD ==================== */

@@ -195,7 +195,7 @@ export function PastelChemistryHero() {
     <section
       onMouseMove={handleHeroPointerMove}
       onMouseLeave={() => setLook({ x: 0, y: 0 })}
-      className="relative min-h-[100svh] w-full overflow-hidden lg:pt-24 pb-8 flex flex-col justify-between bg-gradient-to-b from-[#E8ECFF] via-[#FFF9EE] to-[#FFFDF8] lg:bg-none"
+      className="dark-hero-section relative min-h-[100svh] w-full overflow-hidden lg:pt-24 pb-8 flex flex-col justify-between bg-gradient-to-b from-[#E8ECFF] via-[#FFF9EE] to-[#FFFDF8] lg:bg-none"
     >
       {/* Layer 0: Desktop Background Sky & Meadow (unchanged on lg+) */}
       {isDesktop && (
@@ -217,6 +217,12 @@ export function PastelChemistryHero() {
           }}
         />
       )}
+
+      {/* Dark Mode Starry Night Scrim (invisible in light mode, crisp contrast in dark mode) */}
+      <div
+        aria-hidden="true"
+        className="dark-hero-scrim pointer-events-none absolute inset-0 z-[1]"
+      />
 
       {/* Layer 1: Floating 3D Chemistry Icons in Mid-Space (High-Speed 3D Parallax) */}
       <div
@@ -292,6 +298,10 @@ export function PastelChemistryHero() {
             style={{
               backgroundImage: "url('/images/mobile-bg-1.jpg')",
             }}
+          />
+          <div
+            aria-hidden="true"
+            className="dark-hero-scrim lg:hidden pointer-events-none absolute inset-0 z-[1]"
           />
 
           <div className="relative z-10 px-4 sm:px-8 lg:px-0 pt-20 sm:pt-24 lg:pt-0 pb-4 sm:pb-6 lg:pb-0 space-y-4 sm:space-y-5 text-center lg:text-left">

@@ -1,6 +1,9 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { updateLearningState } from "@/lib/learning-progress";
+
+export const CHEM_THEME_EVENT = "chem-theme-change";
 
 interface ThemeToggleProps {
   compact?: boolean;
@@ -11,16 +14,28 @@ export function ThemeToggle({ compact = false, className = "" }: ThemeToggleProp
   const [isDark, setIsDark] = useState(false);
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem("chem_theme");
-      const initialDark =
-        saved === "dark" ||
-        (!saved && window.matchMedia("(prefers-color-scheme: dark)").matches);
-      setIsDark(initialDark);
-      document.documentElement.setAttribute("data-theme", initialDark ? "dark" : "light");
-    } catch {
-      // ignore storage errors
-    }
+    const syncTheme = () => {
+      try {
+        const saved = localStorage.getItem("chem_theme");
+        const initialDark =
+          saved === "dark" ||
+          (!saved && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        setIsDark(initialDark);
+        document.documentElement.setAttribute(
+          "data-theme",
+          initialDark ? "dark" : "light"
+        );
+      } catch {
+        // ignore storage errors
+      }
+    };
+    syncTheme();
+    window.addEventListener(CHEM_THEME_EVENT, syncTheme);
+    window.addEventListener("storage", syncTheme);
+    return () => {
+      window.removeEventListener(CHEM_THEME_EVENT, syncTheme);
+      window.removeEventListener("storage", syncTheme);
+    };
   }, []);
 
   const toggleTheme = () => {
@@ -30,6 +45,8 @@ export function ThemeToggle({ compact = false, className = "" }: ThemeToggleProp
       document.documentElement.setAttribute("data-theme", value);
       try {
         localStorage.setItem("chem_theme", value);
+        updateLearningState((s) => ({ ...s, dark: next }));
+        window.dispatchEvent(new CustomEvent(CHEM_THEME_EVENT));
       } catch {
         // ignore storage errors
       }
