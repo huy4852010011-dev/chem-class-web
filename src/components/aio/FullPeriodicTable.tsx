@@ -120,20 +120,20 @@ export function FullPeriodicTable({
   }, [matchesFilter, mobilePeriod]);
 
   const cardBg = dark
-    ? "bg-[#2A2722] border-[#3E3A33] text-[#F4F1EA]"
-    : "bg-white border-[#DCE7F5] text-[#0F172A]";
+    ? "bg-[#111A2E] border-2 border-[#243659] text-[#F1F5F9] shadow-[0_4px_0_rgba(0,0,0,0.35)]"
+    : "bg-[#FFFDF8] border-2 border-[#E4DCCB] text-[#201F1B] shadow-[0_4px_0_rgba(32,31,27,0.08)]";
 
   return (
-    <div className="space-y-4 md:space-y-5">
-      {/* MOBILE-ONLY COMPACT HEADER & CONTROLS (< md) */}
-      <div className={`md:hidden rounded-[22px] border p-3.5 space-y-3 shadow-xs ${cardBg}`}>
+    <div className="space-y-4 md:space-y-5 font-notebook-body">
+      {/* MOBILE-ONLY COMPACT CHUNKY NOTEBOOK HEADER & CONTROLS (< md) */}
+      <div className={`md:hidden rounded-[26px] p-4 space-y-3.5 ${cardBg}`}>
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <h2 className="font-notebook-display text-lg font-extrabold leading-tight truncate">
-              Bảng Tuần Hoàn
+            <h2 className="font-notebook-display text-[20px] font-extrabold leading-tight truncate">
+              ⚛️ Bảng Tuần Hoàn
             </h2>
-            <p className="text-[11px] font-semibold opacity-70 truncate">
-              118 nguyên tố • Chạm để xem 3D &amp; phát âm
+            <p className="text-[12.5px] font-bold opacity-75 truncate">
+              118 nguyên tố • Chạm xem 3D &amp; phát âm
             </p>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
@@ -599,21 +599,21 @@ export function FullPeriodicTable({
                     key={el.z}
                     type="button"
                     onClick={() => handleTileClick(el)}
-                    className={`rounded-2xl border p-2.5 text-left active:scale-95 transition-transform cursor-pointer ${meta.bg} ${meta.border}`}
+                    className={`rounded-2xl border-2 p-2.5 text-left shadow-[0_3px_0_rgba(32,31,27,0.07)] active:translate-y-0.5 transition-all cursor-pointer ${meta.bg} ${meta.border}`}
                   >
-                    <div className="flex items-center justify-between text-[10px] font-extrabold text-[#475569]">
+                    <div className="flex items-center justify-between text-[11px] font-extrabold text-[#475569]">
                       <span>{el.z}</span>
                       <span className={`w-2 h-2 rounded-full ${stateDot}`} />
                     </div>
                     <div
-                      className={`font-notebook-display text-xl font-extrabold leading-tight mt-0.5 ${meta.text}`}
+                      className={`font-notebook-display text-[22px] font-extrabold leading-tight mt-0.5 ${meta.text}`}
                     >
                       {el.symbol}
                     </div>
-                    <div className="text-[11px] font-bold text-[#1E293B] truncate mt-0.5">
+                    <div className="text-[12px] font-extrabold text-[#1E293B] truncate mt-0.5">
                       {el.name}
                     </div>
-                    <div className="text-[9.5px] font-semibold text-[#64748B] mt-0.5">
+                    <div className="text-[10.5px] font-bold text-[#64748B] mt-0.5">
                       {el.mass} • CK {el.period}
                     </div>
                   </button>

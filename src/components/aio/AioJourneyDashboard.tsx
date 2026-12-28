@@ -137,8 +137,8 @@ const JOURNEY_STOPS: {
     id: "s1",
     stepNum: 1,
     missionId: "daily-meet",
-    tag: "Vào Google Meet",
-    subtitle: "Học trực tiếp cùng thầy",
+    tag: "Vào lớp / Bài giảng",
+    subtitle: "Nghe thầy giảng (~15p)",
     xpBonus: 10,
     stationImg: "/images/journey/station-1.png",
     posClass: "left-[27%] top-[40%] w-[23%]",
@@ -148,7 +148,7 @@ const JOURNEY_STOPS: {
     stepNum: 2,
     missionId: "daily-theory",
     tag: "Đọc lý thuyết",
-    subtitle: "Trọng tâm & ví dụ mẫu",
+    subtitle: "Trọng tâm & ví dụ (~10p)",
     xpBonus: 10,
     stationImg: "/images/journey/station-2.png",
     posClass: "left-[42%] top-[74%] w-[23%]",
@@ -157,8 +157,8 @@ const JOURNEY_STOPS: {
     id: "s3",
     stepNum: 3,
     missionId: "daily-ex-1",
-    tag: "Bài tập ngắn 1",
-    subtitle: "Trắc nghiệm & Đúng/Sai",
+    tag: "Trắc nghiệm & Đ/S",
+    subtitle: "Luyện Phần I–II (~10p)",
     xpBonus: 15,
     stationImg: "/images/journey/station-3.png",
     posClass: "left-[59%] top-[36%] w-[23%]",
@@ -167,8 +167,8 @@ const JOURNEY_STOPS: {
     id: "s4",
     stepNum: 4,
     missionId: "daily-ex-2",
-    tag: "Bài tập ngắn 2",
-    subtitle: "Trả lời ngắn & Tự luận",
+    tag: "Chốt bài & Về đích",
+    subtitle: "Trả lời ngắn & mở bài tiếp (~10p)",
     xpBonus: 15,
     stationImg: "/images/journey/station-4.png",
     posClass: "left-[76.5%] top-[75%] w-[23%]",
@@ -227,26 +227,71 @@ export function AioJourneyDashboard({
     };
   }, []);
 
-  // Automatically pick the student's next unfinished lesson for their assigned grade
-  const todayLesson = useMemo(() => {
+  // Automatically compute real Roadmap context for the student's assigned grade
+  const roadmapContext = useMemo(() => {
     const stageId = gradeGoal === 10 ? "l10" : gradeGoal === 11 ? "l11" : "l12";
     const stage =
       CHEMISTRY_ROADMAP_STAGES.find((s) => s.id === stageId) ||
       CHEMISTRY_ROADMAP_STAGES[0];
-    for (const ch of stage.chapters) {
-      for (const ls of ch.lessons) {
-        if (!doneLessonIds.includes(ls.id)) {
-          return { lesson: ls, chapterNum: ch.num, chapterTitle: ch.title };
-        }
-      }
-    }
-    const fallbackCh = stage.chapters[0];
+
+    const flatLessons = stage.chapters.flatMap((ch) =>
+      ch.lessons.map((ls, idx) => ({
+        lesson: ls,
+        chapterNum: ch.num,
+        chapterTitle: ch.title,
+        lessonIndexInChapter: idx + 1,
+        chapterTotalLessons: ch.lessons.length,
+      }))
+    );
+
+    const gradeTotalCount = flatLessons.length;
+    const gradeDoneCount = flatLessons.filter((item) =>
+      doneLessonIds.includes(item.lesson.id)
+    ).length;
+    const gradePercent =
+      gradeTotalCount > 0
+        ? Math.round((gradeDoneCount / gradeTotalCount) * 100)
+        : 0;
+
+    const currentIdx = flatLessons.findIndex(
+      (item) => !doneLessonIds.includes(item.lesson.id)
+    );
+    const activeItem =
+      currentIdx >= 0 ? flatLessons[currentIdx] : flatLessons[flatLessons.length - 1];
+    const nextItem =
+      currentIdx >= 0 && currentIdx + 1 < flatLessons.length
+        ? flatLessons[currentIdx + 1]
+        : null;
+
+    const chapterStatuses = stage.chapters.map((ch) => {
+      const done = ch.lessons.filter((l) => doneLessonIds.includes(l.id)).length;
+      const total = ch.lessons.length;
+      return {
+        num: ch.num,
+        title: ch.title,
+        done,
+        total,
+        isComplete: total > 0 && done >= total,
+        isCurrent: ch.num === activeItem.chapterNum,
+      };
+    });
+
+    const activeChapter = chapterStatuses.find((c) => c.isCurrent);
+
     return {
-      lesson: fallbackCh.lessons[0],
-      chapterNum: fallbackCh.num,
-      chapterTitle: fallbackCh.title,
+      todayLesson: activeItem,
+      nextLesson: nextItem,
+      gradeDoneCount,
+      gradeTotalCount,
+      gradePercent,
+      chapterStatuses,
+      activeChapterDone: activeChapter?.done ?? 0,
+      activeChapterTotal: activeChapter?.total ?? activeItem.chapterTotalLessons,
+      allGradeDone: currentIdx === -1,
     };
   }, [gradeGoal, doneLessonIds]);
+
+  const todayLesson = roadmapContext.todayLesson;
 
   const handleRunDailyStop = (
     missionId: "daily-meet" | "daily-theory" | "daily-ex-1" | "daily-ex-2",
@@ -699,29 +744,60 @@ export function AioJourneyDashboard({
         {/* Top Blue Washi Tape */}
         <span className="absolute -top-2.5 left-10 w-16 h-4 rounded-xs bg-[#A7CDF5] opacity-80" />
 
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <img
-              src="/images/icons/benzene-ring.png"
-              alt=""
-              className="w-10 h-10 object-contain"
-            />
-            <h2 className="text-2xl font-extrabold tracking-tight">
-              Hành trình hôm nay.
-            </h2>
-            <span className="px-3.5 py-1.5 rounded-full bg-[#DCEEFF] text-[#1E5692] text-xs sm:text-sm font-extrabold">
-              Lớp {gradeGoal} • Chương {todayLesson.chapterNum} • {todayLesson.lesson.title}
-            </span>
+        {/* Logical Roadmap-Synced Header */}
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-5">
+          <div className="space-y-2 min-w-0">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <img
+                src="/images/icons/benzene-ring.png"
+                alt=""
+                className="w-9 h-9 object-contain shrink-0"
+              />
+              <h2 className="font-notebook-display text-2xl sm:text-[28px] font-extrabold tracking-tight leading-none">
+                Hành trình hôm nay.
+              </h2>
+              <span className="px-3 py-1 rounded-full bg-[#DCEEFF] text-[#1D4ED8] text-[12.5px] font-extrabold">
+                Lớp {gradeGoal} • Chương {todayLesson.chapterNum} ({roadmapContext.activeChapterDone}/{roadmapContext.activeChapterTotal} bài)
+              </span>
+            </div>
+
+            <div className="space-y-1 pl-1">
+              <div className="text-[16px] sm:text-lg font-extrabold leading-snug">
+                📖 Bài {todayLesson.lessonIndexInChapter}: {todayLesson.lesson.title}
+              </div>
+              <div className="text-[13px] sm:text-[13.5px] font-bold opacity-75 flex flex-wrap items-center gap-2">
+                <span>Chương {todayLesson.chapterNum}: {todayLesson.chapterTitle}</span>
+                {roadmapContext.nextLesson && (
+                  <>
+                    <span>•</span>
+                    <span className="text-[#2563EB] dark:text-sky-300">
+                      Tiếp theo: {roadmapContext.nextLesson.lesson.title}
+                    </span>
+                  </>
+                )}
+              </div>
+            </div>
           </div>
 
-          {/* 0/4 nhiệm vụ Circular Badge (clean white on light theme) */}
-          <div
-            className={`w-14 h-14 rounded-full border-2 border-[#3B82C4] flex flex-col items-center justify-center leading-none shadow-xs ${
-              dark ? "bg-slate-950 text-white" : "bg-white text-[#1E1E1E]"
-            }`}
-          >
-            <span className="text-sm font-extrabold">{doneCount}/4</span>
-            <span className="text-[10px] font-bold opacity-65 mt-0.5">trạm</span>
+          {/* Action CTA + 0/4 bước Circular Badge */}
+          <div className="flex items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => router.push(`/app/lesson/${todayLesson.lesson.id}`)}
+              className="px-4 py-2.5 rounded-2xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[13.5px] font-extrabold shadow-[0_3px_0_#1E40AF] active:translate-y-0.5 transition-all cursor-pointer inline-flex items-center gap-1.5"
+            >
+              <span>Vào bài học</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+
+            <div
+              className={`w-14 h-14 rounded-full border-2 border-[#3B82C4] flex flex-col items-center justify-center leading-none shadow-xs ${
+                dark ? "bg-[#111A2E] text-white" : "bg-white text-[#1E1E1E]"
+              }`}
+            >
+              <span className="text-sm font-extrabold">{doneCount}/4</span>
+              <span className="text-[10px] font-bold opacity-70 mt-0.5">bước</span>
+            </div>
           </div>
         </div>
 
@@ -970,248 +1046,48 @@ export function AioJourneyDashboard({
           })}
         </div>
 
-        {/* Footer Progress Strip */}
-        <div className="mt-6 pt-4 border-t border-dashed border-slate-300/70 dark:border-slate-700 flex flex-wrap items-center justify-between gap-4 text-xs">
+        {/* Real Roadmap-Synced Footer Progress Strip */}
+        <div className="mt-6 pt-4 border-t-2 border-dashed border-slate-300/70 dark:border-[#243659] flex flex-wrap items-center justify-between gap-4 text-[13.5px]">
           <div className="flex items-center gap-2.5">
             <span>
-              Hôm nay <strong>{minutesDone}/45 phút</strong>
+              Hôm nay <strong>{minutesDone}/45 phút</strong> ({doneCount}/4 bước)
             </span>
-            <Pencil className="w-3.5 h-3.5 text-slate-400" />
-            <div className="w-24 h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+            <div className="w-24 h-2.5 rounded-full bg-slate-200 dark:bg-[#1B2845] overflow-hidden">
               <div
-                className="h-full bg-[#5BA4E6] rounded-full"
-                style={{ width: `${Math.max(8, (minutesDone / 45) * 100)}%` }}
+                className="h-full bg-[#2563EB] rounded-full transition-all duration-300"
+                style={{ width: `${Math.max(8, (doneCount / 4) * 100)}%` }}
               />
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5">
-            <span className="font-bold mr-1">
-              Lộ trình hoàn thành Lớp {gradeGoal}
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="font-extrabold mr-1">
+              Lộ trình Lớp {gradeGoal}: {roadmapContext.gradeDoneCount}/{roadmapContext.gradeTotalCount} bài ({roadmapContext.gradePercent}%)
             </span>
-            {Array.from({ length: 12 }).map((_, i) => (
+            {roadmapContext.chapterStatuses.map((ch) => (
               <span
-                key={i}
-                className={`w-2.5 h-2.5 rounded-full border ${
-                  i === 0
-                    ? "bg-[#3B82C4] border-[#3B82C4]"
-                    : "border-slate-300 dark:border-slate-700"
+                key={ch.num}
+                title={`Chương ${ch.num}: ${ch.title} (${ch.done}/${ch.total} bài)`}
+                className={`w-3 h-3 rounded-full border-2 transition-colors ${
+                  ch.isComplete
+                    ? "bg-emerald-500 border-emerald-500"
+                    : ch.isCurrent
+                    ? "bg-[#2563EB] border-[#2563EB] ring-2 ring-[#2563EB]/30"
+                    : "border-slate-300 dark:border-slate-600"
                 }`}
               />
             ))}
-            <Trophy className="w-4 h-4 text-indigo-500 ml-1" />
+            <Trophy className="w-4 h-4 text-amber-500 ml-1" />
           </div>
 
           <button
             type="button"
             onClick={() => onNavigateTab("roadmap")}
-            className="font-extrabold inline-flex items-center gap-1 hover:text-indigo-500 cursor-pointer"
+            className="font-extrabold text-[#2563EB] dark:text-sky-300 inline-flex items-center gap-1 hover:underline cursor-pointer"
           >
-            <span>Mở lộ trình</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <span>Mở toàn bộ lộ trình</span>
+            <ArrowRight className="w-4 h-4" />
           </button>
-        </div>
-      </div>
-
-      {/* 4. Bottom 2-Column Scrapbook Split: Peach XP Podium + Soft Pink Activity Feed */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left: Peach Graph-Paper XP Podium */}
-        <div
-          style={
-            dark
-              ? undefined
-              : {
-                  backgroundColor: "#FCE5DB",
-                  backgroundImage:
-                    "linear-gradient(to right, rgba(220,130,100,0.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(220,130,100,0.12) 1px, transparent 1px)",
-                  backgroundSize: "18px 18px",
-                }
-          }
-          className={`lg:col-span-8 relative rounded-3xl border p-6 space-y-6 ${
-            dark ? "bg-slate-900 border-slate-800" : "border-[#F4CBB9]"
-          }`}
-        >
-          <span className="absolute -top-2.5 left-6 w-14 h-4 rounded-xs bg-[#F3A88B] opacity-80" />
-
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <span className="text-2xl">🏆</span>
-              <div>
-                <h2 className="font-extrabold text-lg leading-tight">
-                  Xếp hạng XP
-                </h2>
-                <p className="text-xs text-slate-500">
-                  Thi đua tích lũy XP chăm chỉ cùng Lớp Hóa Thầy Huy
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-1 p-1 rounded-full bg-white/80 dark:bg-slate-800 text-xs font-bold">
-              <button
-                type="button"
-                onClick={() => setRankPeriod("month")}
-                className={`px-3 py-1 rounded-full cursor-pointer ${
-                  rankPeriod === "month"
-                    ? "bg-[#F3B096] text-[#1E1E1E]"
-                    : "text-slate-500"
-                }`}
-              >
-                Tháng này
-              </button>
-              <button
-                type="button"
-                onClick={() => setRankPeriod("all")}
-                className={`px-3 py-1 rounded-full cursor-pointer ${
-                  rankPeriod === "all"
-                    ? "bg-[#F3B096] text-[#1E1E1E]"
-                    : "text-slate-500"
-                }`}
-              >
-                Toàn thời gian
-              </button>
-            </div>
-          </div>
-
-          {/* 3-Step Podium (2 - 1 - 3) */}
-          <div className="grid grid-cols-3 gap-3 items-end pt-4 text-center">
-            {DEMO_PODIUM.map((p) => {
-              const heightCls =
-                p.rank === 1 ? "h-28" : p.rank === 2 ? "h-20" : "h-16";
-              return (
-                <div key={p.rank} className="flex flex-col items-center">
-                  <div className="relative mb-2">
-                    {p.rank === 1 && (
-                      <span className="absolute -top-4 left-1/2 -translate-x-1/2 text-lg">
-                        👑
-                      </span>
-                    )}
-                    <div className="w-14 h-14 rounded-full bg-white border-2 border-[#E89B7C] flex items-center justify-center text-2xl shadow-sm">
-                      {p.emoji}
-                    </div>
-                  </div>
-                  <div className="text-xs font-bold truncate max-w-full">
-                    {p.name}
-                  </div>
-                  <div className="text-sm font-extrabold">
-                    {p.xp.toLocaleString("vi-VN")} XP
-                  </div>
-                  <div className="text-[11px] font-bold text-[#E55B3C] mb-2">
-                    🔥 {p.streak}
-                  </div>
-                  <div
-                    className={`w-full ${heightCls} rounded-t-2xl bg-[#F2AE93] dark:bg-orange-500/30 border-t-4 border-[#E39374] flex items-center justify-center font-extrabold text-xl text-[#8A3B1E] dark:text-orange-200`}
-                  >
-                    {p.rank}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Your Own Live Rank Row */}
-          <div
-            className={`p-3.5 rounded-2xl border flex items-center justify-between text-sm font-bold ${
-              dark
-                ? "bg-slate-950 border-slate-800"
-                : "bg-white/95 border-[#F2C7B5]"
-            }`}
-          >
-            <div className="flex items-center gap-3">
-              <span className="w-6 text-center text-slate-400">★</span>
-              <span className="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs font-extrabold">
-                {userName.slice(0, 2).toUpperCase()}
-              </span>
-              <div>
-                <div>{userName} (Bạn)</div>
-                <div className="text-[11px] font-normal text-slate-500">
-                  Lớp {gradeGoal} • Tiến độ cá nhân
-                </div>
-              </div>
-            </div>
-            <div className="flex items-center gap-3 text-xs">
-              <span className="text-[#E55B3C] font-extrabold">🔥 {streak}</span>
-              <span className="font-extrabold">{xp} XP</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Right: Soft Pink Activity Feed ("Bảng tin.") */}
-        <div
-          className={`lg:col-span-4 rounded-3xl border p-5 space-y-4 ${
-            dark
-              ? "bg-slate-900 border-slate-800"
-              : "bg-[#FCE4EE] border-[#F5C6DA]"
-          }`}
-        >
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="font-extrabold text-lg leading-tight">
-                📰 Bảng tin.
-              </h2>
-              <p className="text-[11px] text-[#C84B82] font-semibold">
-                Hoạt động mẫu • @lophoathayhuy
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => onNavigateTab("exam")}
-              className="text-xs font-extrabold text-[#1E1E1E] dark:text-white cursor-pointer"
-            >
-              Luyện đề →
-            </button>
-          </div>
-
-          <div className="space-y-2.5">
-            {DEMO_FEED.map((f) => {
-              const added = friended.includes(f.handle);
-              return (
-                <div
-                  key={f.handle}
-                  className={`p-3 rounded-2xl border flex items-center justify-between gap-2.5 ${
-                    dark
-                      ? "bg-slate-950 border-slate-800"
-                      : "bg-white/95 border-white shadow-2xs"
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-lg shrink-0">
-                      {f.emoji}
-                    </span>
-                    <div className="min-w-0">
-                      <div className="text-xs font-extrabold truncate">
-                        {f.handle}
-                      </div>
-                      <div className="text-[11px] text-slate-500 truncate">
-                        {f.action}{" "}
-                        <strong className="text-[#1E1E1E] dark:text-slate-200 underline decoration-indigo-300">
-                          {f.topic}
-                        </strong>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col items-end gap-1 shrink-0">
-                    <span className="text-[10px] text-slate-400">{f.time}</span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setFriended((prev) =>
-                          prev.includes(f.handle) ? prev : [...prev, f.handle]
-                        )
-                      }
-                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold cursor-pointer transition-colors ${
-                        added
-                          ? "bg-emerald-100 text-emerald-700"
-                          : "bg-[#FCE4EE] text-[#C84B82] hover:bg-[#F8CBE0]"
-                      }`}
-                    >
-                      {added ? "Đã gửi ✓" : "Kết bạn"}
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
         </div>
       </div>
 

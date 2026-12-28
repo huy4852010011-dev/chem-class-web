@@ -13,7 +13,6 @@ import {
   Flame,
   Play,
   RotateCcw,
-  Sparkles,
   Target,
   XCircle,
 } from "lucide-react";
@@ -73,9 +72,10 @@ interface SampleExam {
   title: string;
   subtitle: string;
   level: string;
-  levelColor: string;
   durationMin: number;
-  tag: string;
+  paperTint: string;
+  badgeCls: string;
+  tapeColor: string;
   part1: ExamPart1Q[];
   part2: ExamPart2Q[];
   part3: ExamPart3Q[];
@@ -85,12 +85,13 @@ const SAMPLE_EXAMS: SampleExam[] = [
   {
     id: "de-01",
     code: "ĐỀ MẪU #01",
-    title: "Đề Minh Họa Tổng Hợp Chuẩn 2025+",
-    subtitle: "Bao quát Hóa 10–11–12: Ester, Pin Galvani, Tốc độ phản ứng, Hiệu suất.",
+    title: "Đề Minh Họa Tổng Hợp 2025+",
+    subtitle: "Đầy đủ Hóa 10–11–12: Ester, Pin Galvani, Tốc độ phản ứng & Hiệu suất.",
     level: "Mục tiêu 8+ → 9+",
-    levelColor: "bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border-indigo-400/30",
     durationMin: 50,
-    tag: "Phổ biến nhất",
+    paperTint: "bg-[#F4F8FF] border-[#C9DFFA]",
+    badgeCls: "bg-[#DBEAFE] text-[#1D4ED8]",
+    tapeColor: "bg-[#93C5FD]",
     part1: EXAM_PART_1,
     part2: EXAM_PART_2,
     part3: EXAM_PART_3,
@@ -98,12 +99,13 @@ const SAMPLE_EXAMS: SampleExam[] = [
   {
     id: "de-02",
     code: "ĐỀ MẪU #02",
-    title: "Trọng Tâm Hữu Cơ 12: Ester – Carbohydrate – Amine",
-    subtitle: "Các câu hỏi thực tiễn xà phòng hóa, glucose, aniline & bài toán hiệu suất.",
-    level: "Chuyên đề 12",
-    levelColor: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-400/30",
+    title: "Hữu Cơ 12: Ester – Carbohydrate – Amine",
+    subtitle: "Xà phòng hóa, lên men glucose, aniline và bài toán hiệu suất trọng tâm.",
+    level: "Dễ ăn điểm",
     durationMin: 30,
-    tag: "Dễ ăn điểm",
+    paperTint: "bg-[#F0FBF5] border-[#BBE9CE]",
+    badgeCls: "bg-[#D1FAE5] text-[#047857]",
+    tapeColor: "bg-[#6EE7B7]",
     part1: [
       {
         id: "o2-p1-1",
@@ -185,12 +187,13 @@ const SAMPLE_EXAMS: SampleExam[] = [
   {
     id: "de-03",
     code: "ĐỀ MẪU #03",
-    title: "Vô Cơ & Điện Hóa: Pin Galvani – Điện Phân – Phức Chất",
-    subtitle: "Ôn chắc các câu phân hóa 8,5 → 9,5 điểm về thế điện cực chuẩn & kim loại chuyển tiếp.",
+    title: "Vô Cơ & Điện Hóa: Pin Galvani – Điện Phân",
+    subtitle: "Ôn chắc câu phân hóa 8,5 → 9,5 điểm về thế điện cực chuẩn & phức chất.",
     level: "Vận dụng 8.5+",
-    levelColor: "bg-amber-500/15 text-amber-600 dark:text-amber-300 border-amber-400/30",
     durationMin: 35,
-    tag: "Phân hóa cao",
+    paperTint: "bg-[#FFF8EB] border-[#F5D9A6]",
+    badgeCls: "bg-[#FEF3C7] text-[#B45309]",
+    tapeColor: "bg-[#FCD34D]",
     part1: [
       {
         id: "o3-p1-1",
@@ -271,36 +274,45 @@ const SAMPLE_EXAMS: SampleExam[] = [
 const STRUCTURE_PARTS = [
   {
     code: "PHẦN I",
-    title: "Nhiều phương án lựa chọn",
+    emoji: "📝",
+    title: "Trắc nghiệm 4 lựa chọn",
     count: "18 câu",
     points: "4,5 điểm",
     perItem: "0,25 đ / câu",
-    timeTip: "Khuyên dùng: ~15 phút",
-    accent: "from-indigo-500 to-blue-600",
-    pillBg: "bg-indigo-500/15 text-indigo-600 dark:text-indigo-300",
-    desc: "Chọn 1 đáp án đúng nhất (A, B, C, D). Tập trung nền tảng lý thuyết, danh pháp IUPAC, thí nghiệm nhận biết và bài tập cơ bản.",
+    timeTip: "~15 phút",
+    lightCard: "bg-[#EFF6FF] border-[#BFDBFE]",
+    badge: "bg-[#2563EB] text-white",
+    desc: "Chọn 1 đáp án đúng (A, B, C, D). Tập trung nền tảng lý thuyết, danh pháp và bài tập cơ bản.",
   },
   {
     code: "PHẦN II",
+    emoji: "⚖️",
     title: "Trắc nghiệm Đúng / Sai",
     count: "4 câu (16 ý)",
     points: "4,0 điểm",
-    perItem: "Lũy tiến 0,1 → 1,0 đ",
-    timeTip: "Khuyên dùng: ~20 phút",
-    accent: "from-amber-500 to-orange-500",
-    pillBg: "bg-amber-500/15 text-amber-600 dark:text-amber-300",
-    desc: "Mỗi câu có 4 ý a, b, c, d. Đúng 1 ý = 0,1đ • 2 ý = 0,25đ • 3 ý = 0,5đ • Cả 4 ý = 1,0đ. Cần đọc kỹ tình huống thực tiễn & đồ thị!",
+    perItem: "0,1 → 1,0 đ / câu",
+    timeTip: "~20 phút",
+    lightCard: "bg-[#FFF7E6] border-[#FDE0A6]",
+    badge: "bg-[#EA580C] text-white",
+    desc: "Mỗi câu gồm 4 ý a, b, c, d.",
+    bullets: [
+      "Đúng 1 ý = 0,1 điểm",
+      "Đúng 2 ý = 0,25 điểm",
+      "Đúng 3 ý = 0,5 điểm",
+      "Đúng cả 4 ý = 1,0 điểm",
+    ],
   },
   {
     code: "PHẦN III",
+    emoji: "🔢",
     title: "Trả lời ngắn (Điền số)",
     count: "6 câu",
     points: "1,5 điểm",
     perItem: "0,25 đ / câu",
-    timeTip: "Khuyên dùng: ~12 phút",
-    accent: "from-emerald-500 to-teal-500",
-    pillBg: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300",
-    desc: "Điền trực tiếp kết quả số (tối đa 4 ký tự, gồm dấu trừ hoặc dấu phẩy). Kiểm tra kỹ năng tính toán & làm tròn theo yêu cầu đề.",
+    timeTip: "~12 phút",
+    lightCard: "bg-[#ECFDF5] border-[#A7F3D0]",
+    badge: "bg-[#059669] text-white",
+    desc: "Điền trực tiếp đáp số (tối đa 4 ký tự). Kiểm tra tính toán thực tiễn & làm tròn số.",
   },
 ];
 
@@ -329,7 +341,6 @@ export function ThptqgExamTab({
     [activeExamId]
   );
 
-  // Countdown timer while actively taking an exam
   useEffect(() => {
     if (!activeExam || submitted || previewSolutions) return;
     const id = window.setInterval(() => {
@@ -360,15 +371,15 @@ export function ThptqgExamTab({
     setSecondsLeft(activeExam.durationMin * 60);
   };
 
-  const cardBg = dark
-    ? "bg-[#111A2E] border-[#1E2D4A] text-[#F1F5F9]"
-    : "bg-white border-[#E5DFD2] text-[#1B234A] shadow-[0_4px_20px_-10px_rgba(27,35,74,0.08)]";
-  const subCardBg = dark
-    ? "bg-[#16223B] border-[#243659]"
-    : "bg-[#F8FAFC] border-[#E2E8F0]";
-  const mutedText = dark ? "text-[#94A3B8]" : "text-[#4A5578]";
+  // Notebook / Scrapbook tokens matching AioJourneyDashboard
+  const notebookCard = dark
+    ? "bg-[#111A2E] border-2 border-[#243659] text-[#F1F5F9] shadow-[0_4px_0_rgba(0,0,0,0.35)]"
+    : "bg-[#FFFDF8] border-2 border-[#E4DCCB] text-[#201F1B] shadow-[0_4px_0_rgba(32,31,27,0.08)]";
+  const subBox = dark
+    ? "bg-[#16223B] border-2 border-[#243659]"
+    : "bg-[#F6F3EB] border-2 border-[#E8E1D3]";
+  const mutedText = dark ? "text-[#94A3B8]" : "text-[#5C574D]";
 
-  // Compute score summary when submitted
   const scoreSummary = useMemo(() => {
     if (!activeExam) return null;
     let p1Correct = 0;
@@ -416,7 +427,6 @@ export function ThptqgExamTab({
       p3Correct,
       p3Total: activeExam.part3.length,
       scale10,
-      totalCorrectItems: p1Correct + p2RightStatements + p3Correct,
     };
   }, [activeExam, p1Ans, p2Ans, p3Ans]);
 
@@ -472,82 +482,86 @@ export function ThptqgExamTab({
     onGainXp(Math.max(25, correctItems * 10), "dt-4");
   };
 
-  // ==================== VIEW 1: EXAM STRUCTURE & SAMPLE EXAMS HUB ====================
+  // ==================== VIEW 1: NOTEBOOK EXAM HUB (STRUCTURE + SAMPLE EXAMS) ====================
   if (!activeExam) {
     return (
-      <div className="space-y-6">
-        {/* Hero Banner */}
+      <div className="space-y-6 font-notebook-body">
+        {/* Scrapbook Hero Card matching /app Home */}
         <div
-          className={`relative overflow-hidden rounded-[26px] border p-5 sm:p-7 ${
+          className={`relative rounded-[28px] p-5 sm:p-7 ${notebookCard}`}
+          style={
             dark
-              ? "bg-gradient-to-br from-[#131F38] via-[#172546] to-[#0F182E] border-[#263A63] text-[#F8FAFC]"
-              : "bg-gradient-to-br from-[#EEF2FF] via-[#F8FAFF] to-[#FFF7ED] border-[#DCE4F7] text-[#141D42]"
-          }`}
+              ? undefined
+              : {
+                  backgroundImage:
+                    "radial-gradient(rgba(180,165,140,0.16) 1px, transparent 1px)",
+                  backgroundSize: "18px 18px",
+                }
+          }
         >
-          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-            <div className="lg:col-span-8 space-y-3">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-sky-300 text-[11px] font-extrabold uppercase tracking-wider">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Cấu trúc đề thi THPTQG mới • Bộ GD&amp;ĐT (2025+)</span>
+          <span className="hidden sm:block absolute -top-2.5 left-8 w-16 h-4 rounded-sm bg-[#FCD34D] opacity-90 -rotate-2" />
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div className="lg:col-span-7 space-y-3.5">
+              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FEF3C7] text-[#92400E] text-[13px] font-extrabold">
+                <span>🎯</span>
+                <span>Cấu trúc đề thi THPTQG 2025+ (Bộ GD&amp;ĐT)</span>
               </span>
-              <h1 className="font-notebook-display text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight">
-                Hiểu rõ cấu trúc đề thi,{" "}
-                <span className="bg-gradient-to-r from-[#2563EB] via-[#0EA5A4] to-[#10B981] bg-clip-text text-transparent">
-                  luyện đề mẫu chạm đỉnh 9+
-                </span>
+
+              <h1 className="font-notebook-display text-[26px] sm:text-[34px] font-extrabold leading-tight tracking-tight">
+                Đề Thi THPT Quốc Gia Môn Hóa
               </h1>
-              <p className={`text-xs sm:text-sm leading-relaxed max-w-2xl font-medium ${mutedText}`}>
-                Nắm chắc quy tắc tính điểm lũy tiến Phần II, chiến thuật chia 50 phút chuẩn xác và thực chiến ngay bộ đề mẫu có lời giải chi tiết từng câu của Thầy Huy.
+
+              <p className={`text-[15px] sm:text-base font-bold leading-relaxed ${mutedText}`}>
+                Nắm gọn cấu trúc 3 phần mới, xem đề mẫu có lời giải chi tiết từng câu và bấm giờ luyện thi ngay trong sổ tay.
               </p>
 
-              {/* Action Buttons */}
-              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              <div className="flex flex-wrap items-center gap-3 pt-1">
                 <button
                   type="button"
                   onClick={() => startExam(SAMPLE_EXAMS[0], false)}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 sm:py-3 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs sm:text-sm font-extrabold shadow-md active:scale-95 transition-all cursor-pointer"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[15px] font-extrabold shadow-[0_4px_0_#1E40AF] active:translate-y-0.5 transition-all cursor-pointer"
                 >
                   <Play className="w-4 h-4 fill-current" />
-                  <span>Làm ngay Đề Mẫu #01</span>
+                  <span>Làm Đề Mẫu #01</span>
                 </button>
+
                 <button
                   type="button"
                   onClick={() => startExam(SAMPLE_EXAMS[0], true)}
-                  className={`inline-flex items-center gap-1.5 px-4 py-2.5 sm:py-3 rounded-full border text-xs sm:text-sm font-extrabold active:scale-95 transition-all cursor-pointer ${
+                  className={`inline-flex items-center gap-2 px-5 py-3 rounded-2xl border-2 text-[15px] font-extrabold active:translate-y-0.5 transition-all cursor-pointer ${
                     dark
-                      ? "bg-[#1B2845] border-[#2E426E] text-[#E2E8F0] hover:bg-[#233458]"
-                      : "bg-white border-[#CBD5E1] text-[#1B234A] hover:bg-slate-50"
+                      ? "bg-[#182540] border-[#2E426E] text-[#F1F5F9]"
+                      : "bg-white border-[#D8D0C0] text-[#201F1B] shadow-[0_3px_0_rgba(32,31,27,0.08)] hover:bg-[#FAF7F0]"
                   }`}
                 >
                   <Eye className="w-4 h-4 text-[#0EA5A4]" />
-                  <span>Xem mẫu đề &amp; lời giải</span>
+                  <span>Xem mẫu &amp; lời giải</span>
                 </button>
               </div>
             </div>
 
-            {/* Right Quick Specs Box */}
-            <div className="lg:col-span-4 grid grid-cols-2 gap-2.5">
+            {/* 4 Chunky Notebook Stat Tiles */}
+            <div className="lg:col-span-5 grid grid-cols-2 gap-3">
               {[
-                { label: "Thời gian làm bài", value: "50 phút", icon: Clock, color: "text-blue-500" },
-                { label: "Tổng số lệnh hỏi", value: "28 câu", icon: FileText, color: "text-indigo-500" },
-                { label: "Định dạng câu hỏi", value: "3 Phần", icon: Target, color: "text-amber-500" },
-                { label: "Thang điểm chuẩn", value: "10,0 điểm", icon: Award, color: "text-emerald-500" },
+                { label: "Thời gian", value: "50 phút", icon: Clock, bg: "bg-[#EFF6FF] border-[#BFDBFE] text-[#1D4ED8]" },
+                { label: "Tổng số câu", value: "28 câu", icon: FileText, bg: "bg-[#F5F3FF] border-[#DDD6FE] text-[#6D28D9]" },
+                { label: "Định dạng", value: "3 Phần", icon: Target, bg: "bg-[#FFF7ED] border-[#FED7AA] text-[#C2410C]" },
+                { label: "Thang điểm", value: "10 điểm", icon: Award, bg: "bg-[#ECFDF5] border-[#A7F3D0] text-[#047857]" },
               ].map((s) => {
                 const Icon = s.icon;
                 return (
                   <div
                     key={s.label}
-                    className={`rounded-2xl border p-3 sm:p-3.5 ${
-                      dark
-                        ? "bg-[#0E172A]/85 border-[#243659]"
-                        : "bg-white/90 border-white shadow-xs"
+                    className={`rounded-2xl border-2 p-3.5 sm:p-4 ${
+                      dark ? "bg-[#16223B] border-[#243659]" : s.bg
                     }`}
                   >
-                    <Icon className={`w-4 h-4 ${s.color} mb-1.5`} />
-                    <div className="font-notebook-display text-base sm:text-lg font-extrabold leading-none">
+                    <Icon className="w-5 h-5 mb-1.5" />
+                    <div className="font-notebook-display text-xl sm:text-2xl font-extrabold leading-none">
                       {s.value}
                     </div>
-                    <div className={`text-[10.5px] font-semibold mt-1 ${mutedText}`}>
+                    <div className={`text-[13px] font-bold mt-1 ${dark ? "text-[#94A3B8]" : "opacity-80"}`}>
                       {s.label}
                     </div>
                   </div>
@@ -557,80 +571,72 @@ export function ThptqgExamTab({
           </div>
         </div>
 
-        {/* SECTION 1: 3-PART STRUCTURE BREAKDOWN */}
-        <div className="space-y-3.5">
-          <div className="flex flex-wrap items-end justify-between gap-2">
-            <div>
-              <h2 className="font-notebook-display text-lg sm:text-xl font-extrabold">
-                1. Cấu trúc đề thi chuẩn 2025+ (3 Phần)
-              </h2>
-              <p className={`text-xs sm:text-sm ${mutedText}`}>
-                Tỉ trọng điểm: Phần I (45%) • Phần II (40%) • Phần III (15%)
-              </p>
-            </div>
-            <span className="text-[11px] font-extrabold px-3 py-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300">
-              ⏱️ Chiến thuật: 15p → 20p → 12p + 3p soát bài
+        {/* SECTION 1: STRUCTURE BREAKDOWN */}
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+            <h2 className="font-notebook-display text-xl sm:text-2xl font-extrabold">
+              📌 1. Cấu trúc đề thi chuẩn 2025+
+            </h2>
+            <span className="px-3.5 py-1.5 rounded-full bg-[#FEF3C7] text-[#92400E] text-[13px] font-extrabold">
+              ⏱️ Chia giờ: 15p → 20p → 12p + 3p soát
             </span>
           </div>
 
-          {/* Visual 10-point distribution bar */}
-          <div className={`rounded-2xl border p-3.5 sm:p-4 space-y-2 ${cardBg}`}>
-            <div className="h-3.5 w-full rounded-full overflow-hidden flex gap-1">
-              <div
-                className="h-full bg-gradient-to-r from-indigo-500 to-blue-500 rounded-l-full"
-                style={{ width: "45%" }}
-                title="Phần I: 4,5 điểm (45%)"
-              />
-              <div
-                className="h-full bg-gradient-to-r from-amber-500 to-orange-500"
-                style={{ width: "40%" }}
-                title="Phần II: 4,0 điểm (40%)"
-              />
-              <div
-                className="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-r-full"
-                style={{ width: "15%" }}
-                title="Phần III: 1,5 điểm (15%)"
-              />
+          {/* Visual 10-Point Bar */}
+          <div className={`rounded-[24px] p-4 sm:p-5 space-y-3 ${notebookCard}`}>
+            <div className="h-4 w-full rounded-full overflow-hidden flex gap-1.5">
+              <div className="h-full bg-[#2563EB] rounded-l-full" style={{ width: "45%" }} />
+              <div className="h-full bg-[#EA580C]" style={{ width: "40%" }} />
+              <div className="h-full bg-[#059669] rounded-r-full" style={{ width: "15%" }} />
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold">
-              <span className="text-indigo-600 dark:text-indigo-300">● Phần I: 4,5đ (18 câu)</span>
-              <span className="text-amber-600 dark:text-amber-300">● Phần II: 4,0đ (4 câu Đ/S)</span>
-              <span className="text-emerald-600 dark:text-emerald-300">● Phần III: 1,5đ (6 câu điền số)</span>
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[14px] font-extrabold">
+              <span className="text-[#2563EB] dark:text-sky-300">● Phần I: 4,5đ (18 câu)</span>
+              <span className="text-[#EA580C] dark:text-amber-300">● Phần II: 4,0đ (4 câu Đ/S)</span>
+              <span className="text-[#059669] dark:text-emerald-300">● Phần III: 1,5đ (6 câu số)</span>
             </div>
           </div>
 
-          {/* 3 Detailed Part Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+          {/* 3 Notebook Part Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {STRUCTURE_PARTS.map((p) => (
               <div
                 key={p.code}
-                className={`rounded-2xl border p-4 sm:p-5 flex flex-col justify-between gap-3 ${cardBg}`}
+                className={`rounded-[24px] border-2 p-5 flex flex-col justify-between gap-3.5 shadow-[0_4px_0_rgba(32,31,27,0.06)] ${
+                  dark ? "bg-[#111A2E] border-[#243659] text-[#F1F5F9]" : p.lightCard
+                }`}
               >
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={`px-2.5 py-1 rounded-full text-[10.5px] font-extrabold ${p.pillBg}`}
-                    >
-                      {p.code} • {p.count}
+                    <span className={`px-3 py-1 rounded-full text-[13px] font-extrabold ${p.badge}`}>
+                      {p.emoji} {p.code} • {p.count}
                     </span>
-                    <span className="font-notebook-display text-sm font-extrabold">
+                    <span className="font-notebook-display text-lg font-extrabold">
                       {p.points}
                     </span>
                   </div>
-                  <h3 className="font-extrabold text-sm sm:text-base leading-snug">
+
+                  <h3 className="font-notebook-display text-lg font-extrabold leading-snug">
                     {p.title}
                   </h3>
-                  <p className={`text-xs leading-relaxed ${mutedText}`}>
+
+                  <p className={`text-[14.5px] font-semibold leading-relaxed ${mutedText}`}>
                     {p.desc}
                   </p>
+                  {"bullets" in p && p.bullets && (
+                    <ul className={`space-y-1 text-[14px] font-bold ${mutedText}`}>
+                      {p.bullets.map((b) => (
+                        <li key={b}>• {b}</li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
 
                 <div
-                  className={`pt-2.5 border-t flex items-center justify-between text-[11px] font-bold ${
-                    dark ? "border-[#1E2D4A]" : "border-slate-100"
+                  className={`pt-3 border-t-2 border-dashed flex items-center justify-between text-[13.5px] font-extrabold ${
+                    dark ? "border-[#243659]" : "border-black/10"
                   }`}
                 >
-                  <span className={mutedText}>{p.perItem}</span>
+                  <span>{p.perItem}</span>
                   <span className="text-[#2563EB] dark:text-sky-300">{p.timeTip}</span>
                 </div>
               </div>
@@ -639,16 +645,14 @@ export function ThptqgExamTab({
         </div>
 
         {/* SECTION 2: SAMPLE EXAMS GALLERY */}
-        <div className="space-y-3.5">
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <h2 className="font-notebook-display text-lg sm:text-xl font-extrabold">
-                2. Kho Đề Mẫu Học Sinh Xem &amp; Luyện Ngay
-              </h2>
-              <p className={`text-xs sm:text-sm ${mutedText}`}>
-                Chọn <strong>Xem mẫu</strong> để đọc đề kèm lời giải, hoặc <strong>Làm bài</strong> để bấm giờ &amp; chấm điểm tự động.
-              </p>
-            </div>
+        <div className="space-y-4">
+          <div className="px-1">
+            <h2 className="font-notebook-display text-xl sm:text-2xl font-extrabold">
+              📚 2. Kho Đề Mẫu Cho Học Sinh Xem &amp; Luyện
+            </h2>
+            <p className={`text-[14.5px] font-bold mt-0.5 ${mutedText}`}>
+              Bấm <strong>Xem mẫu</strong> để đọc đề &amp; lời giải ngay, hoặc bấm <strong>Làm bài</strong> để tự bấm giờ chấm điểm.
+            </p>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -660,62 +664,65 @@ export function ThptqgExamTab({
               return (
                 <div
                   key={exam.id}
-                  className={`rounded-[22px] border p-4 sm:p-5 flex flex-col justify-between gap-4 transition-all hover:-translate-y-0.5 ${cardBg}`}
+                  className={`relative rounded-[26px] border-2 p-5 flex flex-col justify-between gap-4 shadow-[0_4px_0_rgba(32,31,27,0.08)] transition-transform hover:-translate-y-0.5 ${
+                    dark ? "bg-[#111A2E] border-[#243659] text-[#F1F5F9]" : exam.paperTint
+                  }`}
                 >
-                  <div className="space-y-2.5">
+                  <span className={`absolute -top-2 left-6 w-12 h-3.5 rounded-sm ${exam.tapeColor} opacity-85`} />
+
+                  <div className="space-y-2.5 pt-1">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-extrabold tracking-wide text-[#2563EB] dark:text-sky-300">
+                      <span className="text-[13px] font-extrabold text-[#2563EB] dark:text-sky-300">
                         {exam.code}
                       </span>
-                      <span
-                        className={`px-2.5 py-0.5 rounded-full border text-[10.5px] font-extrabold ${exam.levelColor}`}
-                      >
+                      <span className={`px-3 py-1 rounded-full text-[12px] font-extrabold ${exam.badgeCls}`}>
                         {exam.level}
                       </span>
                     </div>
 
-                    <h3 className="font-notebook-display text-base font-extrabold leading-snug">
+                    <h3 className="font-notebook-display text-lg sm:text-[19px] font-extrabold leading-snug">
                       {exam.title}
                     </h3>
-                    <p className={`text-xs leading-relaxed ${mutedText}`}>
+
+                    <p className={`text-[14.5px] font-semibold leading-relaxed ${mutedText}`}>
                       {exam.subtitle}
                     </p>
 
-                    <div className="flex flex-wrap gap-1.5 pt-1">
-                      <span className={`px-2.5 py-1 rounded-lg border text-[10.5px] font-bold ${subCardBg}`}>
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      <span className={`px-3 py-1 rounded-xl text-[13px] font-extrabold ${subBox}`}>
                         ⏱️ {exam.durationMin} phút
                       </span>
-                      <span className={`px-2.5 py-1 rounded-lg border text-[10.5px] font-bold ${subCardBg}`}>
+                      <span className={`px-3 py-1 rounded-xl text-[13px] font-extrabold ${subBox}`}>
                         P.I: {exam.part1.length} câu
                       </span>
-                      <span className={`px-2.5 py-1 rounded-lg border text-[10.5px] font-bold ${subCardBg}`}>
-                        P.II: {p2Statements} ý Đ/S
+                      <span className={`px-3 py-1 rounded-xl text-[13px] font-extrabold ${subBox}`}>
+                        P.II: {p2Statements} ý
                       </span>
-                      <span className={`px-2.5 py-1 rounded-lg border text-[10.5px] font-bold ${subCardBg}`}>
-                        P.III: {exam.part3.length} câu số
+                      <span className={`px-3 py-1 rounded-xl text-[13px] font-extrabold ${subBox}`}>
+                        P.III: {exam.part3.length} câu
                       </span>
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 pt-1">
+                  <div className="grid grid-cols-2 gap-2.5 pt-1">
                     <button
                       type="button"
                       onClick={() => startExam(exam, true)}
-                      className={`inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl border text-xs font-extrabold cursor-pointer transition-colors ${
+                      className={`inline-flex items-center justify-center gap-1.5 py-3 rounded-2xl border-2 text-[14px] font-extrabold cursor-pointer transition-all active:translate-y-0.5 ${
                         dark
-                          ? "bg-[#182540] border-[#293D66] text-[#E2E8F0] hover:bg-[#1F3052]"
-                          : "bg-slate-50 border-slate-200 text-[#1B234A] hover:bg-slate-100"
+                          ? "bg-[#182540] border-[#2E426E] text-[#F1F5F9]"
+                          : "bg-white border-[#D8D0C0] text-[#201F1B] shadow-[0_3px_0_rgba(32,31,27,0.08)]"
                       }`}
                     >
-                      <BookOpen className="w-3.5 h-3.5 text-[#0EA5A4]" />
+                      <BookOpen className="w-4 h-4 text-[#0EA5A4]" />
                       <span>Xem mẫu</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => startExam(exam, false)}
-                      className="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-extrabold shadow-xs cursor-pointer transition-colors"
+                      className="inline-flex items-center justify-center gap-1.5 py-3 rounded-2xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[14px] font-extrabold shadow-[0_3px_0_#1E40AF] active:translate-y-0.5 transition-all cursor-pointer"
                     >
-                      <Flame className="w-3.5 h-3.5" />
+                      <Flame className="w-4 h-4" />
                       <span>Làm bài</span>
                     </button>
                   </div>
@@ -728,7 +735,7 @@ export function ThptqgExamTab({
     );
   }
 
-  // ==================== VIEW 2: INTERACTIVE SAMPLE EXAM RUNNER ====================
+  // ==================== VIEW 2: NOTEBOOK INTERACTIVE EXAM RUNNER ====================
   const answeredCount =
     Object.keys(p1Ans).length +
     Object.keys(p2Ans).length +
@@ -739,80 +746,80 @@ export function ThptqgExamTab({
     activeExam.part3.length;
 
   return (
-    <div className="space-y-5">
-      {/* Top Sticky Exam Runner Bar */}
+    <div className="space-y-5 font-notebook-body">
+      {/* Top Sticky Notebook Bar */}
       <div
-        className={`sticky top-[56px] lg:top-2 z-20 rounded-2xl border p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2.5 backdrop-blur-md ${
+        className={`sticky top-[56px] lg:top-2 z-20 rounded-[22px] border-2 p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3 backdrop-blur-md ${
           dark
-            ? "bg-[#111A2E]/95 border-[#243659] text-[#F1F5F9]"
-            : "bg-white/95 border-[#E2E8F0] text-[#1B234A] shadow-sm"
+            ? "bg-[#111A2E]/96 border-[#243659] text-[#F1F5F9]"
+            : "bg-[#FFFDF8]/96 border-[#E4DCCB] text-[#201F1B] shadow-[0_4px_0_rgba(32,31,27,0.08)]"
         }`}
       >
-        <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
             onClick={() => setActiveExamId(null)}
-            className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border text-xs font-extrabold cursor-pointer shrink-0 ${
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border-2 text-[13.5px] font-extrabold cursor-pointer shrink-0 ${
               dark
-                ? "bg-[#182540] border-[#293D66] text-[#E2E8F0]"
-                : "bg-slate-50 border-slate-200 text-[#1B234A]"
+                ? "bg-[#182540] border-[#2E426E] text-[#F1F5F9]"
+                : "bg-white border-[#D8D0C0] text-[#201F1B]"
             }`}
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Kho đề</span>
+            <ArrowLeft className="w-4 h-4" />
+            <span>Kho đề</span>
           </button>
           <div className="min-w-0">
-            <div className="text-[10.5px] font-extrabold text-[#2563EB] dark:text-sky-300 uppercase">
-              {activeExam.code} • {previewSolutions ? "Chế độ Xem mẫu & Lời giải" : "Chế độ Làm bài"}
+            <div className="text-[12px] font-extrabold text-[#2563EB] dark:text-sky-300">
+              {activeExam.code} • {previewSolutions ? "Xem mẫu & Lời giải" : "Đang làm bài"}
             </div>
-            <div className="text-xs sm:text-sm font-extrabold truncate">
+            <div className="text-[15px] sm:text-base font-extrabold truncate">
               {activeExam.title}
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2.5 shrink-0">
           {!previewSolutions && (
             <span
-              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl font-mono text-xs font-extrabold ${
+              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl font-mono text-[14px] font-extrabold ${
                 secondsLeft < 300
                   ? "bg-rose-500/15 text-rose-500"
                   : dark
                   ? "bg-[#182540] text-sky-300"
-                  : "bg-indigo-50 text-indigo-700"
+                  : "bg-[#EFF6FF] text-[#1D4ED8]"
               }`}
             >
-              <Clock className="w-3.5 h-3.5" />
+              <Clock className="w-4 h-4" />
               {formatTimer(secondsLeft)}
             </span>
           )}
-          <span className={`text-[11px] font-bold hidden sm:inline ${mutedText}`}>
-            Đã chọn: {answeredCount}/{totalInteractiveItems}
+          <span className={`text-[13px] font-extrabold hidden sm:inline ${mutedText}`}>
+            {answeredCount}/{totalInteractiveItems} mục
           </span>
           {submitted ? (
             <button
               type="button"
               onClick={resetExam}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#2563EB] text-white text-xs font-extrabold cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2563EB] text-white text-[13.5px] font-extrabold cursor-pointer"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
+              <RotateCcw className="w-4 h-4" />
               <span>Làm lại</span>
             </button>
           ) : (
             <button
               type="button"
               onClick={handleSubmit}
-              className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-[13.5px] font-extrabold cursor-pointer"
             >
-              <FileCheck2 className="w-3.5 h-3.5" />
+              <FileCheck2 className="w-4 h-4" />
               <span>Nộp bài</span>
             </button>
           )}
         </div>
       </div>
 
-      {/* Part Filter Pills (Super helpful on Mobile!) */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+      {/* Big Friendly Part Filter Pills */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1">
         {(
           [
             ["all", "Tất cả 3 phần"],
@@ -825,12 +832,12 @@ export function ThptqgExamTab({
             key={id}
             type="button"
             onClick={() => setPartFilter(id)}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold shrink-0 cursor-pointer transition-colors ${
+            className={`px-4 py-2 rounded-2xl text-[14px] font-extrabold shrink-0 cursor-pointer border-2 transition-colors ${
               partFilter === id
-                ? "bg-[#2563EB] text-white shadow-xs"
+                ? "bg-[#2563EB] border-[#2563EB] text-white"
                 : dark
-                ? "bg-[#111A2E] border border-[#243659] text-[#CBD5E1]"
-                : "bg-white border border-[#E2E8F0] text-[#4A5578]"
+                ? "bg-[#111A2E] border-[#243659] text-[#CBD5E1]"
+                : "bg-[#FFFDF8] border-[#E4DCCB] text-[#3B3831]"
             }`}
           >
             {label}
@@ -838,17 +845,17 @@ export function ThptqgExamTab({
         ))}
       </div>
 
-      {/* Score Result Banner (when submitted & not preview) */}
+      {/* Score Banner */}
       {submitted && !previewSolutions && scoreSummary && (
-        <div className="rounded-2xl bg-gradient-to-r from-[#2563EB] via-[#4F46E5] to-[#0EA5A4] text-white p-5 flex flex-wrap items-center justify-between gap-4 shadow-lg">
-          <div className="space-y-1">
-            <div className="text-xs font-extrabold uppercase tracking-wider text-blue-100">
+        <div className="rounded-[26px] bg-gradient-to-r from-[#2563EB] via-[#4F46E5] to-[#0EA5A4] text-white p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4 shadow-lg">
+          <div className="space-y-1.5">
+            <div className="text-[13px] font-extrabold uppercase tracking-wider text-blue-100">
               🏆 Kết quả chấm điểm chuẩn 2025+
             </div>
-            <div className="font-notebook-display text-2xl sm:text-3xl font-extrabold">
+            <div className="font-notebook-display text-3xl sm:text-4xl font-extrabold">
               {scoreSummary.scale10} / 10 điểm
             </div>
-            <div className="text-xs font-semibold text-blue-50 flex flex-wrap gap-3">
+            <div className="text-[14px] font-bold text-blue-50 flex flex-wrap gap-3">
               <span>Phần I: {scoreSummary.p1Correct}/{scoreSummary.p1Total} câu</span>
               <span>•</span>
               <span>Phần II: {scoreSummary.p2RightStatements}/{scoreSummary.p2TotalStatements} ý ({scoreSummary.p2Score}đ)</span>
@@ -856,18 +863,18 @@ export function ThptqgExamTab({
               <span>Phần III: {scoreSummary.p3Correct}/{scoreSummary.p3Total} câu</span>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={resetExam}
-              className="px-4 py-2 rounded-xl bg-white text-[#1D4ED8] text-xs font-extrabold cursor-pointer"
+              className="px-4 py-2.5 rounded-2xl bg-white text-[#1D4ED8] text-[14px] font-extrabold cursor-pointer"
             >
-              Làm lại đề này
+              Làm lại đề
             </button>
             <button
               type="button"
               onClick={() => setActiveExamId(null)}
-              className="px-4 py-2 rounded-xl bg-white/15 border border-white/30 text-white text-xs font-extrabold cursor-pointer"
+              className="px-4 py-2.5 rounded-2xl bg-white/15 border-2 border-white/30 text-white text-[14px] font-extrabold cursor-pointer"
             >
               Chọn đề khác
             </button>
@@ -875,38 +882,38 @@ export function ThptqgExamTab({
         </div>
       )}
 
-      {/* PART I: 4-Option Multiple Choice */}
+      {/* PART I */}
       {(partFilter === "all" || partFilter === "p1") && (
-        <div className={`rounded-2xl border p-4 sm:p-6 space-y-5 ${cardBg}`}>
-          <div className="flex items-center justify-between pb-3 border-b border-slate-200/20">
-            <h2 className="font-extrabold text-sm sm:text-base">
-              PHẦN I. Trắc nghiệm nhiều phương án lựa chọn
+        <div className={`rounded-[26px] p-5 sm:p-6 space-y-6 ${notebookCard}`}>
+          <div className="flex items-center justify-between pb-3 border-b-2 border-dashed border-black/10 dark:border-[#243659]">
+            <h2 className="font-notebook-display text-lg sm:text-xl font-extrabold">
+              📝 PHẦN I. Trắc nghiệm nhiều lựa chọn
             </h2>
-            <span className="text-xs font-extrabold text-indigo-500 dark:text-sky-300 shrink-0">
+            <span className="px-3 py-1 rounded-full bg-[#DBEAFE] text-[#1D4ED8] text-[13px] font-extrabold shrink-0">
               {activeExam.part1.length} câu
             </span>
           </div>
 
-          <div className="space-y-5">
+          <div className="space-y-6">
             {activeExam.part1.map((q, qi) => {
               const chosen = p1Ans[q.id];
               return (
-                <div key={q.id} className="space-y-3">
-                  <div className="space-y-1">
-                    <span className="text-[10.5px] font-extrabold px-2 py-0.5 rounded-md bg-indigo-500/12 text-indigo-600 dark:text-sky-300">
+                <div key={q.id} className="space-y-3.5">
+                  <div className="space-y-1.5">
+                    <span className="inline-block text-[12px] font-extrabold px-2.5 py-0.5 rounded-lg bg-[#DBEAFE] text-[#1D4ED8]">
                       {q.topic}
                     </span>
-                    <p className="text-sm font-bold leading-relaxed">
+                    <p className="text-[16px] sm:text-[17px] font-extrabold leading-relaxed">
                       Câu {qi + 1}. {q.prompt}
                     </p>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {q.options.map((opt, oi) => {
                       const isPicked = chosen === oi;
                       const isRight = oi === q.correctIndex;
                       let cls = dark
-                        ? "bg-[#16223B] border-[#243659] text-[#E2E8F0] hover:border-sky-400"
-                        : "bg-slate-50 border-slate-200 text-slate-800 hover:border-indigo-400";
+                        ? "bg-[#16223B] border-[#243659] text-[#F1F5F9] hover:border-sky-400"
+                        : "bg-[#FAF8F2] border-[#E4DCCB] text-[#201F1B] hover:border-[#2563EB]";
                       if (submitted) {
                         if (isRight) {
                           cls =
@@ -917,7 +924,7 @@ export function ThptqgExamTab({
                         }
                       } else if (isPicked) {
                         cls =
-                          "bg-[#2563EB] border-[#2563EB] text-white shadow-xs";
+                          "bg-[#2563EB] border-[#2563EB] text-white shadow-[0_3px_0_#1E40AF]";
                       }
                       return (
                         <button
@@ -927,35 +934,33 @@ export function ThptqgExamTab({
                           onClick={() =>
                             setP1Ans((prev) => ({ ...prev, [q.id]: oi }))
                           }
-                          className={`p-3 rounded-xl border text-left text-xs sm:text-sm font-medium flex items-center justify-between gap-2 transition-all cursor-pointer ${cls}`}
+                          className={`p-3.5 sm:p-4 rounded-2xl border-2 text-left text-[15px] font-bold flex items-center justify-between gap-2 transition-all cursor-pointer ${cls}`}
                         >
                           <span>
-                            <strong>{String.fromCharCode(65 + oi)}. </strong>
+                            <strong className="mr-1">{String.fromCharCode(65 + oi)}.</strong>
                             {opt}
                           </span>
                           {submitted && isRight && (
-                            <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                            <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
                           )}
                           {submitted && isPicked && !isRight && (
-                            <XCircle className="w-4 h-4 text-rose-500 shrink-0" />
+                            <XCircle className="w-5 h-5 text-rose-500 shrink-0" />
                           )}
                         </button>
                       );
                     })}
                   </div>
                   {submitted && (
-                    <p
-                      className={`text-xs p-3 rounded-xl leading-relaxed ${
+                    <div
+                      className={`text-[14.5px] font-semibold p-4 rounded-2xl leading-relaxed ${
                         dark
-                          ? "bg-[#16223B] text-[#CBD5E1] border border-[#243659]"
-                          : "bg-indigo-50/75 text-slate-700"
+                          ? "bg-[#16223B] text-[#CBD5E1] border-2 border-[#243659]"
+                          : "bg-[#EFF6FF] text-[#1E3A8A] border-2 border-[#BFDBFE]"
                       }`}
                     >
-                      <strong className="text-indigo-500 dark:text-sky-300">
-                        Lời giải chi tiết:{" "}
-                      </strong>
+                      <strong>💡 Lời giải: </strong>
                       {q.explanation}
-                    </p>
+                    </div>
                   )}
                 </div>
               );
@@ -964,29 +969,29 @@ export function ThptqgExamTab({
         </div>
       )}
 
-      {/* PART II: True / False 4 Statements */}
+      {/* PART II */}
       {(partFilter === "all" || partFilter === "p2") && (
-        <div className={`rounded-2xl border p-4 sm:p-6 space-y-5 ${cardBg}`}>
-          <div className="flex items-center justify-between pb-3 border-b border-slate-200/20">
-            <h2 className="font-extrabold text-sm sm:text-base">
-              PHẦN II. Trắc nghiệm Đúng / Sai (4 ý a, b, c, d)
+        <div className={`rounded-[26px] p-5 sm:p-6 space-y-6 ${notebookCard}`}>
+          <div className="flex items-center justify-between pb-3 border-b-2 border-dashed border-black/10 dark:border-[#243659]">
+            <h2 className="font-notebook-display text-lg sm:text-xl font-extrabold">
+              ⚖️ PHẦN II. Trắc nghiệm Đúng / Sai
             </h2>
-            <span className="text-xs font-extrabold text-amber-500 shrink-0">
+            <span className="px-3 py-1 rounded-full bg-[#FEF3C7] text-[#B45309] text-[13px] font-extrabold shrink-0">
               Điểm lũy tiến
             </span>
           </div>
 
           {activeExam.part2.map((q, qi) => (
             <div key={q.id} className="space-y-4">
-              <div className="space-y-1">
-                <span className="text-[10.5px] font-extrabold px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-300">
+              <div className="space-y-1.5">
+                <span className="inline-block text-[12px] font-extrabold px-2.5 py-0.5 rounded-lg bg-[#FEF3C7] text-[#B45309]">
                   {q.topic}
                 </span>
-                <p className="text-sm font-bold leading-relaxed">
+                <p className="text-[16px] sm:text-[17px] font-extrabold leading-relaxed">
                   Câu {qi + 1}. {q.stem}
                 </p>
               </div>
-              <div className="space-y-2.5">
+              <div className="space-y-3">
                 {q.statements.map((st) => {
                   const key = `${q.id}-${st.label}`;
                   const picked = p2Ans[key];
@@ -994,11 +999,11 @@ export function ThptqgExamTab({
                   return (
                     <div
                       key={st.label}
-                      className={`p-3.5 rounded-xl border space-y-2.5 ${subCardBg}`}
+                      className={`p-4 rounded-2xl space-y-3 ${subBox}`}
                     >
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                        <span className="text-xs sm:text-sm leading-relaxed">
-                          <strong className="text-indigo-500 dark:text-sky-300">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <span className="text-[15px] font-bold leading-relaxed">
+                          <strong className="text-[#2563EB] dark:text-sky-300">
                             {st.label}){" "}
                           </strong>
                           {st.text}
@@ -1015,14 +1020,14 @@ export function ThptqgExamTab({
                                 onClick={() =>
                                   setP2Ans((prev) => ({ ...prev, [key]: val }))
                                 }
-                                className={`flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
+                                className={`flex-1 sm:flex-none px-5 py-2 rounded-xl text-[14px] font-extrabold border-2 transition-all cursor-pointer ${
                                   isCorrectAns
-                                    ? "bg-emerald-600 border-emerald-600 text-white"
+                                    ? "bg-[#059669] border-[#059669] text-white"
                                     : selected
                                     ? "bg-[#2563EB] border-[#2563EB] text-white"
                                     : dark
                                     ? "bg-[#111A2E] border-[#293D66] text-[#CBD5E1]"
-                                    : "bg-white border-slate-200 text-slate-600"
+                                    : "bg-white border-[#D8D0C0] text-[#3B3831]"
                                 }`}
                               >
                                 {val ? "Đúng" : "Sai"}
@@ -1033,16 +1038,14 @@ export function ThptqgExamTab({
                       </div>
                       {submitted && (
                         <div
-                          className={`text-xs font-medium leading-relaxed ${
-                            previewSolutions
-                              ? "text-emerald-600 dark:text-emerald-300"
-                              : ok
-                              ? "text-emerald-600 dark:text-emerald-300"
-                              : "text-rose-500 dark:text-rose-300"
+                          className={`text-[14px] font-bold leading-relaxed ${
+                            previewSolutions || ok
+                              ? "text-[#059669] dark:text-emerald-300"
+                              : "text-rose-600 dark:text-rose-300"
                           }`}
                         >
                           {previewSolutions
-                            ? `Đáp án: ${st.isTrue ? "Đúng" : "Sai"} — `
+                            ? `✓ Đáp án: ${st.isTrue ? "Đúng" : "Sai"} — `
                             : ok
                             ? "✓ Chính xác — "
                             : `✗ Đáp án đúng là ${st.isTrue ? "Đúng" : "Sai"} — `}
@@ -1058,19 +1061,19 @@ export function ThptqgExamTab({
         </div>
       )}
 
-      {/* PART III: Short Answer */}
+      {/* PART III */}
       {(partFilter === "all" || partFilter === "p3") && (
-        <div className={`rounded-2xl border p-4 sm:p-6 space-y-5 ${cardBg}`}>
-          <div className="flex items-center justify-between pb-3 border-b border-slate-200/20">
-            <h2 className="font-extrabold text-sm sm:text-base">
-              PHẦN III. Trắc nghiệm Trả lời ngắn (Điền đáp số)
+        <div className={`rounded-[26px] p-5 sm:p-6 space-y-6 ${notebookCard}`}>
+          <div className="flex items-center justify-between pb-3 border-b-2 border-dashed border-black/10 dark:border-[#243659]">
+            <h2 className="font-notebook-display text-lg sm:text-xl font-extrabold">
+              🔢 PHẦN III. Trả lời ngắn (Điền đáp số)
             </h2>
-            <span className="text-xs font-extrabold text-emerald-500 shrink-0">
+            <span className="px-3 py-1 rounded-full bg-[#D1FAE5] text-[#047857] text-[13px] font-extrabold shrink-0">
               {activeExam.part3.length} câu
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {activeExam.part3.map((q, qi) => {
               const val = p3Ans[q.id] || "";
               const ok =
@@ -1078,17 +1081,17 @@ export function ThptqgExamTab({
               return (
                 <div
                   key={q.id}
-                  className={`p-4 rounded-xl border space-y-3 ${subCardBg}`}
+                  className={`p-4 sm:p-5 rounded-2xl space-y-3.5 ${subBox}`}
                 >
-                  <div className="space-y-1">
-                    <span className="text-[10.5px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">
+                  <div className="space-y-1.5">
+                    <span className="inline-block text-[12px] font-extrabold px-2.5 py-0.5 rounded-lg bg-[#D1FAE5] text-[#047857]">
                       {q.topic}
                     </span>
-                    <p className="text-xs sm:text-sm font-bold leading-relaxed">
+                    <p className="text-[15.5px] font-extrabold leading-relaxed">
                       Câu {qi + 1}. {q.prompt}
                     </p>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2.5">
                     <input
                       type="text"
                       inputMode="decimal"
@@ -1098,29 +1101,29 @@ export function ThptqgExamTab({
                         setP3Ans((prev) => ({ ...prev, [q.id]: e.target.value }))
                       }
                       placeholder="Nhập đáp số..."
-                      className={`w-36 px-3.5 py-2 rounded-xl border text-sm font-mono font-bold focus:outline-none focus:border-[#2563EB] ${
+                      className={`w-40 px-4 py-2.5 rounded-xl border-2 text-base font-mono font-extrabold focus:outline-none focus:border-[#2563EB] ${
                         dark
                           ? "bg-[#111A2E] border-[#293D66] text-white"
-                          : "bg-white border-slate-300 text-slate-900"
+                          : "bg-white border-[#D8D0C0] text-[#201F1B]"
                       }`}
                     />
                     {q.unit && (
-                      <span className={`text-xs font-semibold ${mutedText}`}>
+                      <span className={`text-[14px] font-bold ${mutedText}`}>
                         {q.unit}
                       </span>
                     )}
                   </div>
                   {submitted && (
                     <div
-                      className={`text-xs leading-relaxed ${
+                      className={`text-[14px] font-bold leading-relaxed ${
                         previewSolutions || ok
-                          ? "text-emerald-600 dark:text-emerald-300"
-                          : "text-rose-500 dark:text-rose-300"
+                          ? "text-[#059669] dark:text-emerald-300"
+                          : "text-rose-600 dark:text-rose-300"
                       }`}
                     >
                       <strong>
                         {previewSolutions
-                          ? `Đáp số mẫu: ${q.correctValue}. `
+                          ? `✓ Đáp số mẫu: ${q.correctValue}. `
                           : ok
                           ? "✓ Chính xác! "
                           : `✗ Đáp số đúng: ${q.correctValue}. `}
@@ -1135,15 +1138,15 @@ export function ThptqgExamTab({
         </div>
       )}
 
-      {/* Bottom Submit Action */}
+      {/* Bottom Submit Button */}
       {!submitted && (
         <div className="flex justify-end">
           <button
             type="button"
             onClick={handleSubmit}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-extrabold text-sm shadow-lg transition-all cursor-pointer"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-2xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-extrabold text-base shadow-[0_4px_0_#1E40AF] active:translate-y-0.5 transition-all cursor-pointer"
           >
-            <FileCheck2 className="w-4 h-4" />
+            <FileCheck2 className="w-5 h-5" />
             <span>Nộp bài &amp; Chấm điểm 3 phần</span>
           </button>
         </div>

@@ -47,6 +47,7 @@ interface StudentProfileTabProps {
   completedLessonsCount: number;
   gradeGoal: 10 | 11 | 12;
   avatarUrl?: string;
+  equippedBg?: string;
   equippedFrame?: string;
   equippedTitle?: string;
   onOpenRewardsShop?: () => void;
@@ -60,6 +61,7 @@ export function StudentProfileTab({
   completedLessonsCount,
   gradeGoal,
   avatarUrl = "/images/sidebar/avatar.png",
+  equippedBg = "bg-paper",
   equippedFrame = "frame-classic",
   equippedTitle = "title-default",
   onOpenRewardsShop,
@@ -206,10 +208,13 @@ export function StudentProfileTab({
     e.target.value = "";
   };
 
+  const bgItem = getShopItemById(equippedBg);
+  const hasCustomBg = Boolean(equippedBg && equippedBg !== "bg-paper" && bgItem);
+
   const cardBg = dark
-    ? "bg-[#2A2722] border-[#3E3A33] text-[#F4F1EA]"
-    : "bg-[#FDFCF9] border-[#E4DEC9] text-[#201F1B]";
-  const muted = dark ? "text-[#A9A396]" : "text-[#6B675E]";
+    ? "bg-[#111A2E] border-[#243659] text-[#F1F5F9]"
+    : "bg-[#FFFDF8] border-[#E4DCCB] text-[#201F1B]";
+  const muted = dark ? "text-[#94A3B8]" : "text-[#5C574D]";
 
   const handleChangePassword = (e: React.FormEvent) => {
     e.preventDefault();
@@ -249,12 +254,29 @@ export function StudentProfileTab({
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 pb-10">
-      {/* Profile Overview Card */}
+    <div className="max-w-4xl mx-auto space-y-6 pb-10 font-notebook-body">
+      {/* Profile Overview Card — Equipped Background applies ONLY here! */}
       <div
-        className={`rounded-[26px] border-2 p-6 sm:p-8 shadow-sm ${cardBg}`}
+        className={`relative overflow-hidden rounded-[28px] border-2 p-6 sm:p-8 shadow-[0_5px_0_rgba(32,31,27,0.08)] ${cardBg}`}
+        style={
+          hasCustomBg
+            ? {
+                background: bgItem?.cssBg || bgItem?.previewStyle,
+              }
+            : undefined
+        }
       >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+        {/* Soft readability scrim when a custom profile background is active */}
+        {hasCustomBg && (
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-0 z-0 ${
+              dark ? "bg-[#0B1120]/65 backdrop-blur-[1px]" : "bg-white/55 backdrop-blur-[1px]"
+            }`}
+          />
+        )}
+
+        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
           <div className="flex items-center gap-4 sm:gap-5">
             {/* Custom Avatar + Luxury Animated Ring + Quick Camera Button */}
             <div className="relative shrink-0">

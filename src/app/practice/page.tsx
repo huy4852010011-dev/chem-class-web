@@ -1,12 +1,13 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import {
+  ArrowRight,
   Award,
   CheckCircle2,
   Clock,
   RotateCcw,
-  Sparkles,
   Trophy,
   XCircle,
 } from "lucide-react";
@@ -14,7 +15,7 @@ import { QUIZ_QUESTIONS } from "@/data/quizzes";
 import { useBloomistry } from "@/lib/store";
 
 export default function PracticePage() {
-  const { recordQuizAttempt, user, quizAttempts } = useBloomistry();
+  const { recordQuizAttempt, quizAttempts } = useBloomistry();
   const [mode, setMode] = useState<"standard" | "olympic">("standard");
   const [gradeFilter, setGradeFilter] = useState<number | "all">("all");
   const [currentIdx, setCurrentIdx] = useState(0);
@@ -75,8 +76,8 @@ export default function PracticePage() {
       recordQuizAttempt({
         title:
           mode === "olympic"
-            ? "Thử thách Olympic Hóa học"
-            : `Luyện tập Hóa học (${gradeFilter === "all" ? "Tổng hợp" : `Lớp ${gradeFilter}`})`,
+            ? "Đề Online Tốc Độ (3 phút)"
+            : `Đề Online Hóa học (${gradeFilter === "all" ? "Tổng hợp" : `Lớp ${gradeFilter}`})`,
         score,
         total: questions.length,
         pointsEarned: earnedPoints,
@@ -91,107 +92,129 @@ export default function PracticePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0E0B13] pt-28 pb-24 px-5 sm:px-8">
-      <div className="max-w-5xl mx-auto space-y-10">
-        {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div className="space-y-3">
-            <span className="text-xs tracking-[0.28em] uppercase text-[#B49AE8]">
-              Luyện tập & Đấu trường Olympic
-            </span>
-            <h1 className="font-editorial text-4xl sm:text-5xl text-[#F5EFE2]">
-              Let curiosity become knowledge.
-            </h1>
-          </div>
+    <div className="min-h-screen bg-[#F6F6F2] text-[#201F1B] font-notebook-body pt-24 pb-28 px-4 sm:px-8">
+      <div className="max-w-4xl mx-auto space-y-6">
+        {/* Chunky Scrapbook Header Card */}
+        <div
+          className="relative rounded-[28px] bg-[#FFFDF8] border-2 border-[#E4DCCB] p-5 sm:p-7 shadow-[0_4px_0_rgba(32,31,27,0.08)] space-y-5"
+          style={{
+            backgroundImage:
+              "radial-gradient(rgba(180,165,140,0.16) 1px, transparent 1px)",
+            backgroundSize: "18px 18px",
+          }}
+        >
+          <span className="hidden sm:block absolute -top-2.5 left-8 w-16 h-4 rounded-sm bg-[#FCD34D] opacity-90 -rotate-2" />
 
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => resetQuiz("standard", gradeFilter)}
-              className={`px-4 py-2 rounded-full text-xs cursor-pointer ${
-                mode === "standard"
-                  ? "bg-[#B49AE8] text-[#09070D] font-semibold"
-                  : "bg-[#15101D] text-[#B8AEC9] border border-[#DCC8FF]/15"
-              }`}
-            >
-              Luyện tập tự do
-            </button>
-            <button
-              type="button"
-              onClick={() => resetQuiz("olympic", "all")}
-              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs cursor-pointer ${
-                mode === "olympic"
-                  ? "bg-gradient-to-r from-[#D8466E] to-[#F0A060] text-[#09070D] font-semibold"
-                  : "bg-[#15101D] text-[#B8AEC9] border border-[#DCC8FF]/15"
-              }`}
-            >
-              <Trophy className="w-3.5 h-3.5" />
-              <span>Olympic Hóa học (Tính giờ)</span>
-            </button>
-          </div>
-        </div>
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="space-y-1.5">
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#FEF3C7] text-[#92400E] text-[13px] font-extrabold">
+                <span>⚡</span>
+                <span>Lớp Hóa Thầy Huy • Luyện Đề Online</span>
+              </span>
+              <h1 className="font-notebook-display text-[26px] sm:text-[34px] font-extrabold leading-tight tracking-tight text-[#1B234A]">
+                Luyện Đề Online Trực Tiếp
+              </h1>
+              <p className="text-[14.5px] sm:text-[15px] font-bold text-[#5C574D]">
+                Làm câu hỏi trắc nghiệm nhanh, xem lời giải chi tiết từng câu và thử sức chế độ bấm giờ 3 phút!
+              </p>
+            </div>
 
-        {/* Grade filter in standard mode */}
-        {mode === "standard" && (
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => resetQuiz("standard", "all")}
-              className={`px-3.5 py-1.5 rounded-full text-xs cursor-pointer ${
-                gradeFilter === "all"
-                  ? "bg-[#4E2860] text-[#FFC48C]"
-                  : "bg-[#15101D] text-[#B8AEC9]"
-              }`}
-            >
-              Tất cả khối
-            </button>
-            {[8, 9, 10, 11, 12].map((g) => (
+            <div className="grid grid-cols-2 sm:flex items-center gap-2.5 shrink-0">
               <button
-                key={g}
                 type="button"
-                onClick={() => resetQuiz("standard", g)}
-                className={`px-3.5 py-1.5 rounded-full text-xs cursor-pointer ${
-                  gradeFilter === g
-                    ? "bg-[#4E2860] text-[#FFC48C]"
-                    : "bg-[#15101D] text-[#B8AEC9]"
+                onClick={() => resetQuiz("standard", gradeFilter)}
+                className={`px-4 py-3 rounded-2xl border-2 text-[14px] font-extrabold transition-all active:translate-y-0.5 cursor-pointer ${
+                  mode === "standard"
+                    ? "bg-[#2563EB] border-[#2563EB] text-white shadow-[0_3px_0_#1E40AF]"
+                    : "bg-white border-[#D8D0C0] text-[#3B3831] shadow-[0_3px_0_rgba(32,31,27,0.06)]"
                 }`}
               >
-                Lớp {g}
+                Luyện tự do
               </button>
-            ))}
+              <button
+                type="button"
+                onClick={() => resetQuiz("olympic", "all")}
+                className={`inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-2xl border-2 text-[14px] font-extrabold transition-all active:translate-y-0.5 cursor-pointer ${
+                  mode === "olympic"
+                    ? "bg-[#EA580C] border-[#EA580C] text-white shadow-[0_3px_0_#9A3412]"
+                    : "bg-white border-[#D8D0C0] text-[#3B3831] shadow-[0_3px_0_rgba(32,31,27,0.06)]"
+                }`}
+              >
+                <Trophy className="w-4 h-4" />
+                <span>Bấm giờ 3p</span>
+              </button>
+            </div>
           </div>
-        )}
+
+          {/* Grade filter pills */}
+          {mode === "standard" && (
+            <div className="flex items-center gap-2 overflow-x-auto pb-1">
+              <button
+                type="button"
+                onClick={() => resetQuiz("standard", "all")}
+                className={`px-4 py-2 rounded-2xl border-2 text-[13.5px] font-extrabold shrink-0 cursor-pointer transition-all ${
+                  gradeFilter === "all"
+                    ? "bg-[#1B234A] border-[#1B234A] text-white"
+                    : "bg-white border-[#E4DCCB] text-[#3B3831]"
+                }`}
+              >
+                Tất cả khối
+              </button>
+              {[10, 11, 12].map((g) => (
+                <button
+                  key={g}
+                  type="button"
+                  onClick={() => resetQuiz("standard", g)}
+                  className={`px-4 py-2 rounded-2xl border-2 text-[13.5px] font-extrabold shrink-0 cursor-pointer transition-all ${
+                    gradeFilter === g
+                      ? "bg-[#1B234A] border-[#1B234A] text-white"
+                      : "bg-white border-[#E4DCCB] text-[#3B3831]"
+                  }`}
+                >
+                  Hóa Lớp {g}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
 
         {/* Active Quiz Card */}
         {!finished ? (
-          <div className="floral-card rounded-3xl p-6 sm:p-10 space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#B8AEC9]">
-              <span>
-                Câu {currentIdx + 1} / {questions.length} •{" "}
-                <span className="text-[#DCC8FF]">{currentQ.topic}</span>
-              </span>
-              <div className="flex items-center gap-4">
+          <div className="rounded-[28px] bg-[#FFFDF8] border-2 border-[#E4DCCB] p-5 sm:p-8 shadow-[0_5px_0_rgba(32,31,27,0.08)] space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <span className="px-3 py-1 rounded-full bg-[#DBEAFE] text-[#1D4ED8] text-[13px] font-extrabold">
+                  Câu {currentIdx + 1} / {questions.length}
+                </span>
+                <span className="px-3 py-1 rounded-full bg-[#F3E8FF] text-[#6D28D9] text-[12.5px] font-extrabold">
+                  {currentQ.topic}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2.5">
                 {mode === "olympic" && (
-                  <span className="inline-flex items-center gap-1.5 text-[#FF9FC5] font-medium">
-                    <Clock className="w-3.5 h-3.5" />
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-rose-100 text-rose-700 font-mono text-[14px] font-extrabold">
+                    <Clock className="w-4 h-4" />
                     {formatTime(secondsLeft)}
                   </span>
                 )}
-                <span className="text-[#FFC48C]">+{currentQ.points} điểm</span>
+                <span className="px-3 py-1 rounded-xl bg-[#FEF3C7] text-[#B45309] text-[13px] font-extrabold">
+                  +{currentQ.points} điểm
+                </span>
               </div>
             </div>
 
-            {/* Progress bar */}
-            <div className="h-1.5 rounded-full bg-[#09070D] overflow-hidden">
+            {/* Chunky Progress Bar */}
+            <div className="h-3 rounded-full bg-[#ECE7DA] overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[#B49AE8] via-[#FF9FC5] to-[#FFC48C] transition-all duration-500"
+                className="h-full rounded-full bg-[#2563EB] transition-all duration-300"
                 style={{
                   width: `${((currentIdx + 1) / questions.length) * 100}%`,
                 }}
               />
             </div>
 
-            <h2 className="font-editorial text-2xl sm:text-3xl text-[#F5EFE2] leading-snug">
+            <h2 className="font-notebook-display text-[19px] sm:text-[23px] font-extrabold text-[#1B234A] leading-snug">
               {currentQ.prompt}
             </h2>
 
@@ -200,13 +223,13 @@ export default function PracticePage() {
                 const chosen = selectedOpt === idx;
                 const right = idx === currentQ.correctIndex;
                 let cls =
-                  "bg-[#0E0B13] border-[#DCC8FF]/18 text-[#F5EFE2] hover:border-[#B49AE8]";
+                  "bg-[#FAF8F2] border-[#E4DCCB] text-[#201F1B] hover:border-[#2563EB]";
                 if (selectedOpt !== null) {
                   if (right) {
                     cls =
-                      "bg-emerald-500/15 border-emerald-400/60 text-emerald-200";
+                      "bg-emerald-500/15 border-emerald-500 text-emerald-700";
                   } else if (chosen) {
-                    cls = "bg-[#D8466E]/20 border-[#D8466E] text-[#FF9FC5]";
+                    cls = "bg-rose-500/15 border-rose-500 text-rose-700";
                   }
                 }
                 return (
@@ -214,14 +237,19 @@ export default function PracticePage() {
                     key={idx}
                     type="button"
                     onClick={() => handleChoose(idx)}
-                    className={`p-4 rounded-2xl border text-left text-sm sm:text-base flex items-center justify-between transition-all cursor-pointer ${cls}`}
+                    className={`p-4 rounded-2xl border-2 text-left text-[15.5px] font-bold flex items-center justify-between gap-2 transition-all active:translate-y-0.5 cursor-pointer shadow-[0_3px_0_rgba(32,31,27,0.05)] ${cls}`}
                   >
-                    <span>{opt}</span>
+                    <span>
+                      <strong className="mr-1.5">
+                        {String.fromCharCode(65 + idx)}.
+                      </strong>
+                      {opt}
+                    </span>
                     {selectedOpt !== null && right && (
-                      <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+                      <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
                     )}
                     {selectedOpt !== null && chosen && !right && (
-                      <XCircle className="w-5 h-5 text-[#FF9FC5] shrink-0" />
+                      <XCircle className="w-5 h-5 text-rose-500 shrink-0" />
                     )}
                   </button>
                 );
@@ -229,97 +257,100 @@ export default function PracticePage() {
             </div>
 
             {selectedOpt !== null && (
-              <div className="space-y-4">
-                <div className="p-4 rounded-2xl bg-[#1C1526] border border-[#B49AE8]/30 text-sm text-[#F5EFE2]/90 leading-relaxed">
-                  <strong className="text-[#FFC48C]">Giải thích chi tiết: </strong>
+              <div className="space-y-4 pt-1">
+                <div className="p-4 rounded-2xl bg-[#EFF6FF] border-2 border-[#BFDBFE] text-[15px] font-semibold text-[#1E3A8A] leading-relaxed">
+                  <strong>💡 Giải thích chi tiết: </strong>
                   {currentQ.explanation}
                 </div>
                 <div className="flex justify-end">
                   <button
                     type="button"
                     onClick={handleNext}
-                    className="px-6 py-2.5 rounded-full bg-[#B49AE8] text-[#09070D] font-semibold text-sm hover:brightness-110 cursor-pointer"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-extrabold text-[15px] shadow-[0_4px_0_#1E40AF] active:translate-y-0.5 transition-all cursor-pointer"
                   >
-                    {currentIdx + 1 < questions.length
-                      ? "Câu tiếp theo"
-                      : "Xem kết quả"}
+                    <span>
+                      {currentIdx + 1 < questions.length
+                        ? "Câu tiếp theo"
+                        : "Xem kết quả"}
+                    </span>
+                    <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>
               </div>
             )}
           </div>
         ) : (
-          <div className="floral-card rounded-3xl p-8 sm:p-12 text-center space-y-6">
-            <Award className="w-12 h-12 text-[#FFC48C] mx-auto" />
-            <h2 className="font-editorial text-4xl text-[#F5EFE2]">
-              Hoàn thành Thử thách!
+          <div className="rounded-[28px] bg-[#FFFDF8] border-2 border-[#E4DCCB] p-8 sm:p-10 text-center shadow-[0_5px_0_rgba(32,31,27,0.08)] space-y-5">
+            <Award className="w-14 h-14 text-[#F59E0B] mx-auto" />
+            <h2 className="font-notebook-display text-3xl font-extrabold text-[#1B234A]">
+              Hoàn thành Đề Online!
             </h2>
-            <p className="text-[#B8AEC9]">
-              Bạn trả lời đúng{" "}
-              <strong className="text-[#FFC48C]">
+            <p className="text-[16px] font-bold text-[#5C574D]">
+              Em trả lời đúng{" "}
+              <strong className="text-[#2563EB]">
                 {score}/{questions.length}
               </strong>{" "}
-              câu hỏi và tích lũy thêm{" "}
-              <strong className="text-[#DCC8FF]">+{earnedPoints} điểm</strong>.
+              câu hỏi và nhận{" "}
+              <strong className="text-[#059669]">+{earnedPoints} điểm</strong>.
             </p>
-            <div className="flex justify-center gap-3 pt-2">
+            <div className="flex flex-wrap justify-center gap-3 pt-2">
               <button
                 type="button"
                 onClick={() => resetQuiz(mode, gradeFilter)}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#B49AE8] text-[#09070D] font-semibold text-sm cursor-pointer"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-[#2563EB] text-white font-extrabold text-[15px] shadow-[0_4px_0_#1E40AF] active:translate-y-0.5 cursor-pointer"
               >
                 <RotateCcw className="w-4 h-4" />
-                <span>Làm lại</span>
+                <span>Làm lại đề</span>
               </button>
+              <Link
+                href="/app?tab=exam"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-white border-2 border-[#D8D0C0] text-[#1B234A] font-extrabold text-[15px] shadow-[0_3px_0_rgba(32,31,27,0.08)]"
+              >
+                <span>Vào kho Đề THPTQG 3 Phần →</span>
+              </Link>
             </div>
           </div>
         )}
 
-        {/* Recent Attempts & Honest Leaderboard Notice */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="floral-card rounded-2xl p-6 space-y-3">
-            <h3 className="text-xs uppercase tracking-[0.2em] text-[#DCC8FF]">
-              Lịch sử luyện tập của bạn
+        {/* Recent Attempts History Card */}
+        <div className="rounded-[26px] bg-[#FFFDF8] border-2 border-[#E4DCCB] p-5 sm:p-6 shadow-[0_4px_0_rgba(32,31,27,0.07)] space-y-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="font-notebook-display text-lg font-extrabold text-[#1B234A]">
+              📋 Lịch sử làm Đề Online gần đây
             </h3>
-            {quizAttempts.length === 0 ? (
-              <p className="text-sm text-[#B8AEC9]">Chưa có lượt làm bài nào.</p>
-            ) : (
-              <ul className="space-y-2.5 text-sm">
-                {quizAttempts.slice(0, 4).map((a) => (
-                  <li
-                    key={a.id}
-                    className="flex items-center justify-between p-3 rounded-xl bg-[#0E0B13] border border-[#DCC8FF]/10"
-                  >
-                    <div>
-                      <div className="text-[#F5EFE2]">{a.title}</div>
-                      <div className="text-xs text-[#B8AEC9]">{a.date}</div>
-                    </div>
-                    <span className="text-[#FFC48C] font-medium">
-                      {a.score}/{a.total}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
+            <Link
+              href="/app?tab=exam"
+              className="text-[13.5px] font-extrabold text-[#2563EB] hover:underline"
+            >
+              Xem đề 3 phần →
+            </Link>
           </div>
-
-          <div className="floral-card rounded-2xl p-6 space-y-3">
-            <h3 className="text-xs uppercase tracking-[0.2em] text-[#FFC48C] inline-flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5" />
-              Bảng xếp hạng Olympic
-            </h3>
-            <p className="text-sm text-[#B8AEC9] leading-relaxed">
-              Bảng xếp hạng thời gian thực sẽ tự động kích hoạt khi kết nối cơ
-              sở dữ liệu Supabase nhiều người dùng. Bloomistry không hiển thị
-              kết quả học sinh giả lập.
+          {quizAttempts.length === 0 ? (
+            <p className="text-[14.5px] font-semibold text-[#5C574D]">
+              Chưa có lượt làm bài nào. Hãy chọn đáp án ở trên để bắt đầu nhé!
             </p>
-            {user && (
-              <div className="p-3 rounded-xl bg-[#4E2860]/30 border border-[#B49AE8]/25 text-xs text-[#DCC8FF]">
-                Điểm tích lũy hiện tại của {user.name}:{" "}
-                <strong className="text-[#FFC48C]">{user.points} điểm</strong>
-              </div>
-            )}
-          </div>
+          ) : (
+            <ul className="space-y-2.5">
+              {quizAttempts.slice(0, 4).map((a) => (
+                <li
+                  key={a.id}
+                  className="flex items-center justify-between p-3.5 rounded-2xl bg-[#FAF8F2] border-2 border-[#E8E1D3]"
+                >
+                  <div>
+                    <div className="text-[15px] font-extrabold text-[#1B234A]">
+                      {a.title}
+                    </div>
+                    <div className="text-[12.5px] font-bold text-[#5C574D]">
+                      {a.date}
+                    </div>
+                  </div>
+                  <span className="px-3 py-1 rounded-xl bg-[#DBEAFE] text-[#1D4ED8] text-[14px] font-extrabold">
+                    {a.score}/{a.total}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </div>
     </div>

@@ -26,8 +26,8 @@ const SEED_ACCOUNTS: AccountRecord[] = [
   {
     id: "acc-teacher-huy",
     name: "Thầy Huy (Giảng viên)",
-    email: "thayhuy@lophoathayhuy.vn",
-    password: "thayhuy123",
+    email: "huynl5727@gmail.com",
+    password: "Huy5727",
     role: "teacher",
     assignedGrade: 12,
     createdAt: "2026-01-01",
@@ -86,7 +86,22 @@ export function loadAccounts(): AccountRecord[] {
       );
       return SEED_ACCOUNTS;
     }
-    return parsed as AccountRecord[];
+    const list = parsed as AccountRecord[];
+    const hasOldTeacher = list.some(
+      (a) => a.email.toLowerCase() === "thayhuy@lophoathayhuy.vn"
+    );
+    if (hasOldTeacher) {
+      const cleaned = list.filter(
+        (a) => a.email.toLowerCase() !== "thayhuy@lophoathayhuy.vn"
+      );
+      const hasNewTeacher = cleaned.some(
+        (a) => a.email.toLowerCase() === "huynl5727@gmail.com"
+      );
+      const migrated = hasNewTeacher ? cleaned : [SEED_ACCOUNTS[0], ...cleaned];
+      window.localStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(migrated));
+      return migrated;
+    }
+    return list;
   } catch {
     return SEED_ACCOUNTS;
   }
@@ -154,10 +169,14 @@ export async function syncAccountsFromCloud(): Promise<AccountRecord[]> {
   const cloud = await fetchCloudAccounts();
   if (!cloud || cloud.length === 0) return local;
 
-  // Merge cloud accounts with seed accounts (cloud wins on matching email)
+  // Merge cloud accounts with seed accounts (cloud wins on matching email, drop deprecated old teacher email)
   const map = new Map<string, AccountRecord>();
   for (const s of SEED_ACCOUNTS) map.set(s.email.toLowerCase(), s);
-  for (const c of cloud) map.set(c.email.toLowerCase(), c);
+  for (const c of cloud) {
+    const emailKey = c.email.toLowerCase();
+    if (emailKey === "thayhuy@lophoathayhuy.vn") continue;
+    map.set(emailKey, c);
+  }
   const merged = Array.from(map.values());
   saveAccounts(merged);
   return merged;

@@ -79,23 +79,23 @@ export function NotebookSidebar({
     href?: string;
   }) => {
     const isActive = activeNavId === item.id;
-    const baseCls = `group w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-[14px] text-[13.5px] transition-all duration-200 cursor-pointer ${
+    const baseCls = `group w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-[16px] text-[15.5px] transition-all duration-200 cursor-pointer ${
       isActive
         ? dark
-          ? "bg-[#3C372E] border-[1.5px] border-[#8A7F6B] font-extrabold text-[#FAF7F0] shadow-[0_2px_0_rgba(0,0,0,0.25)]"
-          : "bg-[#EAE2CE] border-[1.5px] border-[#5B5343] font-extrabold text-[#1E1D19] shadow-[0_2px_0_rgba(32,31,27,0.12)]"
+          ? "bg-[#1B2845] border-2 border-sky-400/70 font-extrabold text-[#F8FAFC] shadow-[0_3px_0_rgba(0,0,0,0.3)]"
+          : "bg-[#EAE2CE] border-2 border-[#5B5343] font-extrabold text-[#1E1D19] shadow-[0_3px_0_rgba(32,31,27,0.14)]"
         : dark
-        ? "border-[1.5px] border-transparent font-bold text-[#CFC9BC] hover:bg-[#343029]"
-        : "border-[1.5px] border-transparent font-bold text-[#3B3831] hover:bg-[#ECE7DA]/80"
+        ? "border-2 border-transparent font-bold text-[#CBD5E1] hover:bg-[#182540]"
+        : "border-2 border-transparent font-bold text-[#3B3831] hover:bg-[#ECE7DA]/80"
     }`;
 
     const content = (
       <>
-        <span className="flex items-center gap-3 min-w-0">
+        <span className="flex items-center gap-3.5 min-w-0">
           <img
             src={item.icon}
             alt={item.label}
-            className="w-8 h-8 rounded-[10px] object-contain shrink-0 drop-shadow-[0_2px_3px_rgba(32,31,27,0.1)] group-hover:scale-110 group-hover:-rotate-3 transition-transform"
+            className="w-10 h-10 rounded-[12px] object-contain shrink-0 drop-shadow-[0_3px_4px_rgba(32,31,27,0.12)] group-hover:scale-110 group-hover:-rotate-3 transition-transform"
           />
           <span className="truncate">{item.label}</span>
         </span>
@@ -123,18 +123,18 @@ export function NotebookSidebar({
   };
 
   return (
-    <aside className="hidden lg:flex fixed inset-y-0 left-0 z-30 w-[252px] p-3">
+    <aside className="hidden lg:flex fixed inset-y-0 left-0 z-30 w-[274px] p-3">
       <div
-        className={`w-full h-full rounded-[26px] border paper-grain shadow-[0_8px_28px_-10px_rgba(32,31,27,0.12)] flex flex-col overflow-hidden ${sheetBg}`}
+        className={`w-full h-full rounded-[26px] border-2 paper-grain shadow-[0_8px_28px_-10px_rgba(32,31,27,0.14)] flex flex-col overflow-hidden ${sheetBg}`}
       >
         {/* 4 Punched Binder Holes at Top (Loose-leaf notebook style) */}
         <div className="flex items-center justify-evenly pt-3.5 pb-1 px-4 shrink-0">
           {[0, 1, 2, 3].map((i) => (
             <span
               key={i}
-              className={`w-3 h-3 rounded-full border ${
+              className={`w-3.5 h-3.5 rounded-full border ${
                 dark
-                  ? "bg-[#1F1D19] border-[#3E3A33] shadow-inner"
+                  ? "bg-[#0B1120] border-[#243659] shadow-inner"
                   : "bg-[#E8E2D5] border-[#D8D0C0] shadow-[inset_0_1.5px_2px_rgba(0,0,0,0.14)]"
               }`}
             />
@@ -142,7 +142,7 @@ export function NotebookSidebar({
         </div>
 
         {/* Horizontal Brand Logo */}
-        <div className="px-5 pt-2 pb-3 shrink-0">
+        <div className="px-5 pt-2.5 pb-3.5 shrink-0">
           <Link
             href="/"
             className="block hover:opacity-90 transition-opacity"
@@ -151,7 +151,7 @@ export function NotebookSidebar({
             <img
               src="/images/sidebar/logo-ngang.png"
               alt="Lớp Hóa Thầy Huy"
-              className="w-full max-h-10 object-contain object-left"
+              className="w-full max-h-12 object-contain object-left"
             />
           </Link>
         </div>
@@ -159,9 +159,9 @@ export function NotebookSidebar({
         {/* Scrollable Navigation Groups */}
         <nav
           aria-label="Điều hướng sổ tay"
-          className="flex-1 overflow-y-auto px-3 pb-3 space-y-1"
+          className="flex-1 overflow-y-auto px-3 pb-3 space-y-1.5"
         >
-          <div className="space-y-1">{GROUP_1.map(renderItem)}</div>
+          <div className="space-y-1.5">{GROUP_1.map(renderItem)}</div>
 
           <hr
             className={`my-3 mx-2 border-t ${

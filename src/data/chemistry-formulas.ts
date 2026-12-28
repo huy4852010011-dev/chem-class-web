@@ -203,6 +203,14 @@ export const CHEMISTRY_FORMULA_GROUPS: ChemFormulaGroup[] = [
         variables:
           "Tính theo chất phản ứng hết; khối lượng sản phẩm thực tế luôn ≤ lý thuyết.",
       },
+      {
+        id: "f11-5b",
+        name: "Độ rượu (Độ cồn) & Khối lượng Ethanol nguyên chất",
+        formula: "Do ruou = (V_C2H5OH / V_dd) * 100 | m = V * D",
+        latex: String.raw`\text{Độ cồn} = \dfrac{V_{\text{C}_2\text{H}_5\text{OH}}}{V_{\text{dd}}} \times 100 \qquad\Big|\qquad m = V \cdot D`,
+        variables:
+          "Khối lượng riêng của ethanol nguyên chất thường lấy D = 0,8 g/mL (hoặc 0,789 g/mL).",
+      },
     ],
   },
   {
@@ -299,6 +307,15 @@ export const CHEMISTRY_FORMULA_GROUPS: ChemFormulaGroup[] = [
         latex: String.raw`n_{\text{HCl}} = n_{-\text{NH}_2} \qquad\Big|\qquad n_{\text{NaOH}} = n_{-\text{COOH}}`,
         variables:
           "Gly (75)  •  Ala (89)  •  Val (117)  •  Lys (146: 2 NH₂)  •  Glu (147: 2 COOH)",
+      },
+      {
+        id: "f12-5b",
+        name: "Phân tử khối & Thủy phân Peptide mạch hở (k gốc α-amino acid)",
+        formula: "M_peptide = sum M_aa - 18*(k-1) | n_NaOH = k * n_peptide",
+        latex: String.raw`M_{\text{peptide}} = \sum M_{\text{aa}} - 18(k - 1) \qquad\Big|\qquad n_{\text{H}_2\text{O}\text{ (thủy phân)}} = (k - 1)\,n_{\text{peptide}}`,
+        variables:
+          "k gốc α-amino acid (1 NH₂, 1 COOH) liên kết bởi (k − 1) liên kết peptide –CO–NH–.",
+        tip: "Mẹo nhanh: Khi thủy phân hoàn toàn k-peptide bằng NaOH tạo muối và đúng 1 mol H₂O (nếu các gốc chỉ có 1 COOH).",
       },
     ],
   },

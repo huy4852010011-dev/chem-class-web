@@ -118,7 +118,7 @@ export default function TeacherDashboardPage() {
             Cổng Quản lý Giáo viên
           </h1>
           <p className="text-sm font-medium text-[#64748B]">
-            Khu vực này chỉ dành cho tài khoản Giảng viên (`thayhuy@lophoathayhuy.vn`). Vui lòng đăng nhập để quản lý lớp học.
+            Khu vực này chỉ dành cho tài khoản Giảng viên (`huynl5727@gmail.com`). Vui lòng đăng nhập để quản lý lớp học.
           </p>
           <Link
             href="/auth"
@@ -147,7 +147,7 @@ export default function TeacherDashboardPage() {
         activeTab={activeTab}
         onSelect={setActiveTab}
         teacherName={session?.name || user?.name || "Thầy Huy"}
-        teacherEmail={session?.email || "thayhuy@lophoathayhuy.vn"}
+        teacherEmail={session?.email || "huynl5727@gmail.com"}
         pendingGradingCount={pendingGradingCount}
         studentCount={students.length}
         onLogout={handleLogout}

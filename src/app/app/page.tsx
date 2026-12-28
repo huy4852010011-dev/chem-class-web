@@ -54,7 +54,7 @@ const MOBILE_ALL_MODULES: {
   { id: "knowledge", label: "Sơ đồ tư duy", desc: "Cây kiến thức theo chương", icon: "/images/sidebar/nav-4.png" },
   { id: "iupac", label: "Bảng tuần hoàn", desc: "118 nguyên tố & 3D", icon: "/images/sidebar/nav-5.png" },
   { id: "exam", label: "Đề THPTQG", desc: "Luyện đề 3 phần 2025+", icon: "/images/sidebar/nav-7.png" },
-  { id: "rewards", label: "Đổi quà 💎", desc: "Hình nền 3D & Vòng avatar", icon: "/images/sidebar/nav-11.png" },
+  { id: "rewards", label: "Đổi quà 💎", desc: "Nền hồ sơ & Vòng avatar", icon: "/images/sidebar/nav-11.png" },
   { id: "profile", label: "Hồ sơ & Mật khẩu", desc: "Thông tin & Đổi mật khẩu", icon: "/images/sidebar/nav-9.png" },
 ];
 
@@ -80,7 +80,7 @@ export default function AioWorkspacePage() {
   const [equippedFrame, setEquippedFrame] = useState("frame-classic");
   const [equippedTitle, setEquippedTitle] = useState("title-default");
   const [avatarUrl, setAvatarUrl] = useState("/images/sidebar/avatar.png");
-  const [shopInitialCat, setShopInitialCat] = useState<"all" | "frame">("all");
+  const [shopInitialCat, setShopInitialCat] = useState<"bg-3d" | "frame">("bg-3d");
   const [checkedInToday, setCheckedInToday] = useState(false);
   const [doneTaskIds, setDoneTaskIds] = useState<string[]>([]);
   const [doneLessonCount, setDoneLessonCount] = useState(0);
@@ -292,13 +292,11 @@ export default function AioWorkspacePage() {
     );
   }
 
-  const equippedBgItem = getShopItemById(equippedBg);
-
   return (
     <div
       className={`relative min-h-screen font-notebook-body paper-grain transition-colors duration-300 ${
         dark
-          ? "bg-[#23211D] text-[#F4F1EA]"
+          ? "bg-[#0B1120] text-[#F1F5F9]"
           : "bg-[#F6F6F2] text-[#201F1B]"
       }`}
       style={
@@ -306,15 +304,10 @@ export default function AioWorkspacePage() {
           ? undefined
           : {
               backgroundImage:
-                equippedBgItem?.cssBg ||
-                equippedBgItem?.previewStyle ||
                 "radial-gradient(circle at 60% 3%, rgba(227, 218, 196, 0.45) 0%, transparent 28%), radial-gradient(circle at 24% 30%, rgba(226, 234, 246, 0.35) 0%, transparent 26%)",
             }
       }
     >
-      {/* Live 3D Animated Wallpaper Canvas (when a 3D wallpaper is equipped!) */}
-      {!dark && <WorkspaceWallpaper3D wallpaperId={equippedBg} />}
-
       {/* Loose-Leaf Scrapbook Left Sidebar (Desktop) */}
       <NotebookSidebar
         activeTab={tab}
@@ -330,7 +323,7 @@ export default function AioWorkspacePage() {
       />
 
       {/* Right Main Workspace Column */}
-      <div className="relative z-10 lg:pl-[256px] min-h-screen flex flex-col">
+      <div className="relative z-10 lg:pl-[278px] min-h-screen flex flex-col">
         {/* Topbar: Dedicated AIO Scrapbook Mobile Header (<lg) + Desktop Utility Topbar (lg+) */}
         <header
           className={`sticky top-0 z-20 px-3.5 sm:px-8 pt-3 pb-2.5 flex items-center justify-between gap-2 backdrop-blur-md lg:backdrop-blur-none transition-colors ${
@@ -545,6 +538,7 @@ export default function AioWorkspacePage() {
               completedLessonsCount={doneLessonCount}
               gradeGoal={gradeGoal}
               avatarUrl={avatarUrl}
+              equippedBg={equippedBg}
               equippedFrame={equippedFrame}
               equippedTitle={equippedTitle}
               onOpenRewardsShop={() => {
@@ -696,8 +690,8 @@ export default function AioWorkspacePage() {
               </button>
             </div>
 
-            {/* 2-Column Grid of All 11 Modules */}
-            <div className="overflow-y-auto p-4 pb-8 grid grid-cols-2 gap-2.5">
+            {/* 2-Column Chunky Notebook Grid of Modules */}
+            <div className="overflow-y-auto p-4 pb-8 grid grid-cols-2 gap-3 font-notebook-body">
               {MOBILE_ALL_MODULES.map((m) => {
                 const isActive = tab === m.id;
                 return (
@@ -708,26 +702,26 @@ export default function AioWorkspacePage() {
                       handleNavigateTab(m.id);
                       setMobileMenuOpen(false);
                     }}
-                    className={`flex items-center gap-2.5 p-3 rounded-2xl border text-left transition-all cursor-pointer active:scale-[0.98] ${
+                    className={`flex items-center gap-3 p-3.5 sm:p-4 rounded-[22px] border-2 text-left transition-all cursor-pointer active:translate-y-0.5 ${
                       isActive
                         ? dark
-                          ? "bg-[#353129] border-amber-400/50"
-                          : "bg-white border-[#3B82F6] shadow-xs"
+                          ? "bg-[#1B2845] border-sky-400/70 shadow-[0_3px_0_rgba(56,189,248,0.2)]"
+                          : "bg-[#EFF6FF] border-[#2563EB] shadow-[0_3px_0_rgba(37,99,235,0.2)]"
                         : dark
-                        ? "bg-[#2B2823] border-[#3E3A33]"
-                        : "bg-white/90 border-[#E5DFD2]"
+                        ? "bg-[#111A2E] border-[#243659] shadow-[0_3px_0_rgba(0,0,0,0.3)]"
+                        : "bg-[#FFFDF8] border-[#E4DCCB] shadow-[0_3px_0_rgba(32,31,27,0.08)]"
                     }`}
                   >
                     <img
                       src={m.icon}
                       alt={m.label}
-                      className="w-8 h-8 object-contain shrink-0"
+                      className="w-11 h-11 object-contain shrink-0 drop-shadow-[0_3px_4px_rgba(32,31,27,0.12)]"
                     />
                     <div className="min-w-0">
-                      <div className="text-xs font-extrabold leading-tight truncate">
+                      <div className="font-notebook-display text-[14.5px] sm:text-[15.5px] font-extrabold leading-tight truncate">
                         {m.label}
                       </div>
-                      <div className="text-[10px] font-semibold text-[#6B675E] dark:text-[#A9A396] truncate mt-0.5">
+                      <div className="text-[11.5px] sm:text-[12px] font-bold text-[#5C574D] dark:text-[#94A3B8] truncate mt-0.5">
                         {m.desc}
                       </div>
                     </div>
@@ -739,7 +733,7 @@ export default function AioWorkspacePage() {
                 <Link
                   href="/dashboard/teacher"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="col-span-2 flex items-center justify-center gap-2 p-3 rounded-2xl bg-[#2563EB] text-white text-xs font-extrabold shadow-xs"
+                  className="col-span-2 flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-[#2563EB] text-white text-[14px] font-extrabold shadow-[0_3px_0_#1E40AF]"
                 >
                   <span>Chuyển sang Cổng Quản lý Giáo viên →</span>
                 </Link>
@@ -748,13 +742,13 @@ export default function AioWorkspacePage() {
               <Link
                 href="/"
                 onClick={() => setMobileMenuOpen(false)}
-                className={`col-span-2 flex items-center justify-center gap-2 p-2.5 rounded-2xl border text-xs font-bold ${
+                className={`col-span-2 flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl border-2 text-[13.5px] font-extrabold ${
                   dark
-                    ? "border-[#3E3A33] text-[#C8C2B6]"
-                    : "border-[#E5DFD2] text-[#6B675E] bg-white/70"
+                    ? "bg-[#111A2E] border-[#243659] text-[#CBD5E1]"
+                    : "bg-[#FFFDF8] border-[#E4DCCB] text-[#3B3831] shadow-[0_3px_0_rgba(32,31,27,0.06)]"
                 }`}
               >
-                <Home className="w-3.5 h-3.5" />
+                <Home className="w-4 h-4" />
                 <span>Về trang giới thiệu Lớp Hóa Thầy Huy</span>
               </Link>
             </div>

@@ -30,14 +30,13 @@ interface RewardsShopTabProps {
   equippedBg: string;
   equippedFrame: string;
   equippedTitle: string;
-  initialCategory?: ShopCategory | "all";
+  initialCategory?: ShopCategory;
   onToast: (msg: string) => void;
 }
 
-const TABS: { id: ShopCategory | "all"; label: string }[] = [
-  { id: "all", label: "✨ Tất cả quà" },
-  { id: "bg-3d", label: "🌌 Hình nền 3D Động" },
-  { id: "bg-static", label: "🖼️ Hình nền Tĩnh (Giá rẻ)" },
+const TABS: { id: ShopCategory; label: string }[] = [
+  { id: "bg-3d", label: "🌌 Nền Hồ sơ 3D" },
+  { id: "bg-static", label: "🎨 Nền Hồ sơ Tĩnh" },
   { id: "frame", label: "💍 Vòng Khung Avatar" },
   { id: "title", label: "🏷️ Danh hiệu" },
 ];
@@ -51,16 +50,13 @@ export function RewardsShopTab({
   equippedBg,
   equippedFrame,
   equippedTitle,
-  initialCategory = "all",
+  initialCategory = "bg-3d",
   onToast,
 }: RewardsShopTabProps) {
-  const [cat, setCat] = useState<ShopCategory | "all">(initialCategory);
+  const [cat, setCat] = useState<ShopCategory>(initialCategory);
   const [gachaRolling, setGachaRolling] = useState(false);
 
-  const visibleItems =
-    cat === "all"
-      ? SHOP_ITEMS
-      : SHOP_ITEMS.filter((it) => it.category === cat);
+  const visibleItems = SHOP_ITEMS.filter((it) => it.category === cat);
 
   const isEquipped = (item: ShopItem) => {
     if (item.category === "bg-static" || item.category === "bg-3d") {
@@ -80,7 +76,12 @@ export function RewardsShopTab({
     const owned = ownedItems.includes(item.id) || item.price === 0;
     if (owned) {
       equipShopItem(getSlot(item), item.id);
-      onToast(`✨ Đã trang bị "${item.name}" ngay lập tức!`);
+      const isBg = item.category === "bg-3d" || item.category === "bg-static";
+      onToast(
+        isBg
+          ? `✨ Đã áp dụng "${item.name}" làm nền Thẻ Hồ sơ của em!`
+          : `✨ Đã trang bị "${item.name}" ngay lập tức!`
+      );
       return;
     }
     const res = purchaseShopItem(item.id, item.price);
@@ -134,59 +135,70 @@ export function RewardsShopTab({
   };
 
   const cardBg = dark
-    ? "bg-[#2A2722]/95 border-[#3E3A33] text-[#F4F1EA]"
-    : "bg-[#FDFCF9]/95 border-[#E4DEC9] text-[#201F1B]";
-  const mutedText = dark ? "text-[#A9A396]" : "text-[#6B675E]";
+    ? "bg-[#111A2E] border-2 border-[#243659] text-[#F1F5F9] shadow-[0_4px_0_rgba(0,0,0,0.35)]"
+    : "bg-[#FFFDF8] border-2 border-[#E4DCCB] text-[#201F1B] shadow-[0_4px_0_rgba(32,31,27,0.08)]";
+  const mutedText = dark ? "text-[#94A3B8]" : "text-[#5C574D]";
 
   return (
-    <div className="space-y-6 pb-12">
+    <div className="space-y-6 pb-12 font-notebook-body">
       {/* Top Diamond Wallet Banner */}
       <div
-        className={`rounded-[26px] border-2 p-5 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-5 ${
+        className={`relative rounded-[28px] border-2 p-5 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-5 ${
           dark
-            ? "bg-[#2A2722]/95 border-[#464138] text-[#F4F1EA]"
-            : "bg-gradient-to-r from-[#EFF6FF] via-[#FDFCF9] to-[#FFF5F8] border-[#CFE3F8] text-[#1E293B] shadow-[0_6px_0_#CFE3F8]"
+            ? "bg-[#111A2E] border-[#243659] text-[#F1F5F9] shadow-[0_4px_0_rgba(0,0,0,0.35)]"
+            : "bg-[#FFFDF8] border-[#E4DCCB] text-[#201F1B] shadow-[0_5px_0_rgba(32,31,27,0.08)]"
         }`}
+        style={
+          dark
+            ? undefined
+            : {
+                backgroundImage:
+                  "radial-gradient(rgba(180,165,140,0.16) 1px, transparent 1px)",
+                backgroundSize: "18px 18px",
+              }
+        }
       >
-        <div className="space-y-1.5">
-          <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#DBEAFE] text-[#1D4ED8] text-xs font-extrabold">
-            <Gem className="w-3.5 h-3.5" />
+        <span className="hidden sm:block absolute -top-2.5 left-8 w-16 h-4 rounded-sm bg-[#F9A8D4] opacity-90 -rotate-2" />
+
+        <div className="space-y-2">
+          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#DBEAFE] text-[#1D4ED8] text-[13px] font-extrabold">
+            <Gem className="w-4 h-4" />
             <span>Cửa Hàng Đổi Quà Kim Cương • Lớp Hóa Thầy Huy</span>
           </span>
-          <h1 className="font-notebook-display text-2xl sm:text-3xl font-extrabold">
-            Đổi Hình nền 3D, Vòng Avatar & Quà Hay Ho
+          <h1 className="font-notebook-display text-[26px] sm:text-[32px] font-extrabold leading-tight">
+            Trang Trí Thẻ Hồ Sơ: Nền, Khung Avatar &amp; Danh Hiệu
           </h1>
-          <p className={`text-xs sm:text-sm font-semibold ${mutedText}`}>
-            Tích lũy <strong>💎 Kim cương</strong> mỗi khi điểm danh (+15💎), làm trạm nhiệm vụ (+10💎), hoàn thành bài học & nộp bài tập (+25💎) để trang trí góc học tập thật đẹp!
+          <p className={`text-[14.5px] sm:text-[15px] font-bold leading-relaxed ${mutedText}`}>
+            Đổi <strong>💎 Kim cương</strong> để chọn <strong>Nền riêng cho Thẻ Hồ sơ</strong>, Vòng Avatar và Danh hiệu — nền trang học vẫn giữ nguyên sạch đẹp!
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 shrink-0">
-          <div className="rounded-2xl bg-gradient-to-br from-[#0EA5E9] to-[#2563EB] text-white px-5 py-3 shadow-md flex items-center gap-3">
-            <Gem className="w-7 h-7 text-sky-100" />
+        <div className="grid grid-cols-2 sm:flex items-center gap-3 shrink-0">
+          <div className="rounded-2xl bg-gradient-to-br from-[#0EA5E9] to-[#2563EB] text-white px-4 sm:px-5 py-3.5 shadow-[0_4px_0_#1D4ED8] flex items-center gap-3">
+            <Gem className="w-7 h-7 text-sky-100 shrink-0" />
             <div>
               <div className="font-notebook-display text-2xl font-extrabold leading-none">
                 {diamonds}
               </div>
-              <div className="text-[11px] font-bold text-sky-100 mt-0.5">
-                Kim cương hiện có
+              <div className="text-[12px] font-extrabold text-sky-100 mt-1">
+                Kim cương
               </div>
             </div>
           </div>
 
           <div
-            className={`rounded-2xl border px-4 py-3 flex items-center gap-2.5 ${
+            className={`rounded-2xl border-2 px-4 py-3.5 flex items-center gap-2.5 shadow-[0_3px_0_rgba(32,31,27,0.06)] ${
               dark
-                ? "bg-[#23211D] border-[#3E3A33]"
-                : "bg-white border-[#E4DEC9]"
+                ? "bg-[#16223B] border-[#243659]"
+                : "bg-[#FFFBEB] border-[#FDE68A]"
             }`}
           >
-            <Shield className="w-6 h-6 text-amber-500" />
+            <Shield className="w-6 h-6 text-amber-500 shrink-0" />
             <div>
-              <div className="font-notebook-display text-xl font-extrabold leading-none">
+              <div className="font-notebook-display text-2xl font-extrabold leading-none">
                 {streakShields}
               </div>
-              <div className={`text-[11px] font-bold mt-0.5 ${mutedText}`}>
+              <div className={`text-[12px] font-extrabold mt-1 ${mutedText}`}>
                 Khiên chuỗi
               </div>
             </div>
@@ -197,21 +209,21 @@ export function RewardsShopTab({
       {/* Fun Special Perks Row: Mystery Box Gacha + Streak Shield */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div
-          className={`rounded-[24px] border-2 p-5 flex items-center justify-between gap-4 ${
+          className={`rounded-[26px] border-2 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-[0_4px_0_rgba(32,31,27,0.07)] ${
             dark
-              ? "bg-[#2E2635] border-[#523E66]"
-              : "bg-gradient-to-r from-[#FFF0F6] to-[#F5F0FF] border-[#F3C4DC]"
+              ? "bg-[#161D35] border-[#3B2E5A]"
+              : "bg-[#FFF0F6] border-[#F3C4DC]"
           }`}
         >
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#BE185D]">
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-1.5 text-[13px] font-extrabold text-[#BE185D] dark:text-pink-300">
               <Dices className="w-4 h-4" />
               <span>Hộp Quà Bí Ẩn Hóa Học</span>
             </div>
-            <h2 className="font-notebook-display text-lg font-extrabold">
+            <h2 className="font-notebook-display text-lg sm:text-xl font-extrabold leading-snug">
               Quay nhận 25–90 💎 hoặc Khiên Chuỗi!
             </h2>
-            <p className={`text-xs font-semibold ${mutedText}`}>
+            <p className={`text-[14px] font-semibold ${mutedText}`}>
               Thử vận may sau khi học xong — cơ hội nổ hũ tới 90 Kim cương!
             </p>
           </div>
@@ -220,35 +232,35 @@ export function RewardsShopTab({
             whileTap={{ scale: 0.94 }}
             animate={gachaRolling ? { rotate: [0, -12, 12, -8, 8, 0] } : undefined}
             onClick={handleOpenMysteryBox}
-            className="px-4 py-3 rounded-2xl bg-gradient-to-r from-[#EC4899] to-[#8B5CF6] text-white text-xs font-extrabold shadow-md hover:brightness-105 cursor-pointer shrink-0"
+            className="w-full sm:w-auto px-5 py-3.5 rounded-2xl bg-gradient-to-r from-[#EC4899] to-[#8B5CF6] text-white text-[14px] font-extrabold shadow-[0_4px_0_#9D174D] active:translate-y-0.5 hover:brightness-105 cursor-pointer shrink-0"
           >
             {gachaRolling ? "Đang mở..." : "Mở hộp • 35 💎"}
           </motion.button>
         </div>
 
         <div
-          className={`rounded-[24px] border-2 p-5 flex items-center justify-between gap-4 ${
+          className={`rounded-[26px] border-2 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-[0_4px_0_rgba(32,31,27,0.07)] ${
             dark
-              ? "bg-[#2D2A22] border-[#544A34]"
-              : "bg-gradient-to-r from-[#FFFBEB] to-[#FFF7ED] border-[#FDE68A]"
+              ? "bg-[#1A2135] border-[#4A3D22]"
+              : "bg-[#FFFBEB] border-[#FDE0A6]"
           }`}
         >
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#B45309]">
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-1.5 text-[13px] font-extrabold text-[#B45309] dark:text-amber-300">
               <Shield className="w-4 h-4" />
               <span>Vật phẩm bảo vệ</span>
             </div>
-            <h2 className="font-notebook-display text-lg font-extrabold">
+            <h2 className="font-notebook-display text-lg sm:text-xl font-extrabold leading-snug">
               Khiên Bảo Vệ Chuỗi Lửa
             </h2>
-            <p className={`text-xs font-semibold ${mutedText}`}>
+            <p className={`text-[14px] font-semibold ${mutedText}`}>
               Giữ nguyên ngọn lửa 3D nếu lỡ bận thi 1 ngày chưa kịp điểm danh.
             </p>
           </div>
           <button
             type="button"
             onClick={handleBuyShield}
-            className="px-4 py-3 rounded-2xl bg-[#F59E0B] text-white text-xs font-extrabold shadow-md hover:bg-[#D97706] cursor-pointer shrink-0"
+            className="w-full sm:w-auto px-5 py-3.5 rounded-2xl bg-[#F59E0B] text-white text-[14px] font-extrabold shadow-[0_4px_0_#B45309] active:translate-y-0.5 hover:bg-[#D97706] cursor-pointer shrink-0"
           >
             Đổi ngay • 40 💎
           </button>
@@ -256,18 +268,18 @@ export function RewardsShopTab({
       </div>
 
       {/* Category Filter Tabs */}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex items-center gap-2 overflow-x-auto pb-1">
         {TABS.map((t) => (
           <button
             key={t.id}
             type="button"
             onClick={() => setCat(t.id)}
-            className={`px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold cursor-pointer transition-all ${
+            className={`px-4 py-2.5 rounded-2xl border-2 text-[14px] font-extrabold shrink-0 cursor-pointer transition-all ${
               cat === t.id
-                ? "bg-[#2563EB] text-white shadow-sm"
+                ? "bg-[#2563EB] border-[#2563EB] text-white shadow-[0_3px_0_#1E40AF]"
                 : dark
-                ? "bg-[#2A2722] border border-[#3E3A33] text-[#CFC9BC]"
-                : "bg-white border border-[#DCE7F5] text-[#475569] hover:bg-[#EFF6FF]"
+                ? "bg-[#111A2E] border-[#243659] text-[#CBD5E1]"
+                : "bg-[#FFFDF8] border-[#E4DCCB] text-[#3B3831] shadow-[0_3px_0_rgba(32,31,27,0.05)]"
             }`}
           >
             {t.label}
@@ -318,22 +330,22 @@ export function RewardsShopTab({
                     <div className="flex flex-col items-center gap-1 text-[#1E3A8A]">
                       <Sparkles className="w-6 h-6 animate-pulse text-[#7C3AED]" />
                       <span className="text-[11px] font-extrabold bg-white/85 px-2.5 py-0.5 rounded-full">
-                        Hiệu ứng 3D Chuyển động
+                        Nền Hồ sơ 3D
                       </span>
                     </div>
                   ) : (
                     <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#334155] bg-white/80 px-3 py-1 rounded-full">
                       <ImageIcon className="w-3.5 h-3.5" />
-                      <span>Hình nền Tĩnh</span>
+                      <span>Nền Hồ sơ Tĩnh</span>
                     </div>
                   )}
                 </div>
 
                 <div>
-                  <h3 className="text-sm font-extrabold leading-snug">
+                  <h3 className="font-notebook-display text-[16px] font-extrabold leading-snug">
                     {item.name}
                   </h3>
-                  <p className={`text-xs font-semibold mt-1 leading-relaxed ${mutedText}`}>
+                  <p className={`text-[13.5px] font-semibold mt-1 leading-relaxed ${mutedText}`}>
                     {item.desc}
                   </p>
                 </div>
@@ -343,14 +355,14 @@ export function RewardsShopTab({
               <button
                 type="button"
                 onClick={() => handleBuyOrEquip(item)}
-                className={`w-full py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                className={`w-full py-3 px-4 rounded-2xl border-2 text-[14px] font-extrabold flex items-center justify-center gap-1.5 transition-all active:translate-y-0.5 cursor-pointer ${
                   active
-                    ? "bg-emerald-600 text-white"
+                    ? "bg-[#059669] border-[#059669] text-white shadow-[0_3px_0_#047857]"
                     : owned
-                    ? "bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE] hover:bg-[#DBEAFE]"
+                    ? "bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE] hover:bg-[#DBEAFE]"
                     : diamonds >= item.price
-                    ? "bg-[#2563EB] text-white hover:bg-[#1D4ED8] shadow-xs"
-                    : "bg-slate-200 text-slate-500 hover:bg-slate-300"
+                    ? "bg-[#2563EB] border-[#2563EB] text-white hover:bg-[#1D4ED8] shadow-[0_3px_0_#1E40AF]"
+                    : "bg-slate-200 border-slate-300 text-slate-500"
                 }`}
               >
                 {active ? (

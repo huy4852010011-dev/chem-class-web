@@ -50,34 +50,34 @@ export function IupacAudioTab({ dark, onGainXp }: IupacAudioTabProps) {
   return (
     <div className="space-y-5">
       {/* Sub-view switcher: Full 118 Periodic Table (default) vs Activity Series */}
-      <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+      <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 font-notebook-body">
         <button
           type="button"
           onClick={() => setSubView("table")}
-          className={`px-3 sm:px-4 py-2 rounded-full text-xs font-extrabold cursor-pointer transition-all truncate ${
+          className={`px-4 py-2.5 rounded-2xl border-2 text-[14px] font-extrabold cursor-pointer transition-all active:translate-y-0.5 truncate ${
             subView === "table"
-              ? "bg-[#2563EB] text-white shadow-sm"
+              ? "bg-[#2563EB] border-[#2563EB] text-white shadow-[0_3px_0_#1E40AF]"
               : dark
-              ? "bg-[#2B2823] border border-[#3E3A33] text-[#CFC9BC]"
-              : "bg-white border border-[#E5DFD2] text-[#475569]"
+              ? "bg-[#111A2E] border-[#243659] text-[#CBD5E1]"
+              : "bg-[#FFFDF8] border-[#E4DCCB] text-[#3B3831] shadow-[0_3px_0_rgba(32,31,27,0.06)]"
           }`}
         >
           <span className="sm:hidden">⚛️ Bảng Tuần Hoàn</span>
-          <span className="hidden sm:inline">⚛️ Bảng Tuần Hoàn 118 Nguyên Tố (3D &amp; Phát âm)</span>
+          <span className="hidden sm:inline">⚛️ Bảng Tuần Hoàn 118 Nguyên Tố</span>
         </button>
         <button
           type="button"
           onClick={() => setSubView("activity")}
-          className={`px-3 sm:px-4 py-2 rounded-full text-xs font-extrabold cursor-pointer transition-all truncate ${
+          className={`px-4 py-2.5 rounded-2xl border-2 text-[14px] font-extrabold cursor-pointer transition-all active:translate-y-0.5 truncate ${
             subView === "activity"
-              ? "bg-[#2563EB] text-white shadow-sm"
+              ? "bg-[#2563EB] border-[#2563EB] text-white shadow-[0_3px_0_#1E40AF]"
               : dark
-              ? "bg-[#2B2823] border border-[#3E3A33] text-[#CFC9BC]"
-              : "bg-white border border-[#E5DFD2] text-[#475569]"
+              ? "bg-[#111A2E] border-[#243659] text-[#CBD5E1]"
+              : "bg-[#FFFDF8] border-[#E4DCCB] text-[#3B3831] shadow-[0_3px_0_rgba(32,31,27,0.06)]"
           }`}
         >
           <span className="sm:hidden">🔊 Dãy Hoạt Động</span>
-          <span className="hidden sm:inline">🔊 Dãy Hoạt Động Kim Loại &amp; Phát âm nhanh</span>
+          <span className="hidden sm:inline">🔊 Dãy Hoạt Động Kim Loại &amp; Phát âm</span>
         </button>
       </div>
 

@@ -58,7 +58,7 @@ grant select, insert, update, delete on table public.class_shared_state to anon,
 -- Khởi tạo sẵn tài khoản Giáo viên & 3 học sinh mẫu
 insert into public.class_accounts (id, name, email, password, role, assigned_grade, created_at, password_changed_by_student)
 values
-  ('acc-teacher-huy', 'Thầy Huy (Giảng viên)', 'thayhuy@lophoathayhuy.vn', 'thayhuy123', 'teacher', 12, '2026-01-01', false),
+  ('acc-teacher-huy', 'Thầy Huy (Giảng viên)', 'huynl5727@gmail.com', 'Huy5727', 'teacher', 12, '2026-01-01', false),
   ('acc-hs-10', 'Nguyễn Minh Anh (Lớp 10)', 'hocsinh10@lophoathayhuy.vn', 'hoa10', 'student', 10, '2026-01-05', false),
   ('acc-hs-11', 'Trần Gia Bảo (Lớp 11)', 'hocsinh11@lophoathayhuy.vn', 'hoa11', 'student', 11, '2026-01-06', false),
   ('acc-hs-12', 'Lê Hoàng Nam (Lớp 12)', 'hocsinh12@lophoathayhuy.vn', 'hoa12', 'student', 12, '2026-01-07', false)

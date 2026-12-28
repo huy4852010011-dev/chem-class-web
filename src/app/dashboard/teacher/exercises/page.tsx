@@ -188,7 +188,7 @@ export default function TeacherExercisesManagerPage() {
             Khu vực dành riêng cho Giáo viên
           </h1>
           <p className="text-sm text-[#8C4566]">
-            Vui lòng đăng nhập bằng tài khoản Giáo viên (`thayhuy@lophoathayhuy.vn`) để tải file Word soạn đề 4 dạng và chấm bài học sinh.
+            Vui lòng đăng nhập bằng tài khoản Giáo viên (`huynl5727@gmail.com`) để tải file Word soạn đề 4 dạng và chấm bài học sinh.
           </p>
           <Link
             href="/auth"

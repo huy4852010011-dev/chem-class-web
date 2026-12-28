@@ -476,4 +476,114 @@ export const CHAPTER_MINDMAP_TREES: ChapterMindmapTree[] = [
       },
     ],
   },
+  {
+    id: "mm-10-7",
+    grade: 10,
+    chapterNum: 7,
+    title: "Nhóm Halogen & Muối Halide",
+    summary: "Đơn chất F₂–Cl₂–Br₂–I₂, nước Javel & nhận biết AgNO₃",
+    branches: [
+      {
+        id: "b1",
+        title: "Đơn chất Halogen (Nhóm VIIA)",
+        color: "violet",
+        leaves: [
+          { id: "l1", label: "Trạng thái & Màu sắc", detail: "F₂ khí lục nhạt • Cl₂ khí vàng lục • Br₂ lỏng nâu đỏ • I₂ rắn đen tím (dễ thăng hoa)." },
+          { id: "l2", label: "Tính oxi hóa giảm dần", detail: "F₂ > Cl₂ > Br₂ > I₂; halogen mạnh đẩy yếu khỏi dung dịch muối (trừ F₂)." },
+          { id: "l3", label: "Nước Javel", detail: "Cl₂ + 2NaOH → NaCl + NaClO + H₂O (tẩy trắng & sát khuẩn)." },
+        ],
+      },
+      {
+        id: "b2",
+        title: "Hydrogen Halide & Nhận biết",
+        color: "amber",
+        leaves: [
+          { id: "l4", label: "Tính acid tăng dần", detail: "HF (yếu, ăn mòn thủy tinh SiO₂) < HCl < HBr < HI (mạnh nhất)." },
+          { id: "l5", label: "Nhận biết bằng AgNO₃", detail: "AgF tan • AgCl trắng • AgBr vàng nhạt • AgI vàng đậm." },
+        ],
+      },
+    ],
+  },
+  {
+    id: "mm-11-4",
+    grade: 11,
+    chapterNum: 4,
+    title: "Đại cương Hữu cơ & Phổ IR – MS",
+    summary: "Tách tinh chế, công thức phân tử, phổ hồng ngoại & phổ khối lượng",
+    branches: [
+      {
+        id: "b1",
+        title: "Phương pháp tách & tinh chế",
+        color: "emerald",
+        leaves: [
+          { id: "l1", label: "Chưng cất", detail: "Tách các chất lỏng có nhiệt độ sôi khác nhau (nấu rượu, lọc dầu)." },
+          { id: "l2", label: "Chiết & Kết tinh", detail: "Chiết dựa vào độ tan khác nhau trong 2 dung môi; kết tinh tách chất rắn." },
+          { id: "l3", label: "Sắc kí cột", detail: "Tách hỗn hợp dựa vào tốc độ di chuyển khác nhau trên pha tĩnh." },
+        ],
+      },
+      {
+        id: "b2",
+        title: "Đọc Phổ MS & Phổ IR",
+        color: "pink",
+        leaves: [
+          { id: "l4", label: "Phổ khối lượng (MS)", detail: "Mũi ion phân tử [M⁺] có m/z lớn nhất chính là phân tử khối M." },
+          { id: "l5", label: "Phổ hồng ngoại (IR)", detail: "–OH alcohol: tù rộng 3600–3200 cm⁻¹ • C=O: nhọn mạnh 1750–1670 cm⁻¹." },
+        ],
+      },
+    ],
+  },
+  {
+    id: "mm-11-9",
+    grade: 11,
+    chapterNum: 9,
+    title: "Alcohol – Phenol – Carbonyl – Acid",
+    summary: "Dẫn xuất chứa Oxygen trọng tâm Hóa hữu cơ 11",
+    branches: [
+      {
+        id: "b1",
+        title: "Alcohol & Phenol",
+        color: "blue",
+        leaves: [
+          { id: "l1", label: "Alcohol (R–OH)", detail: "Tác dụng Na (½ H₂), tách nước 170 °C tạo alkene; polyalcohol liền kề hòa tan Cu(OH)₂ xanh lam." },
+          { id: "l2", label: "Phenol (C₆H₅OH)", detail: "Tan trong NaOH, không đổi màu quỳ tím, tạo kết tủa trắng với nước Br₂." },
+        ],
+      },
+      {
+        id: "b2",
+        title: "Aldehyde – Ketone – Carboxylic Acid",
+        color: "amber",
+        leaves: [
+          { id: "l3", label: "Tráng bạc & Iodoform", detail: "RCHO → 2Ag (riêng HCHO → 4Ag); nhóm CH₃CO– + I₂/NaOH → CHI₃↓ vàng." },
+          { id: "l4", label: "Carboxylic Acid", detail: "Quỳ hóa đỏ, sủi CO₂ với NaHCO₃, phản ứng ester hóa thuận nghịch với alcohol." },
+        ],
+      },
+    ],
+  },
+  {
+    id: "mm-12-4",
+    grade: 12,
+    chapterNum: 4,
+    title: "Polymer & Vật liệu Polymer",
+    summary: "Trùng hợp, trùng ngưng, chất dẻo, tơ & cao su",
+    branches: [
+      {
+        id: "b1",
+        title: "Phương pháp tổng hợp",
+        color: "pink",
+        leaves: [
+          { id: "l1", label: "Trùng hợp", detail: "Monomer có nối đôi C=C hoặc vòng kém bền: PE, PP, PVC, PS, PMMA, cao su buna, tơ nitron." },
+          { id: "l2", label: "Trùng ngưng", detail: "Monomer có ≥ 2 nhóm chức tách H₂O: tơ nylon-6,6, tơ lapsan (PET), nhựa PPF." },
+        ],
+      },
+      {
+        id: "b2",
+        title: "Phân loại vật liệu",
+        color: "emerald",
+        leaves: [
+          { id: "l3", label: "Tơ sợi", detail: "Thiên nhiên (bông, tơ tằm) • Bán tổng hợp (visco, cellulose acetate) • Tổng hợp (nylon-6,6, olon)." },
+          { id: "l4", label: "Cao su & Lưu hóa", detail: "Cao su thiên nhiên là polyisoprene; lưu hóa tạo cầu nối –S–S– thành mạch không gian bền nhiệt." },
+        ],
+      },
+    ],
+  },
 ];

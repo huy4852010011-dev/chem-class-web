@@ -164,4 +164,108 @@ export const MOLECULES: MoleculeData[] = [
       { from: "c2", to: "h6", order: 1 },
     ],
   },
+  {
+    id: "ethylene",
+    nameVi: "Etilen (Ethylene)",
+    formula: "C2H4",
+    geometry: "Phẳng tam giác (Trigonal Planar) — lai hóa sp²",
+    bondAngle: "120°",
+    molarMass: "28.05 g/mol",
+    description:
+      "Alkene đơn giản nhất với một liên kết đôi C=C (1 σ + 1 π), toàn bộ 6 nguyên tử nằm trên cùng một mặt phẳng.",
+    natureConnection:
+      "Là hormone thực vật dạng khí giúp hoa nở và trái cây chín tự nhiên; cũng là monomer tổng hợp nhựa PE phổ biến nhất thế giới.",
+    atoms: [
+      { id: "c1", element: "C", x: -0.68, y: 0, z: 0, color: "#7656C8", radius: 0.46 },
+      { id: "c2", element: "C", x: 0.68, y: 0, z: 0, color: "#7656C8", radius: 0.46 },
+      { id: "h1", element: "H", x: -1.3, y: 0.92, z: 0, color: "#F5EFE2", radius: 0.28 },
+      { id: "h2", element: "H", x: -1.3, y: -0.92, z: 0, color: "#F5EFE2", radius: 0.28 },
+      { id: "h3", element: "H", x: 1.3, y: 0.92, z: 0, color: "#F5EFE2", radius: 0.28 },
+      { id: "h4", element: "H", x: 1.3, y: -0.92, z: 0, color: "#F5EFE2", radius: 0.28 },
+    ],
+    bonds: [
+      { from: "c1", to: "c2", order: 2 },
+      { from: "c1", to: "h1", order: 1 },
+      { from: "c1", to: "h2", order: 1 },
+      { from: "c2", to: "h3", order: 1 },
+      { from: "c2", to: "h4", order: 1 },
+    ],
+  },
+  {
+    id: "acetylene",
+    nameVi: "Axetilen (Acetylene)",
+    formula: "C2H2",
+    geometry: "Thẳng (Linear) — lai hóa sp",
+    bondAngle: "180°",
+    molarMass: "26.04 g/mol",
+    description:
+      "Alkyne đầu dãy có liên kết ba C≡C ngắn và giàu năng lượng (1 σ + 2 π), cả 4 nguyên tử nằm thẳng hàng.",
+    natureConnection:
+      "Cháy trong oxygen tỏa nhiệt lượng lên tới 3000 °C, được dùng trong đèn xì hàn cắt kim loại và tổng hợp vinyl chloride (PVC).",
+    atoms: [
+      { id: "c1", element: "C", x: -0.62, y: 0, z: 0, color: "#7656C8", radius: 0.46 },
+      { id: "c2", element: "C", x: 0.62, y: 0, z: 0, color: "#7656C8", radius: 0.46 },
+      { id: "h1", element: "H", x: -1.68, y: 0, z: 0, color: "#F5EFE2", radius: 0.28 },
+      { id: "h2", element: "H", x: 1.68, y: 0, z: 0, color: "#F5EFE2", radius: 0.28 },
+    ],
+    bonds: [
+      { from: "c1", to: "c2", order: 3 },
+      { from: "c1", to: "h1", order: 1 },
+      { from: "c2", to: "h2", order: 1 },
+    ],
+  },
+  {
+    id: "formaldehyde",
+    nameVi: "Fomanđehit (Methanal / Formaldehyde)",
+    formula: "HCHO",
+    geometry: "Phẳng tam giác — nhóm carbonyl C=O phân cực",
+    bondAngle: "120°",
+    molarMass: "30.03 g/mol",
+    description:
+      "Aldehyde đơn giản nhất chứa nhóm C=O liên kết với 2 nguyên tử H, có khả năng tạo tới 4 mol Ag khi tráng bạc.",
+    natureConnection:
+      "Dung dịch 37–40% trong nước gọi là formalin dùng bảo quản mẫu vật sinh học và là nguyên liệu sản xuất nhựa phenol-formaldehyde.",
+    atoms: [
+      { id: "c1", element: "C", x: 0, y: -0.1, z: 0, color: "#7656C8", radius: 0.46 },
+      { id: "o1", element: "O", x: 0, y: 1.15, z: 0, color: "#D8466E", radius: 0.46 },
+      { id: "h1", element: "H", x: -0.95, y: -0.75, z: 0, color: "#F5EFE2", radius: 0.28 },
+      { id: "h2", element: "H", x: 0.95, y: -0.75, z: 0, color: "#F5EFE2", radius: 0.28 },
+    ],
+    bonds: [
+      { from: "c1", to: "o1", order: 2 },
+      { from: "c1", to: "h1", order: 1 },
+      { from: "c1", to: "h2", order: 1 },
+    ],
+  },
+  {
+    id: "acetic-acid",
+    nameVi: "Axit Axetic (Acetic Acid)",
+    formula: "CH3COOH",
+    geometry: "Tứ diện tại C₁, phẳng tam giác tại nhóm –COOH",
+    bondAngle: "109.5° / 120°",
+    molarMass: "60.05 g/mol",
+    description:
+      "Carboxylic acid quen thuộc tạo liên kết hydrogen vòng dimer rất bền giữa các phân tử nên có nhiệt độ sôi cao (118 °C).",
+    natureConnection:
+      "Thành phần tạo vị chua thanh trong giấm ăn (nồng độ 2–5%), được sinh ra tự nhiên nhờ quá trình lên men giấm từ ethanol.",
+    atoms: [
+      { id: "c1", element: "C", x: -1.15, y: 0, z: 0, color: "#7656C8", radius: 0.45 },
+      { id: "c2", element: "C", x: 0.28, y: 0.15, z: 0, color: "#7656C8", radius: 0.45 },
+      { id: "o1", element: "O", x: 0.85, y: 1.25, z: 0, color: "#D8466E", radius: 0.44 },
+      { id: "o2", element: "O", x: 0.98, y: -1.0, z: 0, color: "#D8466E", radius: 0.44 },
+      { id: "h1", element: "H", x: 1.92, y: -0.82, z: 0, color: "#F5EFE2", radius: 0.27 },
+      { id: "h2", element: "H", x: -1.55, y: 1.0, z: 0, color: "#F5EFE2", radius: 0.27 },
+      { id: "h3", element: "H", x: -1.5, y: -0.5, z: 0.88, color: "#F5EFE2", radius: 0.27 },
+      { id: "h4", element: "H", x: -1.5, y: -0.5, z: -0.88, color: "#F5EFE2", radius: 0.27 },
+    ],
+    bonds: [
+      { from: "c1", to: "c2", order: 1 },
+      { from: "c2", to: "o1", order: 2 },
+      { from: "c2", to: "o2", order: 1 },
+      { from: "o2", to: "h1", order: 1 },
+      { from: "c1", to: "h2", order: 1 },
+      { from: "c1", to: "h3", order: 1 },
+      { from: "c1", to: "h4", order: 1 },
+    ],
+  },
 ];

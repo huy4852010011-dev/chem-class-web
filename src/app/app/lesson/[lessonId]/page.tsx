@@ -162,22 +162,22 @@ export default function LessonDetailPage() {
   return (
     <div className="min-h-screen font-notebook-body paper-grain bg-[#F6F6F2] text-[#201F1B] pb-16">
       {/* Top Sticky Bar */}
-      <header className="sticky top-0 z-30 bg-[#F6F6F2]/92 backdrop-blur-md border-b border-[#E5DFD2]">
-        <div className="max-w-[1040px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <header className="sticky top-0 z-30 bg-[#F6F6F2]/94 backdrop-blur-md border-b-2 border-[#E4DCCB]">
+        <div className="max-w-[1080px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-3 min-w-0">
             <Link
               href="/app?tab=roadmap"
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-[#E2DACB] text-xs font-extrabold text-[#201F1B] hover:bg-[#EFECE3] transition-colors shadow-2xs shrink-0"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-[#FFFDF8] border-2 border-[#E4DCCB] text-[13.5px] font-extrabold text-[#201F1B] hover:bg-[#EFECE3] transition-colors shadow-[0_2px_0_rgba(32,31,27,0.06)] shrink-0"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
+              <ArrowLeft className="w-4 h-4" />
               <span>Quay lại Lộ trình</span>
             </Link>
 
-            <div className="hidden sm:flex items-center gap-2 text-xs font-bold text-[#6B675E] truncate">
-              <span className="px-2 py-0.5 rounded-md bg-[#DDEBF8] text-[#1D558F] font-extrabold">
+            <div className="hidden sm:flex items-center gap-2 text-[13px] font-extrabold text-[#5C574D] truncate">
+              <span className="px-2.5 py-1 rounded-xl bg-[#DBEAFE] text-[#1D4ED8] font-extrabold">
                 {lesson.stageCode}
               </span>
-              <span>Chương {lesson.chapterNum}: {lesson.chapterTitle}</span>
+              <span className="truncate">Chương {lesson.chapterNum}: {lesson.chapterTitle}</span>
             </div>
           </div>
 
@@ -185,86 +185,92 @@ export default function LessonDetailPage() {
             <button
               type="button"
               onClick={() => setEditingLinks((v) => !v)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#DDD6C7] bg-white text-xs font-extrabold text-[#5B5343] hover:bg-[#F2EFE6] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl border-2 border-[#E4DCCB] bg-[#FFFDF8] text-[13px] font-extrabold text-[#3B3831] hover:bg-[#F2EFE6] cursor-pointer"
             >
               <Pencil className="w-3.5 h-3.5" />
-              <span>{editingLinks ? "Đóng chỉnh link" : "Gắn link Meet / Word / PDF"}</span>
+              <span className="hidden sm:inline">
+                {editingLinks ? "Đóng chỉnh link" : "Gắn link Meet / Word / PDF"}
+              </span>
+              <span className="sm:hidden">{editingLinks ? "Đóng" : "Link"}</span>
             </button>
 
             <button
               type="button"
               onClick={handleMarkCompleted}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold cursor-pointer transition-colors ${
+              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl text-[13px] font-extrabold cursor-pointer transition-all active:translate-y-0.5 ${
                 isCompleted
-                  ? "bg-emerald-600 text-white"
-                  : "bg-[#201F1B] text-white hover:bg-[#3A3832]"
+                  ? "bg-[#059669] text-white shadow-[0_3px_0_#047857]"
+                  : "bg-[#1B234A] text-white hover:bg-[#2A3468] shadow-[0_3px_0_#0F172A]"
               }`}
             >
-              <CheckCircle2 className="w-3.5 h-3.5" />
+              <CheckCircle2 className="w-4 h-4" />
               <span>{isCompleted ? "Đã hoàn thành ✓" : "Đánh dấu đã học"}</span>
             </button>
           </div>
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="max-w-[1040px] mx-auto px-4 sm:px-6 pt-6 space-y-6">
-        {/* Title Banner */}
-        <div className="rounded-[24px] bg-[#FDFCF9] border-2 border-[#D6E4F0] p-5 sm:p-7 shadow-[0_6px_0_#A7CBEB]">
-          <div className="flex flex-wrap items-center gap-2 text-xs font-extrabold text-[#3574B3] mb-2">
-            <span className="px-2.5 py-0.5 rounded-full bg-[#E6F1FB]">
-              {lesson.stageName}
-            </span>
-            <span>•</span>
-            <span>
-              Chương {lesson.chapterNum}: {lesson.chapterTitle}
-            </span>
-            <span>•</span>
-            <span className="text-[#6B675E]">{lesson.duration}</span>
-          </div>
-          <h1 className="font-notebook-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#1E1D19]">
-            {lesson.title}
-          </h1>
+      {/* Main Content — Balanced 2-Column Notebook Study Workspace */}
+      <main className="max-w-[1240px] mx-auto px-4 sm:px-6 pt-6 space-y-6">
+        {/* Compact Hero Title Card */}
+        <div
+          className="relative rounded-[28px] bg-[#FFFDF8] border-2 border-[#E4DCCB] p-5 sm:p-7 shadow-[0_5px_0_rgba(32,31,27,0.08)] flex flex-col lg:flex-row lg:items-center justify-between gap-5"
+          style={{
+            backgroundImage:
+              "radial-gradient(rgba(180,165,140,0.16) 1px, transparent 1px)",
+            backgroundSize: "18px 18px",
+          }}
+        >
+          <span className="hidden sm:block absolute -top-2.5 left-8 w-16 h-4 rounded-sm bg-[#93C5FD] opacity-90 -rotate-2" />
 
-          {/* Quick Jump Pills */}
-          <div className="flex flex-wrap items-center gap-2 mt-4">
-            <a
-              href="#sec-meet"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#EBF7F0] border border-[#BDE4CD] text-[#156C3D] text-xs font-extrabold hover:brightness-95"
+          <div className="space-y-2 min-w-0">
+            <div className="flex flex-wrap items-center gap-2 text-[13px] font-extrabold">
+              <span className="px-3 py-1 rounded-full bg-[#DBEAFE] text-[#1D4ED8]">
+                {lesson.stageName}
+              </span>
+              <span className="text-[#3B3831]">
+                Chương {lesson.chapterNum}: {lesson.chapterTitle}
+              </span>
+              <span className="text-[#5C574D]">• ⏱️ {lesson.duration}</span>
+            </div>
+            <h1 className="font-notebook-display text-[26px] sm:text-[34px] font-extrabold tracking-tight text-[#1B234A] leading-tight">
+              {lesson.title}
+            </h1>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <Link
+              href={`/app/lesson/${lessonId}/exercise`}
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[14.5px] font-extrabold shadow-[0_4px_0_#1E40AF] active:translate-y-0.5 transition-all"
             >
-              <Video className="w-3.5 h-3.5" />
-              <span>1. Link Google Meet</span>
-            </a>
+              <ClipboardCheck className="w-4 h-4" />
+              <span>Làm Bài Tập 4 Dạng →</span>
+            </Link>
             <a
-              href="#sec-content"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#EEF4FC] border border-[#C6DCF5] text-[#1E5692] text-xs font-extrabold hover:brightness-95"
+              href={meetLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="lg:hidden inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-2xl bg-[#059669] text-white text-[14px] font-extrabold shadow-[0_3px_0_#065F46]"
             >
-              <BookOpen className="w-3.5 h-3.5" />
-              <span>2. Nội dung bài học</span>
-            </a>
-            <a
-              href="#sec-exercise"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFF2E8] border border-[#F6D0B4] text-[#9E4710] text-xs font-extrabold hover:brightness-95"
-            >
-              <ClipboardCheck className="w-3.5 h-3.5" />
-              <span>3. Bài tập (Word, PDF & Làm Online)</span>
+              <Video className="w-4 h-4" />
+              <span>Vào Meet</span>
             </a>
           </div>
         </div>
 
         {/* Teacher Link Editor Panel (Optional Quick Config) */}
         {editingLinks && (
-          <div className="rounded-[22px] bg-[#FFFDF7] border-2 border-dashed border-[#C7B99B] p-5 space-y-4">
+          <div className="rounded-[24px] bg-[#FFFDF7] border-2 border-dashed border-[#C7B99B] p-5 space-y-4">
             <div className="flex items-center justify-between gap-2">
               <h2 className="font-notebook-display text-base font-extrabold text-[#3E3524]">
                 Cài đặt nhanh đường dẫn cho {lesson.title}
               </h2>
-              <span className="text-[11px] font-bold text-[#7A6F5A]">
+              <span className="text-[12px] font-bold text-[#7A6F5A]">
                 Lưu tự động trên trình duyệt
               </span>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[13px]">
               <label className="space-y-1">
                 <span className="font-extrabold text-[#4E4637]">Link phòng Google Meet</span>
                 <input
@@ -272,7 +278,7 @@ export default function LessonDetailPage() {
                   value={meetLink}
                   onChange={(e) => setMeetLink(e.target.value)}
                   placeholder="https://meet.google.com/xxx-xxxx-xxx"
-                  className="w-full px-3 py-2 rounded-xl border border-[#DFD7C5] bg-white font-semibold"
+                  className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#DFD7C5] bg-white font-semibold"
                 />
               </label>
               <label className="space-y-1">
@@ -281,7 +287,7 @@ export default function LessonDetailPage() {
                   type="text"
                   value={meetSchedule}
                   onChange={(e) => setMeetSchedule(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-[#DFD7C5] bg-white font-semibold"
+                  className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#DFD7C5] bg-white font-semibold"
                 />
               </label>
               <label className="space-y-1">
@@ -291,7 +297,7 @@ export default function LessonDetailPage() {
                   value={wordLink}
                   onChange={(e) => setWordLink(e.target.value)}
                   placeholder="https://drive.google.com/..."
-                  className="w-full px-3 py-2 rounded-xl border border-[#DFD7C5] bg-white font-semibold"
+                  className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#DFD7C5] bg-white font-semibold"
                 />
               </label>
               <label className="space-y-1">
@@ -301,7 +307,7 @@ export default function LessonDetailPage() {
                   value={pdfLink}
                   onChange={(e) => setPdfLink(e.target.value)}
                   placeholder="https://drive.google.com/..."
-                  className="w-full px-3 py-2 rounded-xl border border-[#DFD7C5] bg-white font-semibold"
+                  className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#DFD7C5] bg-white font-semibold"
                 />
               </label>
             </div>
@@ -310,282 +316,259 @@ export default function LessonDetailPage() {
               <button
                 type="button"
                 onClick={handleSaveLinks}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#3574B3] text-white text-xs font-extrabold hover:bg-[#2A5E94] cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-2xl bg-[#2563EB] text-white text-[13.5px] font-extrabold shadow-[0_3px_0_#1E40AF] cursor-pointer"
               >
-                <Save className="w-3.5 h-3.5" />
+                <Save className="w-4 h-4" />
                 <span>Lưu đường dẫn</span>
               </button>
             </div>
           </div>
         )}
 
-        {/* =============================================================== */}
-        {/* MỤC 1: LINK GOOGLE MEET                                         */}
-        {/* =============================================================== */}
-        <section
-          id="sec-meet"
-          className="rounded-[24px] bg-[#FDFCF9] border-2 border-[#C3E5D2] p-5 sm:p-6 shadow-[0_5px_0_#C3E5D2]"
-        >
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-start gap-3.5">
-              <div className="w-12 h-12 rounded-2xl bg-[#E4F7EC] border border-[#B5E3C8] flex items-center justify-center text-[#16794B] shrink-0">
-                <Video className="w-6 h-6" />
-              </div>
-              <div>
-                <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#16794B]">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                  <span>1. Lớp học trực tuyến — Google Meet</span>
+        {/* 2-COLUMN WORKSPACE: LEFT = THEORY CONTENT, RIGHT = STICKY MEET & EXERCISES */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* LEFT MAIN COLUMN: NỘI DUNG BÀI HỌC */}
+          <div className="lg:col-span-8 space-y-6">
+            <section
+              id="sec-content"
+              className="scroll-mt-24 rounded-[26px] bg-[#FFFDF8] border-2 border-[#E4DCCB] p-5 sm:p-7 space-y-6 shadow-[0_5px_0_rgba(32,31,27,0.08)]"
+            >
+              <div className="flex items-center gap-3 pb-3.5 border-b-2 border-dashed border-[#E4DCCB]">
+                <div className="w-11 h-11 rounded-2xl bg-[#EFF6FF] border-2 border-[#BFDBFE] flex items-center justify-center text-[#1D4ED8] shrink-0">
+                  <BookOpen className="w-5 h-5" />
                 </div>
-                <h2 className="font-notebook-display text-lg sm:text-xl font-extrabold mt-0.5">
-                  Phòng học trực tiếp cùng Thầy Huy
-                </h2>
-                <p className="text-xs sm:text-sm font-semibold text-[#6B675E] mt-1">
-                  {meetSchedule}
-                </p>
-                <p className="text-xs font-mono text-[#3574B3] mt-1 break-all">
-                  {meetLink}
-                </p>
+                <div>
+                  <div className="text-[12px] font-extrabold uppercase tracking-wider text-[#2563EB]">
+                    Nội dung bài học
+                  </div>
+                  <h2 className="font-notebook-display text-xl sm:text-2xl font-extrabold text-[#1B234A]">
+                    Kiến thức trọng tâm &amp; Ví dụ minh họa
+                  </h2>
+                </div>
               </div>
-            </div>
 
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={handleCopyMeet}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white border border-[#D8E5DD] text-xs font-extrabold text-[#36413B] hover:bg-[#F3F8F5] cursor-pointer"
-              >
-                {copiedMeet ? (
-                  <>
-                    <Check className="w-4 h-4 text-emerald-600" />
-                    <span>Đã chép</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-4 h-4" />
-                    <span>Sao chép link</span>
-                  </>
-                )}
-              </button>
-
-              <a
-                href={meetLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#16794B] text-white text-xs sm:text-sm font-extrabold hover:bg-[#11603B] shadow-sm transition-colors"
-              >
-                <span>Vào Google Meet</span>
-                <ExternalLink className="w-4 h-4" />
-              </a>
-            </div>
-          </div>
-        </section>
-
-        {/* =============================================================== */}
-        {/* MỤC 2: NỘI DUNG BÀI HỌC                                         */}
-        {/* =============================================================== */}
-        <section
-          id="sec-content"
-          className="rounded-[24px] bg-[#FDFCF9] border-2 border-[#E4DEC9] p-5 sm:p-7 space-y-6 shadow-[0_5px_0_#E4DEC9]"
-        >
-          <div className="flex items-center gap-3 pb-3 border-b border-dashed border-[#DDD6C6]">
-            <div className="w-10 h-10 rounded-xl bg-[#E8F2FC] border border-[#C6DCF5] flex items-center justify-center text-[#245C99]">
-              <BookOpen className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#3574B3]">
-                2. Nội dung bài học
-              </div>
-              <h2 className="font-notebook-display text-xl font-extrabold">
-                Kiến thức trọng tâm & Ví dụ minh họa
-              </h2>
-            </div>
-          </div>
-
-          {/* Mục tiêu bài học */}
-          <div className="rounded-2xl bg-[#F5F9FD] border border-[#D4E6F7] p-4 space-y-2">
-            <div className="text-xs font-extrabold uppercase tracking-wide text-[#245C99]">
-              Mục tiêu cần đạt
-            </div>
-            <ul className="space-y-1.5 text-sm font-semibold text-[#2E343B]">
-              {lesson.objectives.map((obj, idx) => (
-                <li key={idx} className="flex items-start gap-2">
-                  <Check className="w-4 h-4 text-[#3574B3] shrink-0 mt-0.5" />
-                  <span>{obj}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Các mục lý thuyết */}
-          <div className="space-y-5">
-            {lesson.theorySections.map((sec, idx) => (
-              <div key={idx} className="space-y-2.5">
-                <h3 className="font-notebook-display text-lg font-extrabold text-[#1E1D19]">
-                  {sec.heading}
-                </h3>
-                <ul className="space-y-2 text-[14.5px] leading-relaxed text-[#2F2D28]">
-                  {sec.bullets.map((b, bIdx) => (
-                    <li key={bIdx} className="pl-1">
-                      {b}
+              {/* Mục tiêu bài học */}
+              <div className="rounded-2xl bg-[#EFF6FF] border-2 border-[#BFDBFE] p-4 sm:p-5 space-y-2.5">
+                <div className="text-[13px] font-extrabold uppercase tracking-wide text-[#1D4ED8]">
+                  🎯 Mục tiêu cần đạt
+                </div>
+                <ul className="space-y-2 text-[15px] font-bold text-[#1B234A]">
+                  {lesson.objectives.map((obj, idx) => (
+                    <li key={idx} className="flex items-start gap-2">
+                      <Check className="w-4 h-4 text-[#2563EB] shrink-0 mt-1 stroke-[3]" />
+                      <span>{obj}</span>
                     </li>
                   ))}
                 </ul>
-
-                {sec.formulaBox && (
-                  <div className="rounded-2xl bg-[#FBF7EC] border-l-4 border-[#3574B3] px-4 py-3 font-mono text-xs sm:text-sm font-bold text-[#1E3A5F] whitespace-pre-line">
-                    {sec.formulaBox}
-                  </div>
-                )}
-
-                {sec.note && (
-                  <div className="rounded-2xl bg-[#FFF6EB] border border-[#F5D6B3] px-4 py-2.5 flex items-start gap-2 text-xs sm:text-sm font-semibold text-[#8A4611]">
-                    <Lightbulb className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
-                    <span>{sec.note}</span>
-                  </div>
-                )}
               </div>
-            ))}
-          </div>
 
-          {/* Ví dụ minh họa */}
-          <div className="rounded-2xl bg-[#FAF8F2] border border-[#E5DEC9] p-5 space-y-3">
-            <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wide text-[#6E56CF]">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Ví dụ minh họa có lời giải</span>
-            </div>
-            <p className="text-sm font-extrabold text-[#1E1D19]">
-              {lesson.workedExample.prompt}
-            </p>
-            <ol className="list-decimal list-inside space-y-1.5 text-sm text-[#3A3730]">
-              {lesson.workedExample.steps.map((st, sIdx) => (
-                <li key={sIdx}>{st}</li>
-              ))}
-            </ol>
-            <div className="pt-2 border-t border-dashed border-[#DDD6C6] text-sm font-extrabold text-emerald-700">
-              ⇒ Đáp số: {lesson.workedExample.answer}
-            </div>
-          </div>
-        </section>
+              {/* Các mục lý thuyết */}
+              <div className="space-y-6">
+                {lesson.theorySections.map((sec, idx) => (
+                  <div key={idx} className="space-y-3">
+                    <h3 className="font-notebook-display text-[19px] sm:text-xl font-extrabold text-[#1B234A]">
+                      {sec.heading}
+                    </h3>
+                    <ul className="space-y-2 text-[15.5px] font-semibold leading-relaxed text-[#2F2D28]">
+                      {sec.bullets.map((b, bIdx) => (
+                        <li key={bIdx} className="pl-1">
+                          {b}
+                        </li>
+                      ))}
+                    </ul>
 
-        {/* =============================================================== */}
-        {/* MỤC 3: BÀI TẬP (3A: LINK WORD & PDF + 3B: LÀM BÀI TẬP ONLINE)   */}
-        {/* =============================================================== */}
-        <section
-          id="sec-exercise"
-          className="rounded-[24px] bg-[#FDFCF9] border-2 border-[#F1D5BC] p-5 sm:p-7 space-y-6 shadow-[0_5px_0_#F1D5BC]"
-        >
-          <div className="flex items-center gap-3 pb-3 border-b border-dashed border-[#EAD5C2]">
-            <div className="w-10 h-10 rounded-xl bg-[#FFF0E3] border border-[#F5CEAE] flex items-center justify-center text-[#B85012]">
-              <ClipboardCheck className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#B85012]">
-                3. Bài tập thực hành
+                    {sec.formulaBox && (
+                      <div className="rounded-2xl bg-[#FBF7EC] border-2 border-[#E4DCCB] border-l-4 border-l-[#2563EB] px-4 py-3.5 font-mono text-[14px] font-bold text-[#1E3A5F] whitespace-pre-line">
+                        {sec.formulaBox}
+                      </div>
+                    )}
+
+                    {sec.note && (
+                      <div className="rounded-2xl bg-[#FFF7E6] border-2 border-[#FDE0A6] px-4 py-3 flex items-start gap-2.5 text-[14.5px] font-bold text-[#92400E]">
+                        <Lightbulb className="w-5 h-5 shrink-0 mt-0.5 text-amber-600" />
+                        <span>{sec.note}</span>
+                      </div>
+                    )}
+                  </div>
+                ))}
               </div>
-              <h2 className="font-notebook-display text-xl font-extrabold">
-                Tải phiếu bài tập (Word / PDF) & Làm bài Online
-              </h2>
-            </div>
-          </div>
 
-          {/* 3A: Link Word & Link PDF */}
-          <div className="space-y-2.5">
-            <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#6B675E]">
-              Phần A — Phiếu bài tập tải về (Word & PDF)
-            </h3>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-              {/* Word Card */}
-              <a
-                href={wordLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group rounded-2xl bg-[#EEF5FE] border-2 border-[#C4DCF8] p-4 flex items-center justify-between gap-3 hover:-translate-y-0.5 hover:shadow-md transition-all"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-11 h-11 rounded-xl bg-[#2B579A] text-white flex items-center justify-center font-extrabold text-sm shrink-0">
-                    W
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-xs font-extrabold text-[#1E4785]">
-                      Tài liệu Word (.docx)
-                    </div>
-                    <div className="text-xs font-semibold text-[#5A6C86] truncate mt-0.5">
-                      {lesson.wordFileName}
-                    </div>
-                  </div>
+              {/* Ví dụ minh họa */}
+              <div className="rounded-2xl bg-[#FAF8F2] border-2 border-[#E4DCCB] p-5 space-y-3">
+                <div className="inline-flex items-center gap-1.5 text-[13px] font-extrabold uppercase tracking-wide text-[#6D28D9]">
+                  <Sparkles className="w-4 h-4" />
+                  <span>Ví dụ minh họa có lời giải</span>
                 </div>
-                <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white border border-[#C4DCF8] text-[#1E4785] text-xs font-extrabold shrink-0 group-hover:bg-[#2B579A] group-hover:text-white transition-colors">
-                  <FileDown className="w-3.5 h-3.5" />
-                  <span>Mở Word</span>
-                </span>
-              </a>
-
-              {/* PDF Card */}
-              <a
-                href={pdfLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group rounded-2xl bg-[#FFF0F0] border-2 border-[#F6C8C8] p-4 flex items-center justify-between gap-3 hover:-translate-y-0.5 hover:shadow-md transition-all"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-11 h-11 rounded-xl bg-[#D9383A] text-white flex items-center justify-center shrink-0">
-                    <FileText className="w-5 h-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-xs font-extrabold text-[#9E2224]">
-                      Tài liệu PDF (.pdf)
-                    </div>
-                    <div className="text-xs font-semibold text-[#875858] truncate mt-0.5">
-                      {lesson.pdfFileName}
-                    </div>
-                  </div>
+                <p className="text-[16px] font-extrabold text-[#1B234A] leading-relaxed">
+                  {lesson.workedExample.prompt}
+                </p>
+                <ol className="list-decimal list-inside space-y-2 text-[15px] font-semibold text-[#3A3730] leading-relaxed">
+                  {lesson.workedExample.steps.map((st, sIdx) => (
+                    <li key={sIdx}>{st}</li>
+                  ))}
+                </ol>
+                <div className="pt-3 border-t-2 border-dashed border-[#E4DCCB] text-[15.5px] font-extrabold text-[#047857]">
+                  ⇒ Đáp số: {lesson.workedExample.answer}
                 </div>
-                <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white border border-[#F6C8C8] text-[#9E2224] text-xs font-extrabold shrink-0 group-hover:bg-[#D9383A] group-hover:text-white transition-colors">
-                  <FileDown className="w-3.5 h-3.5" />
-                  <span>Mở PDF</span>
-                </span>
-              </a>
+              </div>
+            </section>
+
+            {/* Bottom Callout to Exercise */}
+            <div className="rounded-[26px] bg-[#EFF6FF] border-2 border-[#BFDBFE] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-[0_4px_0_rgba(37,99,235,0.12)]">
+              <div className="space-y-1">
+                <div className="font-notebook-display text-lg sm:text-xl font-extrabold text-[#1B234A]">
+                  🎯 Đọc xong lý thuyết rồi? Thực hành ngay!
+                </div>
+                <p className="text-[14.5px] font-bold text-[#3B5998]">
+                  Đầy đủ 4 dạng chuẩn mới: Trắc nghiệm • Đúng/Sai • Trả lời ngắn • Tự luận.
+                </p>
+              </div>
+              <Link
+                href={`/app/lesson/${lessonId}/exercise`}
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[15px] font-extrabold shadow-[0_4px_0_#1E40AF] active:translate-y-0.5 transition-all shrink-0"
+              >
+                <ClipboardCheck className="w-4 h-4" />
+                <span>Làm bài tập ngay →</span>
+              </Link>
             </div>
           </div>
 
-          <hr className="border-t border-dashed border-[#EAD5C2]" />
-
-          {/* 3B: Chuyển sang trang riêng Làm bài tập 4 dạng (Tone hồng) */}
-          <div className="rounded-[22px] bg-gradient-to-br from-[#FFF1F6] via-[#FFE8F0] to-[#FFF6F9] border-2 border-[#F5B8D0] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#FCE7F3] border border-[#F5B8D0] text-[11px] font-extrabold text-[#BE185D]">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Phần B — Làm bài tập Online trên trang riêng</span>
-              </div>
-              <h3 className="font-notebook-display text-lg sm:text-xl font-extrabold text-[#6B1037]">
-                Bộ bài tập đầy đủ 4 dạng chuẩn mới
-              </h3>
-              <div className="flex flex-wrap gap-1.5 text-xs font-bold text-[#8C365C]">
-                <span className="px-2.5 py-0.5 rounded-full bg-white/90 border border-[#F5C2D6]">
-                  1. Trắc nghiệm
-                </span>
-                <span className="px-2.5 py-0.5 rounded-full bg-white/90 border border-[#F5C2D6]">
-                  2. Đúng / Sai
-                </span>
-                <span className="px-2.5 py-0.5 rounded-full bg-white/90 border border-[#F5C2D6]">
-                  3. Trả lời ngắn
-                </span>
-                <span className="px-2.5 py-0.5 rounded-full bg-white/90 border border-[#F5C2D6]">
-                  4. Tự luận (gửi thầy chấm)
-                </span>
-              </div>
-            </div>
-
-            <Link
-              href={`/app/lesson/${lessonId}/exercise`}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-gradient-to-r from-[#EC4899] to-[#DB2777] text-white text-sm font-extrabold shadow-[0_10px_22px_-6px_rgba(219,39,119,0.5)] hover:brightness-105 transition-all hover:-translate-y-0.5 shrink-0"
+          {/* RIGHT STICKY SIDEBAR: PHÒNG HỌC MEET + TÀI LIỆU WORD/PDF + BÀI TẬP */}
+          <aside className="lg:col-span-4 lg:sticky lg:top-20 space-y-5">
+            {/* Card 1: Google Meet */}
+            <section
+              id="sec-meet"
+              className="scroll-mt-24 rounded-[26px] bg-[#FFFDF8] border-2 border-[#A7F3D0] p-5 space-y-4 shadow-[0_5px_0_rgba(5,150,105,0.14)]"
             >
-              <ClipboardCheck className="w-4 h-4" />
-              <span>Bắt đầu làm bài tập →</span>
-            </Link>
-          </div>
-        </section>
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-2xl bg-[#ECFDF5] border-2 border-[#A7F3D0] flex items-center justify-center text-[#059669] shrink-0">
+                  <Video className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <div className="inline-flex items-center gap-1.5 text-[11.5px] font-extrabold uppercase tracking-wider text-[#059669]">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                    <span>Phòng học trực tuyến</span>
+                  </div>
+                  <h2 className="font-notebook-display text-lg font-extrabold text-[#1B234A] leading-tight">
+                    Google Meet Thầy Huy
+                  </h2>
+                </div>
+              </div>
+
+              <div className="rounded-2xl bg-[#ECFDF5]/70 border border-[#A7F3D0] p-3.5 space-y-1">
+                <p className="text-[14px] font-extrabold text-[#065F46]">
+                  📅 {meetSchedule}
+                </p>
+                <p className="text-[12.5px] font-mono font-bold text-[#2563EB] truncate">
+                  {meetLink}
+                </p>
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <a
+                  href={meetLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-[#059669] hover:bg-[#047857] text-white text-[14.5px] font-extrabold shadow-[0_3px_0_#065F46] active:translate-y-0.5 transition-all"
+                >
+                  <span>Vào Google Meet</span>
+                  <ExternalLink className="w-4 h-4" />
+                </a>
+                <button
+                  type="button"
+                  onClick={handleCopyMeet}
+                  className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl bg-white border-2 border-[#D8D0C0] text-[13.5px] font-extrabold text-[#3B3831] hover:bg-[#FAF7F0] cursor-pointer"
+                >
+                  {copiedMeet ? (
+                    <>
+                      <Check className="w-4 h-4 text-emerald-600" />
+                      <span>Đã sao chép link ✓</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-4 h-4" />
+                      <span>Sao chép link phòng</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </section>
+
+            {/* Card 2: Tài liệu Word / PDF & Bài tập 4 dạng */}
+            <section
+              id="sec-exercise"
+              className="scroll-mt-24 rounded-[26px] bg-[#FFFDF8] border-2 border-[#FDE0A6] p-5 space-y-4 shadow-[0_5px_0_rgba(217,119,6,0.14)]"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-2xl bg-[#FFF7E6] border-2 border-[#FDE0A6] flex items-center justify-center text-[#B45309] shrink-0">
+                  <ClipboardCheck className="w-5 h-5" />
+                </div>
+                <div>
+                  <div className="text-[11.5px] font-extrabold uppercase tracking-wider text-[#B45309]">
+                    Bài tập &amp; Tài liệu
+                  </div>
+                  <h2 className="font-notebook-display text-lg font-extrabold text-[#1B234A] leading-tight">
+                    Tải Word, PDF &amp; Làm Online
+                  </h2>
+                </div>
+              </div>
+
+              <div className="space-y-2.5">
+                <a
+                  href={wordLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group rounded-2xl bg-[#EFF6FF] border-2 border-[#BFDBFE] p-3.5 flex items-center justify-between gap-2.5 hover:-translate-y-0.5 transition-all"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-9 h-9 rounded-xl bg-[#2B579A] text-white flex items-center justify-center font-extrabold text-sm shrink-0">
+                      W
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-[13.5px] font-extrabold text-[#1E4785]">
+                        Phiếu Word (.docx)
+                      </div>
+                      <div className="text-[11.5px] font-semibold text-[#5A6C86] truncate">
+                        {lesson.wordFileName}
+                      </div>
+                    </div>
+                  </div>
+                  <FileDown className="w-4 h-4 text-[#1E4785] shrink-0" />
+                </a>
+
+                <a
+                  href={pdfLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group rounded-2xl bg-[#FFF1F2] border-2 border-[#FECDD3] p-3.5 flex items-center justify-between gap-2.5 hover:-translate-y-0.5 transition-all"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-9 h-9 rounded-xl bg-[#D9383A] text-white flex items-center justify-center shrink-0">
+                      <FileText className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-[13.5px] font-extrabold text-[#9E2224]">
+                        Phiếu PDF (.pdf)
+                      </div>
+                      <div className="text-[11.5px] font-semibold text-[#875858] truncate">
+                        {lesson.pdfFileName}
+                      </div>
+                    </div>
+                  </div>
+                  <FileDown className="w-4 h-4 text-[#9E2224] shrink-0" />
+                </a>
+              </div>
+
+              <Link
+                href={`/app/lesson/${lessonId}/exercise`}
+                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[14.5px] font-extrabold shadow-[0_4px_0_#1E40AF] active:translate-y-0.5 transition-all"
+              >
+                <ClipboardCheck className="w-4 h-4" />
+                <span>Làm Bài Tập 4 Dạng →</span>
+              </Link>
+            </section>
+          </aside>
+        </div>
       </main>
 
       {/* Toast */}
