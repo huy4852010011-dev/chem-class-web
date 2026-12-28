@@ -24,6 +24,12 @@ export interface CustomLessonLinks {
   meetSchedule?: string;
   wordLink?: string;
   pdfLink?: string;
+  wordFileName?: string;
+  wordFileSize?: number;
+  wordUploadedAt?: string;
+  pdfFileName?: string;
+  pdfFileSize?: number;
+  pdfUploadedAt?: string;
 }
 
 export const ANNOUNCEMENTS_KEY = "bloomistry_announcements_v1";
@@ -31,6 +37,7 @@ export const ANNOUNCEMENTS_EVENT = "bloomistry:announcements-updated";
 export const ATTENDANCE_KEY = "bloomistry_attendance_v1";
 export const TUITION_KEY = "bloomistry_tuition_v1";
 export const LESSON_LINKS_KEY = "aio_chem_lesson_custom_links_v1";
+export const LESSON_LINKS_EVENT = "bloomistry:lesson-links-updated";
 
 const SEED_ANNOUNCEMENTS: ClassAnnouncement[] = [
   {
@@ -213,15 +220,149 @@ export function loadAllLessonLinks(): Record<string, CustomLessonLinks> {
   }
 }
 
+export function formatFileSize(bytes?: number): string {
+  if (!bytes || bytes <= 0) return "";
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+export function getLessonFileDownloadUrl(
+  lessonId: string,
+  kind: "word" | "pdf"
+): string {
+  return `/api/lesson-files?lessonId=${encodeURIComponent(lessonId)}&kind=${kind}`;
+}
+
 export function saveLessonLinks(lessonId: string, links: CustomLessonLinks) {
   if (typeof window === "undefined") return;
   try {
     const all = loadAllLessonLinks();
-    all[lessonId] = links;
+    all[lessonId] = {
+      ...(all[lessonId] || {}),
+      ...links,
+    };
     window.localStorage.setItem(LESSON_LINKS_KEY, JSON.stringify(all));
+    window.dispatchEvent(
+      new CustomEvent(LESSON_LINKS_EVENT, { detail: all })
+    );
     void saveSharedState("lesson_links", all);
   } catch {
     // ignore
+  }
+}
+
+export async function uploadLessonFileAsync(
+  lessonId: string,
+  kind: "word" | "pdf",
+  file: File
+): Promise<
+  | { ok: true; fileName: string; sizeBytes: number; uploadedAt: string }
+  | { ok: false; error: string }
+> {
+  try {
+    const form = new FormData();
+    form.append("lessonId", lessonId);
+    form.append("kind", kind);
+    form.append("file", file);
+
+    const res = await fetch("/api/lesson-files", {
+      method: "POST",
+      credentials: "include",
+      body: form,
+    });
+    const data = (await res.json().catch(() => ({}))) as {
+      ok?: boolean;
+      fileName?: string;
+      sizeBytes?: number;
+      uploadedAt?: string;
+      error?: string;
+    };
+    if (!res.ok || !data.ok || !data.fileName) {
+      return {
+        ok: false,
+        error: data.error || "Tải file lên thất bại. Vui lòng thử lại.",
+      };
+    }
+
+    const all = loadAllLessonLinks();
+    const cur = all[lessonId] || {};
+    all[lessonId] =
+      kind === "word"
+        ? {
+            ...cur,
+            wordFileName: data.fileName,
+            wordFileSize: data.sizeBytes,
+            wordUploadedAt: data.uploadedAt,
+          }
+        : {
+            ...cur,
+            pdfFileName: data.fileName,
+            pdfFileSize: data.sizeBytes,
+            pdfUploadedAt: data.uploadedAt,
+          };
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem(LESSON_LINKS_KEY, JSON.stringify(all));
+      window.dispatchEvent(
+        new CustomEvent(LESSON_LINKS_EVENT, { detail: all })
+      );
+    }
+
+    return {
+      ok: true,
+      fileName: data.fileName,
+      sizeBytes: data.sizeBytes || file.size,
+      uploadedAt: data.uploadedAt || new Date().toISOString(),
+    };
+  } catch {
+    return {
+      ok: false,
+      error: "Không thể kết nối máy chủ khi tải file lên.",
+    };
+  }
+}
+
+export async function deleteLessonFileAsync(
+  lessonId: string,
+  kind: "word" | "pdf"
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  try {
+    const res = await fetch(
+      `/api/lesson-files?lessonId=${encodeURIComponent(lessonId)}&kind=${kind}`,
+      {
+        method: "DELETE",
+        credentials: "include",
+      }
+    );
+    const data = (await res.json().catch(() => ({}))) as {
+      ok?: boolean;
+      error?: string;
+    };
+    if (!res.ok || !data.ok) {
+      return { ok: false, error: data.error || "Không thể xóa file." };
+    }
+
+    const all = loadAllLessonLinks();
+    const cur = { ...(all[lessonId] || {}) };
+    if (kind === "word") {
+      delete cur.wordFileName;
+      delete cur.wordFileSize;
+      delete cur.wordUploadedAt;
+    } else {
+      delete cur.pdfFileName;
+      delete cur.pdfFileSize;
+      delete cur.pdfUploadedAt;
+    }
+    all[lessonId] = cur;
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem(LESSON_LINKS_KEY, JSON.stringify(all));
+      window.dispatchEvent(
+        new CustomEvent(LESSON_LINKS_EVENT, { detail: all })
+      );
+    }
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "Lỗi kết nối khi xóa file." };
   }
 }
 
@@ -245,6 +386,9 @@ export async function syncTeacherOpsFromCloud(includePrivate = false) {
   if (cloudLinks && typeof cloudLinks === "object") {
     try {
       window.localStorage.setItem(LESSON_LINKS_KEY, JSON.stringify(cloudLinks));
+      window.dispatchEvent(
+        new CustomEvent(LESSON_LINKS_EVENT, { detail: cloudLinks })
+      );
     } catch {
       // ignore
     }

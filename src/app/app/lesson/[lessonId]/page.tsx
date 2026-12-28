@@ -13,11 +13,14 @@ import {
   ExternalLink,
   FileDown,
   FileText,
+  FileUp,
   Lightbulb,
+  Loader2,
   Pencil,
   RotateCcw,
   Save,
   Sparkles,
+  Trash2,
   Video,
   XCircle,
 } from "lucide-react";
@@ -27,26 +30,32 @@ import {
   markLessonCompleted,
   saveLessonQuizResult,
 } from "@/lib/learning-progress";
-
-const CUSTOM_LINKS_KEY = "aio_chem_lesson_custom_links_v1";
-
-interface CustomLessonLinks {
-  meetLink?: string;
-  meetSchedule?: string;
-  wordLink?: string;
-  pdfLink?: string;
-}
+import { getActiveSession } from "@/lib/auth-accounts";
+import {
+  deleteLessonFileAsync,
+  formatFileSize,
+  getLessonFileDownloadUrl,
+  LESSON_LINKS_EVENT,
+  loadAllLessonLinks,
+  saveLessonLinks,
+  syncTeacherOpsFromCloud,
+  uploadLessonFileAsync,
+} from "@/lib/teacher-ops";
 
 export default function LessonDetailPage() {
   const params = useParams<{ lessonId: string }>();
   const lessonId = params?.lessonId || "l10-c1-1";
   const lesson = getLessonDetailById(lessonId);
 
-  // Custom links editable by teacher (persisted in localStorage)
+  // Custom Meet link & uploaded Word/PDF files (synced with Supabase Cloud)
   const [meetLink, setMeetLink] = useState(lesson.meetLink);
   const [meetSchedule, setMeetSchedule] = useState(lesson.meetSchedule);
-  const [wordLink, setWordLink] = useState(lesson.wordLink);
-  const [pdfLink, setPdfLink] = useState(lesson.pdfLink);
+  const [wordFileName, setWordFileName] = useState<string | undefined>(undefined);
+  const [wordFileSize, setWordFileSize] = useState<number | undefined>(undefined);
+  const [pdfFileName, setPdfFileName] = useState<string | undefined>(undefined);
+  const [pdfFileSize, setPdfFileSize] = useState<number | undefined>(undefined);
+  const [uploadingKind, setUploadingKind] = useState<"word" | "pdf" | null>(null);
+  const [isTeacher, setIsTeacher] = useState(false);
   const [editingLinks, setEditingLinks] = useState(false);
   const [copiedMeet, setCopiedMeet] = useState(false);
 
@@ -66,7 +75,26 @@ export default function LessonDetailPage() {
   };
 
   useEffect(() => {
+    const syncLessonLinks = () => {
+      const saved = loadAllLessonLinks()[lessonId];
+      if (saved) {
+        if (saved.meetLink) setMeetLink(saved.meetLink);
+        if (saved.meetSchedule) setMeetSchedule(saved.meetSchedule);
+        setWordFileName(saved.wordFileName);
+        setWordFileSize(saved.wordFileSize);
+        setPdfFileName(saved.pdfFileName);
+        setPdfFileSize(saved.pdfFileSize);
+      } else {
+        setWordFileName(undefined);
+        setWordFileSize(undefined);
+        setPdfFileName(undefined);
+        setPdfFileSize(undefined);
+      }
+    };
+
     try {
+      const sess = getActiveSession();
+      setIsTeacher(sess?.role === "teacher");
       const state = loadLearningState();
       if (state.doneLessonIds.includes(lessonId)) {
         setIsCompleted(true);
@@ -76,33 +104,60 @@ export default function LessonDetailPage() {
         setAnswers(savedQuiz.answers);
         setSubmitted(true);
       }
-      const rawLinks = localStorage.getItem(CUSTOM_LINKS_KEY);
-      if (rawLinks) {
-        const allLinks: Record<string, CustomLessonLinks> = JSON.parse(rawLinks);
-        const saved = allLinks[lessonId];
-        if (saved) {
-          if (saved.meetLink) setMeetLink(saved.meetLink);
-          if (saved.meetSchedule) setMeetSchedule(saved.meetSchedule);
-          if (saved.wordLink) setWordLink(saved.wordLink);
-          if (saved.pdfLink) setPdfLink(saved.pdfLink);
-        }
-      }
+      syncLessonLinks();
+      void syncTeacherOpsFromCloud(false);
     } catch {
       // ignore
     }
+
+    window.addEventListener(LESSON_LINKS_EVENT, syncLessonLinks);
+    return () => window.removeEventListener(LESSON_LINKS_EVENT, syncLessonLinks);
   }, [lessonId]);
 
   const handleSaveLinks = () => {
-    try {
-      const raw = localStorage.getItem(CUSTOM_LINKS_KEY);
-      const all: Record<string, CustomLessonLinks> = raw ? JSON.parse(raw) : {};
-      all[lessonId] = { meetLink, meetSchedule, wordLink, pdfLink };
-      localStorage.setItem(CUSTOM_LINKS_KEY, JSON.stringify(all));
-      setEditingLinks(false);
-      showToast("Đã lưu link Google Meet, Word và PDF cho bài học này!");
-    } catch {
-      // ignore
+    saveLessonLinks(lessonId, { meetLink, meetSchedule });
+    setEditingLinks(false);
+    showToast("Đã lưu link Google Meet & lịch học cho bài này!");
+  };
+
+  const handleUploadLessonFile = async (
+    kind: "word" | "pdf",
+    file?: File | null
+  ) => {
+    if (!file) return;
+    setUploadingKind(kind);
+    const res = await uploadLessonFileAsync(lessonId, kind, file);
+    setUploadingKind(null);
+    if (!res.ok) {
+      showToast(res.error);
+      return;
     }
+    if (kind === "word") {
+      setWordFileName(res.fileName);
+      setWordFileSize(res.sizeBytes);
+    } else {
+      setPdfFileName(res.fileName);
+      setPdfFileSize(res.sizeBytes);
+    }
+    showToast(`✓ Đã tải lên "${res.fileName}" — Học sinh bấm vào là tự tải về!`);
+  };
+
+  const handleDeleteLessonFile = async (kind: "word" | "pdf") => {
+    setUploadingKind(kind);
+    const res = await deleteLessonFileAsync(lessonId, kind);
+    setUploadingKind(null);
+    if (!res.ok) {
+      showToast(res.error);
+      return;
+    }
+    if (kind === "word") {
+      setWordFileName(undefined);
+      setWordFileSize(undefined);
+    } else {
+      setPdfFileName(undefined);
+      setPdfFileSize(undefined);
+    }
+    showToast(`Đã xóa file ${kind === "word" ? "Word" : "PDF"}.`);
   };
 
   const handleCopyMeet = async () => {
@@ -182,17 +237,19 @@ export default function LessonDetailPage() {
           </div>
 
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setEditingLinks((v) => !v)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl border-2 border-[#E4DCCB] bg-[#FFFDF8] text-[13px] font-extrabold text-[#3B3831] hover:bg-[#F2EFE6] cursor-pointer"
-            >
-              <Pencil className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">
-                {editingLinks ? "Đóng chỉnh link" : "Gắn link Meet / Word / PDF"}
-              </span>
-              <span className="sm:hidden">{editingLinks ? "Đóng" : "Link"}</span>
-            </button>
+            {isTeacher && (
+              <button
+                type="button"
+                onClick={() => setEditingLinks((v) => !v)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl border-2 border-[#E4DCCB] bg-[#FFFDF8] text-[13px] font-extrabold text-[#3B3831] hover:bg-[#F2EFE6] cursor-pointer"
+              >
+                <Pencil className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">
+                  {editingLinks ? "Đóng chỉnh file" : "Cài Meet / Tải file"}
+                </span>
+                <span className="sm:hidden">{editingLinks ? "Đóng" : "File"}</span>
+              </button>
+            )}
 
             <button
               type="button"
@@ -258,15 +315,15 @@ export default function LessonDetailPage() {
           </div>
         </div>
 
-        {/* Teacher Link Editor Panel (Optional Quick Config) */}
-        {editingLinks && (
+        {/* Teacher File & Meet Editor Panel (Teacher only) */}
+        {isTeacher && editingLinks && (
           <div className="rounded-[24px] bg-[#FFFDF7] border-2 border-dashed border-[#C7B99B] p-5 space-y-4">
             <div className="flex items-center justify-between gap-2">
               <h2 className="font-notebook-display text-base font-extrabold text-[#3E3524]">
-                Cài đặt nhanh đường dẫn cho {lesson.title}
+                Cài đặt Meet & Tải file Word / PDF cho {lesson.title}
               </h2>
               <span className="text-[12px] font-bold text-[#7A6F5A]">
-                Lưu tự động trên trình duyệt
+                Lưu trực tiếp lên Cloud (≤ 3,2 MB)
               </span>
             </div>
 
@@ -290,26 +347,88 @@ export default function LessonDetailPage() {
                   className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#DFD7C5] bg-white font-semibold"
                 />
               </label>
-              <label className="space-y-1">
-                <span className="font-extrabold text-[#4E4637]">Link file Word (.docx)</span>
-                <input
-                  type="url"
-                  value={wordLink}
-                  onChange={(e) => setWordLink(e.target.value)}
-                  placeholder="https://drive.google.com/..."
-                  className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#DFD7C5] bg-white font-semibold"
-                />
-              </label>
-              <label className="space-y-1">
-                <span className="font-extrabold text-[#4E4637]">Link file PDF (.pdf)</span>
-                <input
-                  type="url"
-                  value={pdfLink}
-                  onChange={(e) => setPdfLink(e.target.value)}
-                  placeholder="https://drive.google.com/..."
-                  className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#DFD7C5] bg-white font-semibold"
-                />
-              </label>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[13px]">
+              <div className="rounded-xl border-2 border-[#BFDBFE] bg-[#EFF6FF]/60 p-3 flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="font-extrabold text-[#1E4785]">File Word (.docx)</div>
+                  <div className="text-[11.5px] font-semibold text-[#5A6C86] truncate">
+                    {wordFileName
+                      ? `${wordFileName} (${formatFileSize(wordFileSize)})`
+                      : "Chưa tải file nào lên"}
+                  </div>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <label className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#2563EB] text-white text-xs font-extrabold cursor-pointer">
+                    {uploadingKind === "word" ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <FileUp className="w-3.5 h-3.5" />
+                    )}
+                    <span>{wordFileName ? "Đổi" : "Chọn file"}</span>
+                    <input
+                      type="file"
+                      accept=".docx,.doc"
+                      className="hidden"
+                      disabled={uploadingKind === "word"}
+                      onChange={(e) => {
+                        void handleUploadLessonFile("word", e.target.files?.[0]);
+                        e.target.value = "";
+                      }}
+                    />
+                  </label>
+                  {wordFileName && (
+                    <button
+                      type="button"
+                      onClick={() => void handleDeleteLessonFile("word")}
+                      className="p-1.5 rounded-lg bg-rose-100 text-rose-700 cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="rounded-xl border-2 border-[#FECDD3] bg-[#FFF1F2]/70 p-3 flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="font-extrabold text-[#9E2224]">File PDF (.pdf)</div>
+                  <div className="text-[11.5px] font-semibold text-[#875858] truncate">
+                    {pdfFileName
+                      ? `${pdfFileName} (${formatFileSize(pdfFileSize)})`
+                      : "Chưa tải file nào lên"}
+                  </div>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <label className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#D9383A] text-white text-xs font-extrabold cursor-pointer">
+                    {uploadingKind === "pdf" ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <FileUp className="w-3.5 h-3.5" />
+                    )}
+                    <span>{pdfFileName ? "Đổi" : "Chọn file"}</span>
+                    <input
+                      type="file"
+                      accept=".pdf"
+                      className="hidden"
+                      disabled={uploadingKind === "pdf"}
+                      onChange={(e) => {
+                        void handleUploadLessonFile("pdf", e.target.files?.[0]);
+                        e.target.value = "";
+                      }}
+                    />
+                  </label>
+                  {pdfFileName && (
+                    <button
+                      type="button"
+                      onClick={() => void handleDeleteLessonFile("pdf")}
+                      className="p-1.5 rounded-lg bg-rose-100 text-rose-700 cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+              </div>
             </div>
 
             <div className="flex justify-end">
@@ -319,7 +438,7 @@ export default function LessonDetailPage() {
                 className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-2xl bg-[#2563EB] text-white text-[13.5px] font-extrabold shadow-[0_3px_0_#1E40AF] cursor-pointer"
               >
                 <Save className="w-4 h-4" />
-                <span>Lưu đường dẫn</span>
+                <span>Lưu link Meet</span>
               </button>
             </div>
           </div>
@@ -514,49 +633,81 @@ export default function LessonDetailPage() {
               </div>
 
               <div className="space-y-2.5">
-                <a
-                  href={wordLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group rounded-2xl bg-[#EFF6FF] border-2 border-[#BFDBFE] p-3.5 flex items-center justify-between gap-2.5 hover:-translate-y-0.5 transition-all"
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-9 h-9 rounded-xl bg-[#2B579A] text-white flex items-center justify-center font-extrabold text-sm shrink-0">
+                {wordFileName ? (
+                  <a
+                    href={getLessonFileDownloadUrl(lessonId, "word")}
+                    download={wordFileName}
+                    className="group rounded-2xl bg-[#EFF6FF] border-2 border-[#BFDBFE] p-3.5 flex items-center justify-between gap-2.5 hover:-translate-y-0.5 transition-all"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-9 h-9 rounded-xl bg-[#2B579A] text-white flex items-center justify-center font-extrabold text-sm shrink-0">
+                        W
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-[13.5px] font-extrabold text-[#1E4785]">
+                          Tải phiếu Word (.docx)
+                        </div>
+                        <div className="text-[11.5px] font-semibold text-[#5A6C86] truncate">
+                          {wordFileName}
+                          {wordFileSize ? ` • ${formatFileSize(wordFileSize)}` : ""}
+                        </div>
+                      </div>
+                    </div>
+                    <FileDown className="w-4 h-4 text-[#1E4785] shrink-0 group-hover:translate-y-0.5 transition-transform" />
+                  </a>
+                ) : (
+                  <div className="rounded-2xl bg-slate-50 border-2 border-dashed border-slate-200 p-3.5 flex items-center gap-2.5 opacity-80">
+                    <div className="w-9 h-9 rounded-xl bg-slate-300 text-white flex items-center justify-center font-extrabold text-sm shrink-0">
                       W
                     </div>
                     <div className="min-w-0">
-                      <div className="text-[13.5px] font-extrabold text-[#1E4785]">
+                      <div className="text-[13px] font-extrabold text-slate-600">
                         Phiếu Word (.docx)
                       </div>
-                      <div className="text-[11.5px] font-semibold text-[#5A6C86] truncate">
-                        {lesson.wordFileName}
+                      <div className="text-[11px] font-semibold text-slate-500">
+                        Chưa có file — Thầy sẽ tải lên sớm
                       </div>
                     </div>
                   </div>
-                  <FileDown className="w-4 h-4 text-[#1E4785] shrink-0" />
-                </a>
+                )}
 
-                <a
-                  href={pdfLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group rounded-2xl bg-[#FFF1F2] border-2 border-[#FECDD3] p-3.5 flex items-center justify-between gap-2.5 hover:-translate-y-0.5 transition-all"
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-9 h-9 rounded-xl bg-[#D9383A] text-white flex items-center justify-center shrink-0">
+                {pdfFileName ? (
+                  <a
+                    href={getLessonFileDownloadUrl(lessonId, "pdf")}
+                    download={pdfFileName}
+                    className="group rounded-2xl bg-[#FFF1F2] border-2 border-[#FECDD3] p-3.5 flex items-center justify-between gap-2.5 hover:-translate-y-0.5 transition-all"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-9 h-9 rounded-xl bg-[#D9383A] text-white flex items-center justify-center shrink-0">
+                        <FileText className="w-4 h-4" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-[13.5px] font-extrabold text-[#9E2224]">
+                          Tải phiếu PDF (.pdf)
+                        </div>
+                        <div className="text-[11.5px] font-semibold text-[#875858] truncate">
+                          {pdfFileName}
+                          {pdfFileSize ? ` • ${formatFileSize(pdfFileSize)}` : ""}
+                        </div>
+                      </div>
+                    </div>
+                    <FileDown className="w-4 h-4 text-[#9E2224] shrink-0 group-hover:translate-y-0.5 transition-transform" />
+                  </a>
+                ) : (
+                  <div className="rounded-2xl bg-slate-50 border-2 border-dashed border-slate-200 p-3.5 flex items-center gap-2.5 opacity-80">
+                    <div className="w-9 h-9 rounded-xl bg-slate-300 text-white flex items-center justify-center shrink-0">
                       <FileText className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">
-                      <div className="text-[13.5px] font-extrabold text-[#9E2224]">
+                      <div className="text-[13px] font-extrabold text-slate-600">
                         Phiếu PDF (.pdf)
                       </div>
-                      <div className="text-[11.5px] font-semibold text-[#875858] truncate">
-                        {lesson.pdfFileName}
+                      <div className="text-[11px] font-semibold text-slate-500">
+                        Chưa có file — Thầy sẽ tải lên sớm
                       </div>
                     </div>
                   </div>
-                  <FileDown className="w-4 h-4 text-[#9E2224] shrink-0" />
-                </a>
+                )}
               </div>
 
               <Link
