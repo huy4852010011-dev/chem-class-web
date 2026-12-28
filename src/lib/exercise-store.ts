@@ -1,4 +1,5 @@
 import { getLessonDetailById } from "@/data/lesson-details";
+import { EXERCISES_GRADE10_C1_C2 } from "@/data/exercises-grade10-c1-c2";
 
 export interface McqQuestion {
   id: string;
@@ -72,103 +73,7 @@ export const EXERCISES_EVENT = "bloomistry:exercises-updated";
 export const SUBMISSIONS_EVENT = "bloomistry:submissions-updated";
 
 const DEFAULT_EXERCISE_SETS: Record<string, LessonExerciseSet> = {
-  "l10-c1-1": {
-    lessonId: "l10-c1-1",
-    title: "Bài tập Bài 1: Thành phần của nguyên tử",
-    updatedAt: "2026-01-10",
-    mcq: [
-      {
-        id: "mcq-1",
-        question: "Thành phần cấu tạo của hạt nhân nguyên tử gồm các loại hạt nào?",
-        options: [
-          "Proton và electron",
-          "Proton và neutron",
-          "Neutron và electron",
-          "Proton, neutron và electron",
-        ],
-        correctIndex: 1,
-        explanation:
-          "Hạt nhân nằm ở tâm nguyên tử gồm proton (điện tích +1) và neutron (không mang điện). Electron nằm ở lớp vỏ.",
-      },
-      {
-        id: "mcq-2",
-        question:
-          "Trong nguyên tử, loại hạt nào có khối lượng nhỏ nhất (khoảng 0,00055 amu)?",
-        options: ["Proton", "Neutron", "Electron", "Hạt nhân"],
-        correctIndex: 2,
-        explanation:
-          "Khối lượng electron nhỏ hơn khoảng 1836 lần so với proton và neutron.",
-      },
-      {
-        id: "mcq-3",
-        question:
-          "Nguyên tử nguyên tố X có 13 proton và 14 neutron. Tổng số hạt cơ bản (p, n, e) trong nguyên tử X là:",
-        options: ["27", "39", "40", "41"],
-        correctIndex: 2,
-        explanation: "Vì nguyên tử trung hòa điện nên e = p = 13 ⇒ S = 13 + 14 + 13 = 40.",
-      },
-    ],
-    trueFalse: [
-      {
-        id: "tf-1",
-        prompt:
-          "Cho nguyên tử nguyên tố Sodium (Na) có 11 hạt proton và 12 hạt neutron. Xét các phát biểu sau:",
-        statements: [
-          {
-            key: "a",
-            text: "Số hạt electron ở lớp vỏ của nguyên tử Na là 11.",
-            isTrue: true,
-          },
-          {
-            key: "b",
-            text: "Tổng số hạt mang điện trong nguyên tử Na là 11.",
-            isTrue: false,
-          },
-          {
-            key: "c",
-            text: "Khối lượng của nguyên tử Na tập trung chủ yếu ở hạt nhân.",
-            isTrue: true,
-          },
-          {
-            key: "d",
-            text: "Tất cả mọi hạt nhân nguyên tử đều bắt buộc phải có hạt neutron.",
-            isTrue: false,
-          },
-        ],
-        explanation:
-          "a) Đúng (e = p = 11); b) Sai (hạt mang điện = p + e = 22); c) Đúng; d) Sai vì Hydrogen (¹₁H) không có neutron.",
-      },
-    ],
-    shortAnswer: [
-      {
-        id: "sa-1",
-        question:
-          "Tổng số hạt cơ bản (p, n, e) trong nguyên tử nguyên tố Y là 52, trong đó số hạt mang điện nhiều hơn số hạt không mang điện là 16. Hãy tính số hạt proton của nguyên tử Y.",
-        correctAnswer: "17",
-        unit: "proton",
-        explanation:
-          "Hệ phương trình: 2Z + N = 52 và 2Z - N = 16 ⇒ 4Z = 68 ⇒ Z = 17.",
-      },
-      {
-        id: "sa-2",
-        question:
-          "Một nguyên tử Oxygen có 8 proton và 8 neutron. Tổng số hạt cơ bản trong nguyên tử Oxygen này là bao nhiêu?",
-        correctAnswer: "24",
-        unit: "hạt",
-        explanation: "p = e = 8, n = 8 ⇒ Tổng số hạt = 8 + 8 + 8 = 24.",
-      },
-    ],
-    essay: [
-      {
-        id: "es-1",
-        question:
-          "Nguyên tử nguyên tố X có tổng số hạt cơ bản là 34. Số hạt mang điện nhiều hơn số hạt không mang điện là 10. Hãy trình bày chi tiết các bước tìm số hạt p, n, e của X và cho biết vì sao khối lượng nguyên tử hầu như tập trung ở hạt nhân.",
-        maxPoints: 2,
-        rubric:
-          "- Lập đúng hệ 2Z + N = 34 và 2Z - N = 10 (0.5đ)\n- Giải ra Z = p = e = 11, N = 12 (0.75đ)\n- Giải thích đúng do mₑ ≈ 0,00055 amu ≪ mₚ ≈ mₙ ≈ 1 amu (0.75đ)",
-      },
-    ],
-  },
+  ...EXERCISES_GRADE10_C1_C2,
 };
 
 export function loadAllCustomExerciseSets(): Record<string, LessonExerciseSet> {

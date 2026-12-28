@@ -26,24 +26,32 @@ export const LESSONS_GRADE_10_EXTRA: Record<string, LessonDetailData> = {
     ],
     theorySections: [
       {
-        heading: "1. Tổng hợp công thức vàng Chương 1",
+        heading: "1. Tổng hợp 4 chuyên đề trọng tâm Chương 1",
         bullets: [
-          "Tổng số hạt: S = 2Z + N; điều kiện bền: 1 ≤ N/Z ≤ 1,5 ⇒ S/3,5 ≤ Z ≤ S/3.",
-          "Số khối: A = Z + N. Nguyên tử khối trung bình: Ā = (A₁·a₁ + A₂·a₂ + ...) / 100.",
-          "Số AO lớp thứ n là n²; số electron tối đa lớp thứ n là 2n².",
-          "Thứ tự mức năng lượng: 1s 2s 2p 3s 3p 4s 3d 4p. Lưu ý 2 ngoại lệ bán bão hòa & bão hòa: Cr (Z=24: [Ar]3d⁵4s¹) và Cu (Z=29: [Ar]3d¹⁰4s¹).",
+          "Chuyên đề 1 – Hạt cơ bản & ion: p (+1, 1 amu), n (0, 1 amu), e (-1, 0,00055 amu). Nguyên tử: S = 2Z + N; điều kiện bền 1 ≤ N/Z ≤ 1,5. Ion Mⁿ⁺ có e = Z - n; ion Xᵐ⁻ có e = Z + m.",
+          "Chuyên đề 2 – Đồng vị & phổ khối lượng (MS): Kí hiệu ᴬ_Z X với A = Z + N. Ā = Σ(Aᵢ·xᵢ)/100 (xᵢ đọc từ chiều cao pic trên phổ MS).",
+          "Chuyên đề 3 – Lớp, phân lớp & AO: AO s hình cầu (1 AO), AO p hình số 8 nổi (3 AO), d (5 AO), f (7 AO). Số AO lớp n = n²; số e tối đa lớp n = 2n² (n ≤ 4).",
+          "Chuyên đề 4 – Cấu hình electron & ô orbital: Thứ tự năng lượng 1s 2s 2p 3s 3p 4s 3d 4p. Nguyên lí Pauli (tối đa 2e ngược spin/AO) & quy tắc Hund (tối đa số e độc thân). Ngoại lệ: Cr (Z=24: [Ar]3d⁵4s¹) và Cu (Z=29: [Ar]3d¹⁰4s¹).",
         ],
         formulaBox: "S = 2Z + N  |  Ā = Σ(Aᵢ·%ᵢ)/100  |  Cr: [Ar]3d⁵4s¹  |  Cu: [Ar]3d¹⁰4s¹",
+      },
+      {
+        heading: "2. Lưu ý tránh bẫy trong đề kiểm tra 45 phút",
+        bullets: [
+          "Phân biệt 'thứ tự mức năng lượng' (4s viết trước 3d) và 'cấu hình electron chuẩn' (3d viết trước 4s).",
+          "Trong ion, số proton và số neutron KHÔNG đổi, chỉ số electron thay đổi.",
+          "Nguyên tử ¹₁H không có neutron; lớp ngoài cùng có 2e có thể là kim loại (Mg, Ca...) hoặc khí hiếm (He).",
+        ],
       },
     ],
     workedExample: {
       prompt: "Nguyên tố X có 2 đồng vị X₁ (chiếm 75,77%, A₁ = 35) và X₂ (A₂ = 37). Biết X có Z = 17. Tính Ā của X và viết cấu hình electron của X.",
       steps: [
         "Phần trăm đồng vị X₂ = 100% - 75,77% = 24,23%.",
-        "Ā = (35 × 75,77 + 37 × 24,23) / 100 = 35,4846 ≈ 35,5.",
+        "Ā = (35 × 75,77 + 37 × 24,23) / 100 = 35,4846 ≈ 35,48 (thường làm tròn 35,5).",
         "Z = 17 ⇒ Cấu hình electron: 1s²2s²2p⁶3s²3p⁵ (có 7e lớp ngoài cùng → phi kim mạnh Chlorine).",
       ],
-      answer: "Ā ≈ 35,5; cấu hình: [Ne]3s²3p⁵.",
+      answer: "Ā ≈ 35,48 (≈ 35,5); cấu hình: [Ne]3s²3p⁵.",
     },
     onlineExercises: [
       {
@@ -62,10 +70,36 @@ export const LESSONS_GRADE_10_EXTRA: Record<string, LessonDetailData> = {
       },
       {
         id: "l10-c1-5-q3",
-        question: "Tổng số hạt trong ion M⁺ là 34, trong đó số hạt mang điện nhiều hơn không mang điện là 10. Nguyên tố M là:",
+        question: "Tổng số hạt cơ bản (p, n, e) trong ion M⁺ là 33, trong đó số hạt mang điện nhiều hơn số hạt không mang điện là 9. Nguyên tố M là:",
         options: ["Na (Z = 11)", "Mg (Z = 12)", "K (Z = 19)", "Al (Z = 13)"],
         correctIndex: 0,
-        explanation: "Trong M⁺ có Z proton, (Z-1) electron, N neutron ⇒ (2Z - 1) + N = 34 và (2Z - 1) - N = 10 ⇒ 4Z - 2 = 44 ⇒ Z = 11,5? Kiểm tra lại: nếu là nguyên tử M thì Z = 11 (Na, p=11, e=11, n=12 → M⁺ có 11+10+12=33). Với M là Na⁺ thì S = 33, ở đây Z=11 là Sodium (Na).",
+        explanation: "Trong M⁺ có Z proton, (Z - 1) electron và N neutron ⇒ (2Z - 1) + N = 33 và (2Z - 1) - N = 9 ⇒ 4Z - 2 = 42 ⇒ Z = 11 (Sodium – Na), N = 12. Kiểm tra: p = 11, e = 10, n = 12 ⇒ S = 33, hạt mang điện = 21, 21 - 12 = 9.",
+      },
+      {
+        id: "l10-c1-5-q4",
+        question: "Số electron độc thân của nguyên tử Chromium (Cr, Z = 24) ở trạng thái cơ bản là:",
+        options: ["2", "4", "5", "6"],
+        correctIndex: 3,
+        explanation: "Cr có cấu hình [Ar]3d⁵4s¹ gồm 5 electron độc thân ở phân lớp 3d và 1 electron độc thân ở 4s ⇒ tổng 6 electron độc thân.",
+      },
+      {
+        id: "l10-c1-5-q5",
+        question: "Phát biểu nào sau đây đúng khi nói về hai đồng vị ³⁵₁₇Cl và ³⁷₁₇Cl?",
+        options: [
+          "Có cùng số neutron nhưng khác số proton.",
+          "Có cùng số proton nên có tính chất hóa học gần giống nhau.",
+          "Nằm ở hai ô khác nhau trong bảng tuần hoàn.",
+          "Có khối lượng nguyên tử bằng nhau.",
+        ],
+        correctIndex: 1,
+        explanation: "Hai đồng vị có cùng số proton (Z = 17) và electron nên có tính chất hóa học gần giống nhau, chỉ khác số neutron (18 và 20).",
+      },
+      {
+        id: "l10-c1-5-q6",
+        question: "Số orbital nguyên tử (AO) tối đa trong lớp electron thứ 3 (lớp M) là:",
+        options: ["3", "6", "9", "18"],
+        correctIndex: 2,
+        explanation: "Số AO của lớp thứ n bằng n² ⇒ lớp M (n = 3) có 3² = 9 AO (1 AO 3s + 3 AO 3p + 5 AO 3d).",
       },
     ],
   },
@@ -85,18 +119,27 @@ export const LESSONS_GRADE_10_EXTRA: Record<string, LessonDetailData> = {
     pdfLink: PDF_URL,
     pdfFileName: "C2_Bai2_NhomIA_IIA_VIIA_IUPAC.pdf",
     objectives: [
-      "Đọc và viết đúng danh pháp tiếng Anh chuẩn IUPAC cho các nguyên tố nhóm IA, IIA, VIIA.",
-      "Nhận diện đặc trưng số electron hóa trị và xu hướng tạo ion của 3 nhóm nguyên tố tiêu biểu.",
+      "Đọc và viết đúng danh pháp tiếng Anh chuẩn IUPAC cho các nguyên tố nhóm IA, IIA, VIIA và VIIIA.",
+      "Nhận diện đặc trưng số electron hóa trị, xu hướng tạo ion và tính chất hóa học tiêu biểu của 4 nhóm nguyên tố chính.",
     ],
     theorySections: [
       {
-        heading: "1. Danh pháp IUPAC 3 nhóm nguyên tố tiêu biểu",
+        heading: "1. Danh pháp IUPAC & Cấu hình 4 nhóm nguyên tố tiêu biểu",
         bullets: [
           "Nhóm IA (Kim loại kiềm – Alkali metals, ns¹): Lithium (Li), Sodium (Na), Potassium (K), Rubidium (Rb), Caesium (Cs) → dễ nhường 1e tạo M⁺.",
           "Nhóm IIA (Kim loại kiềm thổ – Alkaline earth metals, ns²): Beryllium (Be), Magnesium (Mg), Calcium (Ca), Strontium (Sr), Barium (Ba) → dễ nhường 2e tạo M²⁺.",
           "Nhóm VIIA (Halogen, ns²np⁵): Fluorine (F), Chlorine (Cl), Bromine (Br), Iodine (I) → dễ nhận 1e tạo X⁻.",
+          "Nhóm VIIIA (Khí hiếm – Noble gases, ns²np⁶ trừ He 1s²): Helium (He), Neon (Ne), Argon (Ar), Krypton (Kr), Xenon (Xe) → lớp ngoài cùng bão hòa, rất bền về hóa học.",
         ],
         formulaBox: "IA: M → M⁺ + 1e   |   IIA: M → M²⁺ + 2e   |   VIIA: X + 1e → X⁻",
+      },
+      {
+        heading: "2. Quy luật tính chất hóa học tiêu biểu",
+        bullets: [
+          "Nhóm IA: phản ứng mãnh liệt với nước ở nhiệt độ thường tạo dung dịch kiềm và khí H₂ (2Na + 2H₂O → 2NaOH + H₂↑). Mức độ phản ứng tăng dần từ Li → Na → K.",
+          "Nhóm IIA: tính base của hydroxide tăng dần theo chiều từ trên xuống dưới: Mg(OH)₂ (base yếu, ít tan) < Ca(OH)₂ < Sr(OH)₂ < Ba(OH)₂ (base mạnh, dễ tan).",
+          "Nhóm VIIA: tính oxi hóa (tính phi kim) GIẢM dần từ trên xuống dưới: F₂ > Cl₂ > Br₂ > I₂.",
+        ],
       },
     ],
     workedExample: {
@@ -135,6 +178,32 @@ export const LESSONS_GRADE_10_EXTRA: Record<string, LessonDetailData> = {
         correctIndex: 0,
         explanation: "F, Cl, Br, I là 4 nguyên tố Halogen tiêu biểu thuộc nhóm VIIA.",
       },
+      {
+        id: "l10-c2-2-q4",
+        question: "Nhóm nguyên tố nào có lớp vỏ electron bão hòa và trơ về mặt hóa học ở điều kiện thường?",
+        options: ["Nhóm IA", "Nhóm IIA", "Nhóm VIIA", "Nhóm VIIIA (Khí hiếm)"],
+        correctIndex: 3,
+        explanation: "Khí hiếm (nhóm VIIIA: He, Ne, Ar, Kr, Xe) có 8e lớp ngoài cùng (riêng He có 2e) nên rất bền vững.",
+      },
+      {
+        id: "l10-c2-2-q5",
+        question: "Trong các đơn chất Halogen sau, chất có tính oxi hóa (tính phi kim) MẠNH nhất là:",
+        options: ["I₂", "Br₂", "Cl₂", "F₂"],
+        correctIndex: 3,
+        explanation: "Trong nhóm VIIA từ trên xuống dưới, bán kính tăng và độ âm điện giảm nên tính oxi hóa giảm: F₂ > Cl₂ > Br₂ > I₂.",
+      },
+      {
+        id: "l10-c2-2-q6",
+        question: "Khi cho một mẩu Sodium (Na) vào nước có pha vài giọt phenolphthalein, hiện tượng quan sát được là:",
+        options: [
+          "Na chìm xuống đáy và không phản ứng.",
+          "Na tan nhanh, sủi bọt khí H₂ và dung dịch chuyển sang màu hồng.",
+          "Xuất hiện kết tủa trắng và không có khí.",
+          "Dung dịch chuyển sang màu xanh lam đậm.",
+        ],
+        correctIndex: 1,
+        explanation: "2Na + 2H₂O → 2NaOH + H₂↑. Khí H₂ thoát ra và NaOH tạo môi trường kiềm làm phenolphthalein hóa hồng.",
+      },
     ],
   },
 
@@ -158,13 +227,22 @@ export const LESSONS_GRADE_10_EXTRA: Record<string, LessonDetailData> = {
     ],
     theorySections: [
       {
-        heading: "1. Quy luật hóa trị & Công thức oxide cao nhất",
+        heading: "1. Quy luật hóa trị & Công thức oxide cao nhất, hợp chất khí với H",
         bullets: [
-          "Với nguyên tố nhóm nA (n từ 1 đến 7): hóa trị cao nhất với oxygen bằng n ⇒ Oxide cao nhất là R₂Oₙ (rút gọn nếu n chẵn).",
-          "Với phi kim nhóm IVA → VIIA: hóa trị trong hợp chất khí với hydrogen là (8 - n) ⇒ Công thức RH₈₋ₙ.",
-          "Trong một chu kì (trái → phải): tính base của oxide/hydroxide giảm dần, tính acid tăng dần (NaOH → Mg(OH)₂ → Al(OH)₃ lưỡng tính → H₂SiO₃ → H₃PO₄ → H₂SO₄ → HClO₄).",
+          "Với nguyên tố nhóm nA (n = 1 → 7): hóa trị cao nhất với oxygen bằng n ⇒ Oxide cao nhất là R₂Oₙ (rút gọn nếu n chẵn: RO, RO₂, RO₃).",
+          "Với phi kim nhóm IVA → VIIA: hóa trị trong hợp chất khí với hydrogen là (8 - n) ⇒ Công thức RH₈₋ₙ (IVA: RH₄; VA: RH₃; VIA: RH₂; VIIA: RH).",
+          "Mối liên hệ vàng: (Hóa trị cao nhất với O) + (Hóa trị trong hợp chất khí với H) = 8.",
         ],
         formulaBox: "Oxide cao nhất: R₂Oₙ   |   Khí với H: RH₈₋ₙ   |   n + (8 - n) = 8",
+      },
+      {
+        heading: "2. Xu hướng acid – base của oxide và hydroxide chu kì 3",
+        bullets: [
+          "Oxide cao nhất: Na₂O (base mạnh) → MgO (base yếu) → Al₂O₃ (lưỡng tính) → SiO₂ (acid rất yếu) → P₂O₅ → SO₃ → Cl₂O₇ (acid rất mạnh).",
+          "Hydroxide tương ứng: NaOH (base mạnh) → Mg(OH)₂ (base yếu) → Al(OH)₃ (lưỡng tính) → H₂SiO₃ → H₃PO₄ → H₂SO₄ → HClO₄ (acid mạnh nhất).",
+          "Trong cùng một nhóm A (từ trên xuống dưới): tính base của oxide và hydroxide TĂNG dần, tính acid GIẢM dần.",
+        ],
+        note: "Al₂O₃ và Al(OH)₃ có tính lưỡng tính: vừa tan trong dung dịch acid (HCl), vừa tan trong dung dịch base mạnh (NaOH).",
       },
     ],
     workedExample: {
@@ -196,6 +274,34 @@ export const LESSONS_GRADE_10_EXTRA: Record<string, LessonDetailData> = {
         correctIndex: 0,
         explanation: "Trong chu kì 3 từ Si (IVA) → P (VA) → S (VIA) → Cl (VIIA), tính phi kim và tính acid của hydroxide tăng dần.",
       },
+      {
+        id: "l10-c2-3-q3",
+        question: "Hydroxide nào sau đây có tính LƯỠNG TÍNH?",
+        options: ["NaOH", "Mg(OH)₂", "Al(OH)₃", "H₂SiO₃"],
+        correctIndex: 2,
+        explanation: "Al(OH)₃ (và oxide Al₂O₃) là hợp chất lưỡng tính, tác dụng được cả với acid mạnh lẫn base mạnh.",
+      },
+      {
+        id: "l10-c2-3-q4",
+        question: "Nguyên tố R thuộc nhóm IVA có công thức hợp chất khí với hydrogen là:",
+        options: ["RH", "RH₂", "RH₃", "RH₄"],
+        correctIndex: 3,
+        explanation: "Với nhóm nA (n = 4), hóa trị với H là 8 - 4 = 4 ⇒ công thức RH₄ (ví dụ CH₄, SiH₄).",
+      },
+      {
+        id: "l10-c2-3-q5",
+        question: "Trong oxide cao nhất của nguyên tố R nhóm VA, oxygen chiếm 56,34% về khối lượng. Nguyên tố R là:",
+        options: ["Nitrogen (N = 14)", "Phosphorus (P = 31)", "Arsenic (As = 75)", "Sulfur (S = 32)"],
+        correctIndex: 1,
+        explanation: "Oxide cao nhất là R₂O₅. %O = 80 / (2R + 80) = 0,5634 ⇒ 2R + 80 ≈ 142 ⇒ R ≈ 31 (Phosphorus – P).",
+      },
+      {
+        id: "l10-c2-3-q6",
+        question: "Trong nhóm VIIA, acid có chứa oxygen mạnh nhất ứng với hóa trị cao nhất của Chlorine là:",
+        options: ["HCl", "HClO", "HClO₃", "HClO₄"],
+        correctIndex: 3,
+        explanation: "Cl nhóm VIIA có hóa trị cao nhất là 7 (oxide Cl₂O₇), hydroxide tương ứng là HClO₄ (perchloric acid).",
+      },
     ],
   },
 
@@ -214,15 +320,23 @@ export const LESSONS_GRADE_10_EXTRA: Record<string, LessonDetailData> = {
     pdfLink: PDF_URL,
     pdfFileName: "C2_Bai4_MiniDe_BangTuanHoan.pdf",
     objectives: [
-      "Vận dụng tổng hợp vị trí nguyên tố, quy luật bán kính, độ âm điện và bài toán 2 nguyên tố kế tiếp.",
+      "Phát biểu đúng định luật tuần hoàn và vận dụng mối quan hệ Vị trí ↔ Cấu tạo ↔ Tính chất của nguyên tố.",
+      "Vận dụng thành thạo 3 dạng bài toán tổng hợp Chương 2: 2 nguyên tố kế tiếp, ion đẳng electron và bài toán % khối lượng hợp chất.",
     ],
     theorySections: [
       {
-        heading: "1. Kỹ năng giải nhanh bài toán 2 nguyên tố kế tiếp",
+        heading: "1. Định luật tuần hoàn & Ý nghĩa Bảng tuần hoàn",
         bullets: [
-          "Hai nguyên tố đứng kế tiếp nhau trong 1 chu kì: Z_B - Z_A = 1.",
-          "Hai nguyên tố thuộc cùng 1 nhóm A ở 2 chu kì liên tiếp: Z_B - Z_A = 8 (hoặc 18 với chu kì lớn).",
-          "So sánh bán kính ion đẳng electron (cùng số e, ví dụ O²⁻, F⁻, Na⁺, Mg²⁺): Z càng lớn hút vỏ càng mạnh ⇒ bán kính càng nhỏ (r(O²⁻) > r(F⁻) > r(Na⁺) > r(Mg²⁺)).",
+          "Định luật tuần hoàn: Tính chất của các nguyên tố và đơn chất, cũng như thành phần và tính chất của các hợp chất tạo nên từ các nguyên tố đó biến đổi tuần hoàn theo chiều tăng của điện tích hạt nhân nguyên tử.",
+          "Sơ đồ mối quan hệ 2 chiều: Vị trí trong BTH (ô, chu kì, nhóm A) ↔ Cấu tạo nguyên tử (Z, số lớp e, số e lớp ngoài cùng) ↔ Tính chất hóa học (kim loại/phi kim, oxide cao nhất, hydroxide, hợp chất khí với H).",
+        ],
+      },
+      {
+        heading: "2. Kỹ năng giải nhanh 3 dạng bài toán vận dụng Chương 2",
+        bullets: [
+          "Dạng 1 – Hai nguyên tố kế tiếp: cùng chu kì thì Z_B - Z_A = 1; cùng nhóm A ở 2 chu kì liên tiếp thì Z_B - Z_A = 8 (hoặc 18 với chu kì lớn).",
+          "Dạng 2 – Ion đẳng electron (cùng số e, ví dụ O²⁻, F⁻, Na⁺, Mg²⁺ cùng có 10e): Z càng lớn lực hút hạt nhân càng mạnh ⇒ bán kính càng nhỏ: r(O²⁻) > r(F⁻) > r(Na⁺) > r(Mg²⁺).",
+          "Dạng 3 – Kết hợp % khối lượng oxide cao nhất và hợp chất khí với H: dùng công thức R₂Oₙ và RH₈₋ₙ, giải tỉ lệ tìm nguyên tử khối R.",
         ],
         formulaBox: "Cùng chu kì liên tiếp: ΔZ = 1   |   Cùng nhóm A liên tiếp: ΔZ = 8 (hoặc 18)",
       },
@@ -249,6 +363,39 @@ export const LESSONS_GRADE_10_EXTRA: Record<string, LessonDetailData> = {
         options: ["Mg²⁺", "Na⁺", "F⁻", "O²⁻"],
         correctIndex: 3,
         explanation: "Cả 4 ion đều có 10 electron, O²⁻ có điện tích hạt nhân nhỏ nhất (Z=8) nên lực hút yếu nhất ⇒ bán kính lớn nhất.",
+      },
+      {
+        id: "l10-c2-4-q3",
+        question: "Hai nguyên tố X, Y thuộc cùng một nhóm A ở hai chu kì liên tiếp có tổng số hiệu nguyên tử là 32 (Z_X < Z_Y). Hai nguyên tố X, Y là:",
+        options: ["Be và Mg", "Mg và Ca", "O và S", "Li và Na"],
+        correctIndex: 1,
+        explanation: "Z_X + Z_Y = 32 và Z_Y - Z_X = 8 ⇒ Z_X = 12 (Mg), Z_Y = 20 (Ca). Cả hai đều thuộc nhóm IIA.",
+      },
+      {
+        id: "l10-c2-4-q4",
+        question: "Nguyên nhân sâu xa của sự biến đổi tuần hoàn tính chất các nguyên tố là sự biến đổi tuần hoàn của:",
+        options: [
+          "Khối lượng nguyên tử",
+          "Số neutron trong hạt nhân",
+          "Cấu hình electron lớp ngoài cùng của nguyên tử",
+          "Trạng thái vật lí của đơn chất",
+        ],
+        correctIndex: 2,
+        explanation: "Khi Z tăng dần, cấu hình electron lớp ngoài cùng lặp lại tuần hoàn, kéo theo tính chất hóa học biến đổi tuần hoàn.",
+      },
+      {
+        id: "l10-c2-4-q5",
+        question: "Sắp xếp các nguyên tố F (Z=9), O (Z=8), N (Z=7), C (Z=6) theo chiều TĂNG dần bán kính nguyên tử:",
+        options: ["F < O < N < C", "C < N < O < F", "O < F < N < C", "F < N < O < C"],
+        correctIndex: 0,
+        explanation: "Cả 4 đều thuộc chu kì 2. Đi từ trái sang phải (C → N → O → F), bán kính giảm dần ⇒ tăng dần là F < O < N < C.",
+      },
+      {
+        id: "l10-c2-4-q6",
+        question: "Hai nguyên tố kế tiếp nhau trong chu kì 3 có tổng số hiệu nguyên tử là 31. Hai nguyên tố đó là:",
+        options: ["Si và P", "P và S", "S và Cl", "Al và Si"],
+        correctIndex: 1,
+        explanation: "Z_X + Z_Y = 31 và Z_Y - Z_X = 1 ⇒ Z_X = 15 (Phosphorus – P), Z_Y = 16 (Sulfur – S).",
       },
     ],
   },

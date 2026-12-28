@@ -62,26 +62,30 @@ export const LESSON_DETAILS_MAP: Record<string, LessonDetailData> = {
     pdfLink: "https://drive.google.com/",
     pdfFileName: "Bai1_ThanhPhanCuaNguyenTu_DeLuyenTap.pdf",
     objectives: [
-      "Trình bày được thành phần cấu tạo của nguyên tử gồm lớp vỏ (electron) và hạt nhân (proton, neutron).",
-      "So sánh được khối lượng và điện tích của 3 loại hạt cơ bản: proton (p), neutron (n), electron (e).",
-      "Vận dụng mối liên hệ giữa các hạt để giải bài tập tính số hạt cơ bản trong nguyên tử trung hòa điện.",
+      "Trình bày được thành phần cấu tạo của nguyên tử gồm lớp vỏ (electron) và hạt nhân (proton, neutron), cùng các thí nghiệm lịch sử của Thomson và Rutherford.",
+      "So sánh được kích thước, khối lượng và điện tích của 3 loại hạt cơ bản: proton (p), neutron (n), electron (e).",
+      "Vận dụng mối liên hệ giữa các hạt để giải bài tập tính số hạt cơ bản trong nguyên tử trung hòa điện và ion đơn giản.",
     ],
     theorySections: [
       {
-        heading: "1. Cấu tạo chung của nguyên tử",
+        heading: "1. Cấu tạo chung & các thí nghiệm lịch sử",
         bullets: [
           "Nguyên tử là hạt vô cùng nhỏ, trung hòa về điện, gồm 2 phần chính:",
           "• Vỏ nguyên tử: gồm các hạt electron (kí hiệu e) mang điện tích âm (-1), chuyển động rất nhanh xung quanh hạt nhân.",
           "• Hạt nhân nguyên tử: nằm ở tâm nguyên tử, gồm hạt proton (kí hiệu p) mang điện tích dương (+1) và hạt neutron (kí hiệu n) không mang điện (0).",
+          "• Thí nghiệm J.J. Thomson (1897): tia âm cực bị lệch về bản cực dương chứng tỏ nguyên tử chứa hạt mang điện âm là electron.",
+          "• Thí nghiệm bắn phá lá vàng mỏng của E. Rutherford (1911): hầu hết hạt alpha đi thẳng, rất ít bị lệch hoặc bật ngược trở lại ⇒ nguyên tử có cấu tạo rỗng và có hạt nhân mang điện dương, kích thước rất nhỏ ở tâm.",
         ],
         note: "Lưu ý: Nguyên tử Hydrogen phổ biến nhất (¹₁H) chỉ có 1 proton và 1 electron, KHÔNG có hạt neutron.",
       },
       {
-        heading: "2. Khối lượng và điện tích của các hạt cơ bản",
+        heading: "2. Kích thước, khối lượng và điện tích các hạt cơ bản",
         bullets: [
-          "Proton (p): khối lượng ≈ 1,673 × 10⁻²⁷ kg ≈ 1 amu; điện tích qₚ = +1,602 × 10⁻¹⁹ C (điện tích tương đối +1).",
-          "Neutron (n): khối lượng ≈ 1,675 × 10⁻²⁷ kg ≈ 1 amu; không mang điện (điện tích 0).",
-          "Electron (e): khối lượng ≈ 9,109 × 10⁻³¹ kg ≈ 0,00055 amu; điện tích qₑ = -1,602 × 10⁻¹⁹ C (điện tích tương đối -1).",
+          "Kích thước: Đường kính nguyên tử cỡ 10⁻¹⁰ m (= 1 Å = 100 pm); đường kính hạt nhân cỡ 10⁻¹⁴ m (nhỏ hơn khoảng 10⁴ lần so với nguyên tử ⇒ phần lớn không gian nguyên tử là rỗng).",
+          "Đơn vị khối lượng nguyên tử: 1 amu = 1/12 khối lượng nguyên tử ¹²C ≈ 1,6605 × 10⁻²⁷ kg.",
+          "Proton (p): mₚ ≈ 1,673 × 10⁻²⁷ kg ≈ 1 amu; điện tích qₚ = +1,602 × 10⁻¹⁹ C (điện tích tương đối +1).",
+          "Neutron (n): mₙ ≈ 1,675 × 10⁻²⁷ kg ≈ 1 amu; không mang điện (điện tích 0).",
+          "Electron (e): mₑ ≈ 9,109 × 10⁻³¹ kg ≈ 0,00055 amu; điện tích qₑ = -1,602 × 10⁻¹⁹ C (điện tích tương đối -1).",
         ],
         formulaBox:
           "Vì mₑ ≪ mₚ ≈ mₙ nên khối lượng nguyên tử tập trung hầu hết ở hạt nhân.\nTrong nguyên tử trung hòa điện: Số proton (p) = Số electron (e) = Z",
@@ -92,7 +96,8 @@ export const LESSON_DETAILS_MAP: Record<string, LessonDetailData> = {
           "Tổng số hạt cơ bản trong nguyên tử: S = p + n + e = 2Z + N.",
           "Số hạt mang điện: 2Z (gồm proton và electron).",
           "Số hạt không mang điện: N (neutron).",
-          "Điều kiện bền với các nguyên tố phổ biến (2 ≤ Z ≤ 82): 1 ≤ N/Z ≤ 1,5.",
+          "Điều kiện bền với các nguyên tố phổ biến (2 ≤ Z ≤ 82): 1 ≤ N/Z ≤ 1,5 ⇒ S/3,5 ≤ Z ≤ S/3.",
+          "Với ion Mⁿ⁺: số e = Z - n; với ion Xᵐ⁻: số e = Z + m (số p và số n giữ nguyên).",
         ],
         formulaBox: "S = 2Z + N   |   Hạt mang điện = 2Z   |   S/3,5 ≤ Z ≤ S/3",
       },
