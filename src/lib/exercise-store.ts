@@ -1,5 +1,6 @@
 import { getLessonDetailById } from "@/data/lesson-details";
 import { EXERCISES_GRADE10_C1_C2 } from "@/data/exercises-grade10-c1-c2";
+import { EXERCISES_GRADE10_C3 } from "@/data/exercises-grade10-c3";
 import {
   fetchSharedState,
   saveSharedState,
@@ -79,6 +80,7 @@ export const SUBMISSIONS_EVENT = "bloomistry:submissions-updated";
 
 const DEFAULT_EXERCISE_SETS: Record<string, LessonExerciseSet> = {
   ...EXERCISES_GRADE10_C1_C2,
+  ...EXERCISES_GRADE10_C3,
 };
 
 export function loadAllCustomExerciseSets(): Record<string, LessonExerciseSet> {

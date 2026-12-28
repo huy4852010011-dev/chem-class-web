@@ -78,11 +78,12 @@ export const CHEMISTRY_ROADMAP_STAGES: RoadmapStage[] = [
       {
         num: 3,
         title: "Liên kết hóa học & Quy tắc Octet",
-        totalLessons: 10,
+        totalLessons: 4,
         lessons: makeLessons("l10-c3", [
-          { kind: "knowledge", title: "Liên kết ion & Cộng hóa trị" },
-          { kind: "knowledge", title: "Liên kết hydrogen & Tương tác Van der Waals" },
-          { kind: "exam", title: "Mini-đề Liên kết hóa học" },
+          { kind: "knowledge", title: "Bài 1: Quy tắc Octet & Liên kết ion" },
+          { kind: "knowledge", title: "Bài 2: Liên kết cộng hóa trị" },
+          { kind: "knowledge", title: "Bài 3: Liên kết hydrogen & Tương tác Van der Waals" },
+          { kind: "exam", title: "Bài 4: Tổng kết chương 3" },
         ]),
       },
       {
