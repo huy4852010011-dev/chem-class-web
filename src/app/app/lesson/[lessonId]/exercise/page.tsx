@@ -16,8 +16,9 @@ import {
 } from "lucide-react";
 import { getLessonDetailById } from "@/data/lesson-details";
 import {
+  DEFAULT_PACK_ID,
   EXERCISES_EVENT,
-  getExerciseSetForLesson,
+  getExercisePacksForLesson,
   LessonExerciseSet,
   loadAllSubmissions,
   saveStudentSubmission,
@@ -37,9 +38,16 @@ export default function FourPartExercisePage() {
   const lessonId = params?.lessonId || "l10-c1-1";
   const lesson = getLessonDetailById(lessonId);
 
-  const [exerciseSet, setExerciseSet] = useState<LessonExerciseSet>(() =>
-    getExerciseSetForLesson(lessonId)
+  const [packs, setPacks] = useState<LessonExerciseSet[]>(() =>
+    getExercisePacksForLesson(lessonId)
   );
+  const [activePackId, setActivePackId] = useState<string>(DEFAULT_PACK_ID);
+  const [allMySubmissions, setAllMySubmissions] = useState<StudentSubmission[]>([]);
+
+  const exerciseSet =
+    packs.find((p) => (p.packId || DEFAULT_PACK_ID) === activePackId) ||
+    packs[0];
+
   const [mcqAnswers, setMcqAnswers] = useState<Record<string, number>>({});
   const [tfAnswers, setTfAnswers] = useState<
     Record<string, Record<string, boolean>>
@@ -61,18 +69,23 @@ export default function FourPartExercisePage() {
   };
 
   useEffect(() => {
+    if (typeof window !== "undefined") {
+      const qPack = new URLSearchParams(window.location.search).get("pack");
+      if (qPack) setActivePackId(qPack);
+    }
+  }, [lessonId]);
+
+  useEffect(() => {
     const syncData = () => {
-      setExerciseSet(getExerciseSetForLesson(lessonId));
+      const list = getExercisePacksForLesson(lessonId);
+      setPacks(list);
       const sess = getActiveSession();
-      const allSubs = loadAllSubmissions();
-      const mine = allSubs.find(
+      const allSubs = loadAllSubmissions().filter(
         (s) =>
           s.lessonId === lessonId &&
           (!sess || s.studentEmail.toLowerCase() === sess.email.toLowerCase())
       );
-      if (mine) {
-        setLatestSubmission(mine);
-      }
+      setAllMySubmissions(allSubs);
     };
 
     syncData();
@@ -86,6 +99,25 @@ export default function FourPartExercisePage() {
       window.removeEventListener("storage", syncData);
     };
   }, [lessonId]);
+
+  useEffect(() => {
+    const mine = allMySubmissions.find(
+      (s) => (s.packId || DEFAULT_PACK_ID) === activePackId
+    );
+    setLatestSubmission(mine || null);
+  }, [allMySubmissions, activePackId]);
+
+  const handleSwitchPack = (nextPackId: string) => {
+    if (nextPackId === activePackId) return;
+    setActivePackId(nextPackId);
+    setMcqAnswers({});
+    setTfAnswers({});
+    setShortAnswers({});
+    setEssayAnswers({});
+    setEssayImages({});
+    setSubmitted(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   const handleEssayImage = (qId: string, file?: File | null) => {
     if (!file) return;
@@ -175,6 +207,8 @@ export default function FourPartExercisePage() {
     const saved = saveStudentSubmission({
       lessonId,
       lessonTitle: lesson.title,
+      packId: exerciseSet.packId || DEFAULT_PACK_ID,
+      packTitle: exerciseSet.title,
       studentName: sess?.name || "Học sinh trải nghiệm",
       studentEmail: sess?.email || "guest@lophoathayhuy.vn",
       assignedGrade: sess?.assignedGrade || 10,
@@ -286,6 +320,99 @@ export default function FourPartExercisePage() {
       </header>
 
       <main className="max-w-[1280px] mx-auto px-4 sm:px-6 pt-6 space-y-6">
+        {/* Mini Exercise Pack Switcher (Bài tập 1, Bài tập 2, ...) */}
+        {packs.length > 1 && (
+          <section className="rounded-[26px] bg-gradient-to-br from-[#FFF5F9] via-[#FFFDF8] to-[#F4F8FF] border-2 border-[#FBCFE8] p-4 sm:p-5 shadow-[0_5px_0_rgba(219,39,119,0.1)] space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="px-3 py-1 rounded-full bg-[#FCE7F3] text-[#BE185D] text-xs font-extrabold">
+                  ✨ Chia nhỏ cho nhẹ nhàng
+                </span>
+                <span className="text-sm sm:text-base font-notebook-display font-extrabold text-[#1B234A]">
+                  Chọn bài tập nhỏ ({packs.length} bài)
+                </span>
+              </div>
+              <span className="text-xs font-bold text-[#6B675E]">
+                Làm xong từng bài nhỏ một, không cần làm hết một lúc nhé!
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              {packs.map((pack, idx) => {
+                const pid = pack.packId || DEFAULT_PACK_ID;
+                const isActive = pid === activePackId;
+                const subForPack = allMySubmissions.find(
+                  (s) => (s.packId || DEFAULT_PACK_ID) === pid
+                );
+                const packQCount =
+                  pack.mcq.length +
+                  pack.trueFalse.length +
+                  pack.shortAnswer.length +
+                  pack.essay.length;
+
+                return (
+                  <button
+                    key={pid}
+                    type="button"
+                    onClick={() => handleSwitchPack(pid)}
+                    className={`text-left rounded-2xl border-2 p-3.5 transition-all cursor-pointer flex items-center justify-between gap-3 ${
+                      isActive
+                        ? "bg-[#BE185D] text-white border-[#9D174D] shadow-[0_4px_0_#831843] -translate-y-0.5"
+                        : "bg-white text-[#1B234A] border-[#FBCFE8] hover:border-[#F472B6] hover:bg-[#FDF2F8]"
+                    }`}
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span
+                        className={`w-9 h-9 rounded-xl flex items-center justify-center font-notebook-display text-base font-black shrink-0 ${
+                          isActive
+                            ? "bg-white/20 text-white"
+                            : "bg-[#FCE7F3] text-[#BE185D]"
+                        }`}
+                      >
+                        {idx + 1}
+                      </span>
+                      <div className="min-w-0">
+                        <div className="text-[13.5px] font-extrabold truncate">
+                          {pack.title}
+                        </div>
+                        <div
+                          className={`text-[11.5px] font-bold ${
+                            isActive ? "text-pink-100" : "text-[#6B675E]"
+                          }`}
+                        >
+                          {packQCount} câu hỏi
+                        </div>
+                      </div>
+                    </div>
+
+                    {subForPack ? (
+                      <span
+                        className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold shrink-0 ${
+                          isActive
+                            ? "bg-emerald-400/25 text-emerald-100 border border-emerald-200/40"
+                            : "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                        }`}
+                      >
+                        ✓ {subForPack.autoScore}/{subForPack.autoMaxScore}đ
+                      </span>
+                    ) : (
+                      <span
+                        className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold shrink-0 ${
+                          isActive
+                            ? "bg-white/20 text-white"
+                            : "bg-pink-50 text-pink-700"
+                        }`}
+                      >
+                        {isActive ? "Đang làm" : "Chưa làm"}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
         {/* Chunky Notebook Title Banner */}
         <div
           className="relative rounded-[28px] bg-[#FFFDF8] border-2 border-[#E4DCCB] p-5 sm:p-7 shadow-[0_5px_0_rgba(32,31,27,0.08)] space-y-4"

@@ -9,9 +9,11 @@ import {
   ExternalLink,
   FileText,
   FileUp,
+  Layers,
   Link2,
   Loader2,
   MessageSquare,
+  Plus,
   Save,
   Trash2,
   Video,
@@ -20,11 +22,15 @@ import {
 import { CHEMISTRY_ROADMAP_STAGES } from "@/data/chemistry-roadmap";
 import { getLessonDetailById } from "@/data/lesson-details";
 import {
+  createNewExercisePackForLesson,
+  DEFAULT_PACK_ID,
+  deleteExercisePackForLesson,
   deleteStudentSubmission,
-  getExerciseSetForLesson,
+  EXERCISES_EVENT,
+  getExercisePacksForLesson,
   gradeStudentSubmission,
   LessonExerciseSet,
-  saveExerciseSetForLesson,
+  saveExercisePackForLesson,
   StudentSubmission,
 } from "@/lib/exercise-store";
 import {
@@ -74,7 +80,10 @@ export function TeacherContentAndGrading({
     null
   );
 
-  // Word Upload -> 4-Part Exercise Parser
+  // Multi-Pack Word Upload -> 4-Part Exercise Parser (Bài tập 1, 2, 3...)
+  const [packs, setPacks] = useState<LessonExerciseSet[]>([]);
+  const [activePackId, setActivePackId] = useState<string>(DEFAULT_PACK_ID);
+  const [packTitleInput, setPackTitleInput] = useState("");
   const [rawText, setRawText] = useState("");
   const [parsedSet, setParsedSet] = useState<LessonExerciseSet | null>(null);
   const [parsing, setParsing] = useState(false);
@@ -104,7 +113,22 @@ export function TeacherContentAndGrading({
 
   useEffect(() => {
     if (!selectedLesson) return;
-    setParsedSet(getExerciseSetForLesson(selectedLesson.id));
+
+    const syncPacks = () => {
+      const list = getExercisePacksForLesson(selectedLesson.id);
+      setPacks(list);
+      setActivePackId((cur) => {
+        const match = list.find((p) => p.packId === cur);
+        const chosen = match || list[0];
+        if (chosen) {
+          setParsedSet(chosen);
+          setPackTitleInput(chosen.title);
+          return chosen.packId || DEFAULT_PACK_ID;
+        }
+        return DEFAULT_PACK_ID;
+      });
+    };
+
     const detail = getLessonDetailById(selectedLesson.id);
     const syncLinks = () => {
       const saved = loadAllLessonLinks()[selectedLesson.id];
@@ -119,10 +143,65 @@ export function TeacherContentAndGrading({
         fileSize: saved?.pdfFileSize,
       });
     };
+
+    syncPacks();
     syncLinks();
+    setRawText("");
+
+    window.addEventListener(EXERCISES_EVENT, syncPacks);
     window.addEventListener(LESSON_LINKS_EVENT, syncLinks);
-    return () => window.removeEventListener(LESSON_LINKS_EVENT, syncLinks);
+    return () => {
+      window.removeEventListener(EXERCISES_EVENT, syncPacks);
+      window.removeEventListener(LESSON_LINKS_EVENT, syncLinks);
+    };
   }, [selectedLesson]);
+
+  const handleSelectPack = (pack: LessonExerciseSet) => {
+    setActivePackId(pack.packId || DEFAULT_PACK_ID);
+    setParsedSet(pack);
+    setPackTitleInput(pack.title);
+    setRawText("");
+  };
+
+  const handleAddSmallPack = () => {
+    if (!selectedLesson) return;
+    const nextNum = packs.length + 1;
+    const { pack, packs: updatedList } = createNewExercisePackForLesson(
+      selectedLesson.id,
+      `Bài tập ${nextNum}: Luyện tập nhỏ`
+    );
+    setPacks(updatedList);
+    setActivePackId(pack.packId || DEFAULT_PACK_ID);
+    setParsedSet(pack);
+    setPackTitleInput(pack.title);
+    setRawText("");
+    onNotice(
+      `Đã tạo "${pack.title}"! Thầy có thể tải file Word (.docx) hoặc dán câu hỏi cho bài tập nhỏ này ngay.`
+    );
+  };
+
+  const handleDeleteCurrentPack = () => {
+    if (!selectedLesson || packs.length <= 1) return;
+    const cur = packs.find((p) => p.packId === activePackId);
+    if (
+      !window.confirm(
+        `Xóa "${cur?.title || "bài tập nhỏ này"}" khỏi "${selectedLesson.title}"?`
+      )
+    ) {
+      return;
+    }
+    const remaining = deleteExercisePackForLesson(
+      selectedLesson.id,
+      activePackId
+    );
+    setPacks(remaining);
+    const first = remaining[0];
+    setActivePackId(first.packId || DEFAULT_PACK_ID);
+    setParsedSet(first);
+    setPackTitleInput(first.title);
+    setRawText("");
+    onNotice("Đã xóa bài tập nhỏ này khỏi Cloud!");
+  };
 
   const handleStageChange = (nextStageId: string) => {
     setStageId(nextStageId);
@@ -190,15 +269,22 @@ export function TeacherContentAndGrading({
     if (!file || !selectedLesson) return;
     setParsing(true);
     try {
+      const titleToUse =
+        packTitleInput.trim() || `Bài tập ${packs.findIndex((p) => p.packId === activePackId) + 1}`;
       const { set, rawText: extracted } = await parseWordFileToExerciseSet(
         file,
         selectedLesson.id,
-        `Bài tập ${selectedLesson.title}`
+        titleToUse
       );
+      const packWithId: LessonExerciseSet = {
+        ...set,
+        packId: activePackId,
+        title: titleToUse,
+      };
       setRawText(extracted);
-      setParsedSet(set);
+      setParsedSet(packWithId);
       onNotice(
-        `Đã đọc "${file.name}": ${set.mcq.length} Trắc nghiệm • ${set.trueFalse.length} Đúng/Sai • ${set.shortAnswer.length} Trả lời ngắn • ${set.essay.length} Tự luận!`
+        `Đã đọc "${file.name}" cho ${titleToUse}: ${set.mcq.length} TN • ${set.trueFalse.length} Đ/S • ${set.shortAnswer.length} TLN • ${set.essay.length} TL!`
       );
     } catch {
       onNotice("Không đọc được file Word này — thầy kiểm tra lại định dạng .docx nhé!");
@@ -209,22 +295,36 @@ export function TeacherContentAndGrading({
 
   const handleParseText = () => {
     if (!rawText.trim() || !selectedLesson) return;
-    const set = parseExerciseText(
-      rawText,
-      selectedLesson.id,
-      `Bài tập ${selectedLesson.title}`
-    );
-    setParsedSet(set);
+    const titleToUse =
+      packTitleInput.trim() || `Bài tập ${packs.findIndex((p) => p.packId === activePackId) + 1}`;
+    const set = parseExerciseText(rawText, selectedLesson.id, titleToUse);
+    setParsedSet({
+      ...set,
+      packId: activePackId,
+      title: titleToUse,
+    });
     onNotice(
-      `Đã tách tự động: ${set.mcq.length} Trắc nghiệm • ${set.trueFalse.length} Đúng/Sai • ${set.shortAnswer.length} Trả lời ngắn • ${set.essay.length} Tự luận!`
+      `Đã tách tự động cho ${titleToUse}: ${set.mcq.length} TN • ${set.trueFalse.length} Đ/S • ${set.shortAnswer.length} TLN • ${set.essay.length} TL!`
     );
   };
 
   const handlePublishExercises = () => {
-    if (!parsedSet) return;
-    saveExerciseSetForLesson(parsedSet);
+    if (!parsedSet || !selectedLesson) return;
+    const finalTitle =
+      packTitleInput.trim() ||
+      parsedSet.title ||
+      `Bài tập ${packs.findIndex((p) => p.packId === activePackId) + 1}`;
+    const updatedPacks = saveExercisePackForLesson({
+      ...parsedSet,
+      lessonId: selectedLesson.id,
+      packId: activePackId,
+      title: finalTitle,
+    });
+    setPacks(updatedPacks);
+    const savedPack = updatedPacks.find((p) => p.packId === activePackId);
+    if (savedPack) setParsedSet(savedPack);
     onNotice(
-      `Đã xuất bản bộ bài tập 4 dạng cho "${selectedLesson?.title}" — Học sinh làm bài màu hồng sẽ thấy ngay!`
+      `Đã xuất bản "${finalTitle}" lên Cloud — Học sinh mở bài sẽ thấy và làm ngay!`
     );
   };
 
@@ -308,9 +408,19 @@ export function TeacherContentAndGrading({
                           </span>
                         )}
                       </div>
-                      <div className="text-xs font-semibold text-[#64748B] mt-0.5">
-                        {sub.studentEmail} • {sub.lessonTitle} •{" "}
-                        {new Date(sub.submittedAt).toLocaleString("vi-VN")}
+                      <div className="text-xs font-semibold text-[#64748B] mt-0.5 flex flex-wrap items-center gap-1.5">
+                        <span>{sub.studentEmail}</span>
+                        <span>•</span>
+                        <span>{sub.lessonTitle}</span>
+                        {sub.packTitle && (
+                          <span className="px-2 py-0.5 rounded-full bg-pink-50 border border-pink-200 text-pink-700 text-[10.5px] font-extrabold">
+                            {sub.packTitle}
+                          </span>
+                        )}
+                        <span>•</span>
+                        <span>
+                          {new Date(sub.submittedAt).toLocaleString("vi-VN")}
+                        </span>
                       </div>
                     </div>
 
@@ -721,26 +831,35 @@ export function TeacherContentAndGrading({
         </div>
       </div>
 
-      {/* Upload .docx & Auto-parse 4 Exercise Types */}
-      <div className="rounded-2xl bg-white border border-[#DCE7F5] p-5 space-y-4">
+      {/* Multi-Pack Upload .docx & Auto-parse 4 Exercise Types */}
+      <div className="rounded-2xl bg-white border border-[#DCE7F5] p-5 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="text-sm font-extrabold text-[#1E3A8A] flex items-center gap-2">
-            <FileUp className="w-4 h-4 text-[#2563EB]" />
-            <span>3. Tải file Word (.docx) tự nhận diện 4 dạng bài tập Online</span>
+          <div className="space-y-0.5">
+            <div className="text-sm font-extrabold text-[#1E3A8A] flex items-center gap-2">
+              <Layers className="w-4 h-4 text-[#2563EB]" />
+              <span>
+                3. Chia nhiều Bài tập nhỏ (Bài tập 1, 2, 3...) & Tải đề Word (.docx)
+              </span>
+            </div>
+            <p className="text-[11.5px] font-semibold text-[#64748B]">
+              Chia nhỏ thành nhiều bài ngắn giúp học sinh học nhẹ nhàng, không bị áp lực. Mỗi bài tập nhỏ có thể tải 1 file Word riêng!
+            </p>
           </div>
           <button
             type="button"
             onClick={() => {
               setRawText(SAMPLE_WORD_TEMPLATE_TEXT);
               if (selectedLesson) {
-                setParsedSet(
-                  parseExerciseText(
-                    SAMPLE_WORD_TEMPLATE_TEXT,
-                    selectedLesson.id,
-                    `Bài tập ${selectedLesson.title}`
-                  )
+                const titleToUse =
+                  packTitleInput.trim() ||
+                  `Bài tập ${packs.findIndex((p) => p.packId === activePackId) + 1}`;
+                const parsed = parseExerciseText(
+                  SAMPLE_WORD_TEMPLATE_TEXT,
+                  selectedLesson.id,
+                  titleToUse
                 );
-                onNotice("Đã nạp đề mẫu 4 dạng để thầy xem cấu trúc chuẩn!");
+                setParsedSet({ ...parsed, packId: activePackId, title: titleToUse });
+                onNotice(`Đã nạp đề mẫu 4 dạng cho "${titleToUse}"!`);
               }
             }}
             className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#EFF6FF] text-[#1D4ED8] text-xs font-extrabold hover:bg-[#DBEAFE] cursor-pointer"
@@ -750,21 +869,111 @@ export function TeacherContentAndGrading({
           </button>
         </div>
 
+        {/* Visual Mini-Pack Tabs Strip */}
+        <div className="rounded-2xl bg-[#F8FBFF] border border-[#DCE7F5] p-3.5 space-y-3">
+          <div className="flex flex-wrap items-center gap-2">
+            {packs.map((p, idx) => {
+              const isActive = (p.packId || DEFAULT_PACK_ID) === activePackId;
+              const qCount =
+                p.mcq.length +
+                p.trueFalse.length +
+                p.shortAnswer.length +
+                p.essay.length;
+              return (
+                <button
+                  key={p.packId || idx}
+                  type="button"
+                  onClick={() => handleSelectPack(p)}
+                  className={`group inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all cursor-pointer border ${
+                    isActive
+                      ? "bg-[#2563EB] text-white border-[#1D4ED8] shadow-sm -translate-y-0.5"
+                      : "bg-white text-[#334155] border-[#CBD5E1] hover:border-[#93C5FD] hover:bg-[#EFF6FF]"
+                  }`}
+                >
+                  <span
+                    className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-black ${
+                      isActive
+                        ? "bg-white/20 text-white"
+                        : "bg-[#EFF6FF] text-[#1D4ED8]"
+                    }`}
+                  >
+                    {idx + 1}
+                  </span>
+                  <span className="max-w-[160px] truncate">{p.title}</span>
+                  <span
+                    className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold ${
+                      isActive
+                        ? "bg-white/20 text-white"
+                        : "bg-slate-100 text-slate-600"
+                    }`}
+                  >
+                    {qCount} câu
+                  </span>
+                </button>
+              );
+            })}
+
+            <button
+              type="button"
+              onClick={handleAddSmallPack}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 text-white text-xs font-extrabold hover:opacity-95 shadow-xs cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Thêm bài tập nhỏ ({packs.length + 1})</span>
+            </button>
+          </div>
+
+          {/* Active Pack Title & Delete */}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 pt-2 border-t border-[#E2ECF8]">
+            <label className="flex-1 flex items-center gap-2 text-xs">
+              <span className="font-extrabold text-[#1E3A8A] whitespace-nowrap">
+                Tên bài tập nhỏ:
+              </span>
+              <input
+                type="text"
+                value={packTitleInput}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setPackTitleInput(val);
+                  if (parsedSet) {
+                    setParsedSet({ ...parsedSet, title: val });
+                  }
+                }}
+                placeholder="VD: Bài tập 1: Cơ bản (10 phút)"
+                className="flex-1 px-3 py-2 rounded-xl bg-white border border-[#CBD5E1] text-xs font-bold text-[#0F172A] focus:outline-none focus:border-[#2563EB]"
+              />
+            </label>
+            {packs.length > 1 && (
+              <button
+                type="button"
+                onClick={handleDeleteCurrentPack}
+                className="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 text-xs font-extrabold hover:bg-rose-100 cursor-pointer shrink-0"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Xóa bài nhỏ này</span>
+              </button>
+            )}
+          </div>
+        </div>
+
         <label className="block rounded-2xl border-2 border-dashed border-[#60A5FA] bg-[#F8FBFF] hover:bg-[#EFF6FF] p-6 text-center cursor-pointer transition-colors">
           <FileUp className="w-8 h-8 text-[#2563EB] mx-auto mb-1.5" />
           <div className="text-sm font-extrabold text-[#0F172A]">
             {parsing
               ? "Đang đọc file Word..."
-              : "Chọn file Word (.docx) hoặc .txt từ máy tính để tự động tách 4 dạng"}
+              : `Chọn file Word (.docx) cho "${packTitleInput || "bài tập nhỏ này"}"`}
           </div>
           <p className="text-xs font-semibold text-[#64748B] mt-1">
-            Tự nhận diện: I. Trắc nghiệm (*A/B/C/D) • II. Đúng/Sai (a,b,c,d kèm Đ/S) • III. Trả lời ngắn (Đáp án:) • IV. Tự luận
+            Tự nhận diện: I. Trắc nghiệm (Đáp án: / *A) • II. Đúng/Sai (a,b,c,d kèm Đ/S) • III. Trả lời ngắn • IV. Tự luận
           </p>
           <input
             type="file"
             accept=".docx,.txt"
             className="hidden"
-            onChange={(e) => handleWordFileUpload(e.target.files?.[0])}
+            onChange={(e) => {
+              void handleWordFileUpload(e.target.files?.[0]);
+              e.target.value = "";
+            }}
           />
         </label>
 
@@ -804,11 +1013,11 @@ export function TeacherContentAndGrading({
               <span>Phân tích 4 dạng</span>
             </button>
             <Link
-              href={`/app/lesson/${lessonId}/exercise`}
+              href={`/app/lesson/${lessonId}/exercise?pack=${encodeURIComponent(activePackId)}`}
               target="_blank"
               className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-pink-50 border border-pink-200 text-pink-700 text-xs font-extrabold hover:bg-pink-100"
             >
-              <span>Xem trang bài tập hồng</span>
+              <span>Xem trang bài tập</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </Link>
             <button
@@ -817,7 +1026,7 @@ export function TeacherContentAndGrading({
               className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-[#2563EB] text-white text-xs font-extrabold hover:bg-[#1D4ED8] cursor-pointer shadow-xs"
             >
               <Save className="w-4 h-4" />
-              <span>Xuất bản cho Học sinh</span>
+              <span>Xuất bản bài nhỏ này</span>
             </button>
           </div>
         </div>

@@ -41,6 +41,13 @@ import {
   syncTeacherOpsFromCloud,
   uploadLessonFileAsync,
 } from "@/lib/teacher-ops";
+import {
+  DEFAULT_PACK_ID,
+  EXERCISES_EVENT,
+  getExercisePacksForLesson,
+  LessonExerciseSet,
+  syncExercisesAndSubmissionsFromCloud,
+} from "@/lib/exercise-store";
 
 export default function LessonDetailPage() {
   const params = useParams<{ lessonId: string }>();
@@ -62,6 +69,9 @@ export default function LessonDetailPage() {
   // Online quiz state
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [submitted, setSubmitted] = useState(false);
+  const [exercisePacks, setExercisePacks] = useState<LessonExerciseSet[]>(() =>
+    getExercisePacksForLesson(lessonId)
+  );
 
   // Roadmap completion state
   const [isCompleted, setIsCompleted] = useState(false);
@@ -92,6 +102,10 @@ export default function LessonDetailPage() {
       }
     };
 
+    const syncPacks = () => {
+      setExercisePacks(getExercisePacksForLesson(lessonId));
+    };
+
     try {
       const sess = getActiveSession();
       setIsTeacher(sess?.role === "teacher");
@@ -105,13 +119,19 @@ export default function LessonDetailPage() {
         setSubmitted(true);
       }
       syncLessonLinks();
+      syncPacks();
       void syncTeacherOpsFromCloud(false);
+      void syncExercisesAndSubmissionsFromCloud();
     } catch {
       // ignore
     }
 
     window.addEventListener(LESSON_LINKS_EVENT, syncLessonLinks);
-    return () => window.removeEventListener(LESSON_LINKS_EVENT, syncLessonLinks);
+    window.addEventListener(EXERCISES_EVENT, syncPacks);
+    return () => {
+      window.removeEventListener(LESSON_LINKS_EVENT, syncLessonLinks);
+      window.removeEventListener(EXERCISES_EVENT, syncPacks);
+    };
   }, [lessonId]);
 
   const handleSaveLinks = () => {
@@ -710,13 +730,55 @@ export default function LessonDetailPage() {
                 )}
               </div>
 
-              <Link
-                href={`/app/lesson/${lessonId}/exercise`}
-                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[14.5px] font-extrabold shadow-[0_4px_0_#1E40AF] active:translate-y-0.5 transition-all"
-              >
-                <ClipboardCheck className="w-4 h-4" />
-                <span>Làm Bài Tập 4 Dạng →</span>
-              </Link>
+              {exercisePacks.length > 1 ? (
+                <div className="space-y-2 pt-1">
+                  <div className="text-[11.5px] font-extrabold uppercase tracking-wider text-[#BE185D]">
+                    ✨ {exercisePacks.length} bài tập nhỏ (làm từng bài cho nhẹ!)
+                  </div>
+                  <div className="space-y-2">
+                    {exercisePacks.map((pack, idx) => {
+                      const pid = pack.packId || DEFAULT_PACK_ID;
+                      const qTotal =
+                        pack.mcq.length +
+                        pack.trueFalse.length +
+                        pack.shortAnswer.length +
+                        pack.essay.length;
+                      return (
+                        <Link
+                          key={pid}
+                          href={`/app/lesson/${lessonId}/exercise?pack=${encodeURIComponent(pid)}`}
+                          className="w-full flex items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-gradient-to-r from-[#FDF2F8] to-[#EFF6FF] border-2 border-[#FBCFE8] hover:border-[#F472B6] text-[#1B234A] transition-all hover:-translate-y-0.5 shadow-[0_3px_0_rgba(219,39,119,0.12)]"
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <span className="w-7 h-7 rounded-xl bg-[#BE185D] text-white text-xs font-black flex items-center justify-center shrink-0">
+                              {idx + 1}
+                            </span>
+                            <div className="min-w-0">
+                              <div className="text-[13px] font-extrabold truncate">
+                                {pack.title}
+                              </div>
+                              <div className="text-[11px] font-bold text-[#6B675E]">
+                                {qTotal} câu hỏi
+                              </div>
+                            </div>
+                          </div>
+                          <span className="text-xs font-extrabold text-[#BE185D] shrink-0">
+                            Làm →
+                          </span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : (
+                <Link
+                  href={`/app/lesson/${lessonId}/exercise`}
+                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[14.5px] font-extrabold shadow-[0_4px_0_#1E40AF] active:translate-y-0.5 transition-all"
+                >
+                  <ClipboardCheck className="w-4 h-4" />
+                  <span>Làm Bài Tập 4 Dạng →</span>
+                </Link>
+              )}
             </section>
           </aside>
         </div>
